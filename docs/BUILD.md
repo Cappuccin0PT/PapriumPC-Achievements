@@ -5,7 +5,7 @@ Keep `pc_port.exe` as the executable filename: generated game DLLs import runtim
 
 ## Dependencies
 
-- 64-bit Windows, Python 3 and MSYS2 MinGW-w64 GCC on PATH.
+- 64-bit Windows, Git, Python 3 and MSYS2 MinGW-w64 GCC on PATH.
 - SDL2 **2.30.9** MinGW development package, including `x86_64-w64-mingw32/include`, `lib` and `bin`.
 - The `firmware/` tree from [paprium-pocket v0.3.0](https://github.com/thekoalakoa/paprium-pocket/tree/v0.3.0)
   (commit `61867b0e`).
