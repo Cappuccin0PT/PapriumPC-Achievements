@@ -108,3 +108,12 @@ Nuked-PSG, by Alexey Khokholov (nukeykt): the PSG model, compiled into pc_port.e
 ## Little-Man Firmware 1.0 in the players' package
 
 The players' package carries `little_man_firmware.bin` beside `Paprium.exe`: Little-Man Firmware 1.0, our firmware for the Paprium cartridge's chip, byte for byte the public file of the Paprium core 0.3.0's release for the Analogue Pocket (MD5 `f8cda67209d0e4d35beb077ae88fb16b`, SHA-256 `6fb90204322c6a5596bfb4d3a743696cbdced5744cf8d4b9f09aa9fc322873e2`). `pc_port.exe` reads CPU MATE's brain from it. GPL-3.0-or-later; its source is the `firmware/` folder of <https://github.com/thekoalakoa/paprium-pocket> at tag `v0.3.0`. The other projects' parts in it are NEORV32's linker script, adapted (BSD-3-Clause), newlib's `memcpy` and `memset` (BSD-2-Clause), mega-ppm (BSD-3-Clause for krikzz's code) and WavPack 4.0's tiny decoder (BSD); their notices and licence texts are in `licences/THIRD_PARTY_NOTICES_firmware.md`, which travels with it. `targets/pc/pc_package.py` takes the file only from that release's `Little-Man_Firmware_1.0.zip` after the zip's and the file's hashes matched the published ones (`FIRMWARE_PINS`). It is never in this repository.
+
+## RecompAchievements SDK (ALPHA 7 / rl1)
+
+Ripalda, commit e4646fba61fe46442ccbc87c1690a74dd9b73de5.
+[Upstream](https://github.com/elripalda/RecompAchievements).
+Included under the GPL option for this particular game in section 2 of its
+Recomp Achievements License 1.0; see `third_party/recomp-achievements/LICENSE`.
+rcheevos and cJSON retain their MIT licences in their respective subfolders.
+Sources are unmodified; account/HTTP RetroAchievements support is disabled.

@@ -543,16 +543,18 @@ static int snapshot(const char *filename)
 }
 int pc_frontend_bootstrap(int *argc,char ***argv)
 {
- static char *args[160];static char paths[4][PATHN*3];static PcPicture blank;
+ static char *args[160];static char paths[6][PATHN*3];static PcPicture blank;
  wchar_t given[PATHN],base[PATHN];char config_why[400];PcConfig config;PcWindowOptions options={0};
- int count=1,hidden=0,preview=0;const char *data_arg=NULL;const char *language_arg=NULL;
+ int count=1,hidden=0,preview=0,prepare_only=0,direct_play=0;const char *data_arg=NULL;const char *language_arg=NULL;
  enabled=*argc==1;
- for(int i=1;i<*argc;i++)if(!strcmp((*argv)[i],"--frontend"))enabled=1;
+ for(int i=1;i<*argc;i++)if(!strcmp((*argv)[i],"--frontend")||!strcmp((*argv)[i],"--prepare-content")||!strcmp((*argv)[i],"--play"))enabled=1;
  if(!enabled)return 0;
  args[0]=(*argv)[0];
  for(int i=1;i<*argc;i++) {
   const char *a=(*argv)[i];
   if(!strcmp(a,"--frontend"))continue;
+  if(!strcmp(a,"--prepare-content")) {prepare_only=1;continue;}
+  if(!strcmp(a,"--play")) {direct_play=1;continue;}
   if(!strcmp(a,"--frontend-data")&&i+1<*argc) {data_arg=(*argv)[++i];continue;}
   if(!strcmp(a,"--frontend-language")&&i+1<*argc) {language_arg=(*argv)[++i];continue;}
   if(!strcmp(a,"--frontend-preview")&&i+1<*argc) {preview_shot=(*argv)[++i];preview=1;continue;}
@@ -561,11 +563,32 @@ int pc_frontend_bootstrap(int *argc,char ***argv)
   if(count<130)args[count++]=(*argv)[i];
  }
  GetModuleFileNameW(NULL,program,PATHN);wchar_t *slash=wcsrchr(program,L'\\');if(slash)*slash=0;
- load_notice_sound();
+ if(!data_arg) {const char *managed=getenv("RECOMPLAUNCHER_DATA");if(managed&&*managed)data_arg=managed;}
  if(data_arg)wide(data_arg,data_folder,PATHN);else {GetEnvironmentVariableW(L"LOCALAPPDATA",base,PATHN);path(data_folder,base,L"Paprium PC Local");}
  CreateDirectoryW(data_folder,NULL);path(cache_folder,data_folder,L"cache");CreateDirectoryW(cache_folder,NULL);path(work_folder,cache_folder,L"Paprium PC");
  path(rom_file,work_folder,L"paprium.bin");path(dll_file,work_folder,L"pc_game.dll");path(config_file,data_folder,L"paprium_pc.cfg");
  path(achievement_file,data_folder,L"conquistas.dat");path(ui_file,data_folder,L"frontend_ui.cfg");
+ if(prepare_only) {
+  wchar_t marker[PATHN];path(marker,cache_folder,L"prepared-alpha-7-rl1.txt");DeleteFileW(marker);
+  if(!auto_select||!*auto_select) {fprintf(stderr,"wrong-input game Select your Paprium ROM.\n");return 2;}
+  printf("progress 0.05 Checking and preparing your Paprium ROM\n");fflush(stdout);
+  wide(auto_select,given,PATHN);start_prepare(given);
+  if(!preparing) {fprintf(stderr,"Preparation could not start. Extract the complete ZIP; check prepare.log.\n");return 2;}
+  while(WaitForSingleObject(worker,1000)==WAIT_TIMEOUT) {printf("progress 0.5 Preparing game code locally\n");fflush(stdout);}
+  DWORD code=1;GetExitCodeProcess(worker,&code);CloseHandle(worker);worker=NULL;
+  if(worker_job)CloseHandle(worker_job);worker_job=NULL;preparing=0;
+  if(code||!exists(rom_file)||!exists(dll_file)) {
+   fprintf(stderr,"wrong-input game Unsupported ROM or preparation failed. Check prepare.log in the data folder.\n");return 2;
+  }
+  FILE *done=_wfopen(marker,L"wb");if(!done)return 2;
+  int written=fputs("PapriumPC-Achievements ALPHA 7 / RecompLauncher rl1\n",done)>=0;
+  if(fclose(done)||!written) {DeleteFileW(marker);return 2;}
+  printf("progress 1 Ready to play\n");fflush(stdout);return 1;
+ }
+ load_notice_sound();
+ if(getenv("RL_ACH_TEST")&&!getenv("RL_ACH_TEST_LOG")) {
+  char test_log[PATHN*3];path(given,data_folder,L"recomp-sdk-test.log");utf8(given,test_log,sizeof(test_log));_putenv_s("RL_ACH_TEST_LOG",test_log);
+ }
  lang=PRIMARYLANGID(GetUserDefaultUILanguage())==LANG_PORTUGUESE?0:1;
  FILE *f=_wfopen(ui_file,L"rb");if(f) {char s[80]={0};fread(s,1,79,f);fclose(f);lang=strstr(s,"language=en")!=NULL;side_overlay=strstr(s,"side_overlay=on")!=NULL;}
  if(language_arg) {lang=!strcmp(language_arg,"en");save_preferences();}
@@ -575,9 +598,12 @@ int pc_frontend_bootstrap(int *argc,char ***argv)
  utf8(config_file,paths[2],sizeof(paths[2]));pc_config_defaults(&config);pc_config_load(paths[2],&config,config_why,sizeof(config_why));
  if(!exists(config_file)) {f=_wfopen(config_file,L"wb");if(f) {fputs("save=paprium.sav\nmenu_bar=off\nfilter=sharp\n",f);fclose(f);}}
  options.hidden=hidden;options.scale=3;options.shape=config.shape;options.vsync=config.vsync;options.fullscreen=config.fullscreen;options.want_readback=1;options.renderer=config.renderer;options.test_w=1280;options.test_h=720;options.menu_bar=0;
+ if(direct_play&&getenv("RECOMPLAUNCHER_MODE")&&!strcmp(getenv("RECOMPLAUNCHER_MODE"),"bigpicture"))options.fullscreen=1;
  pc_input_before_sdl();if(pc_window_open(&options,config_why,sizeof(config_why))) {fprintf(stderr,"%s\n",config_why);return 2;}
  pc_window_set_title("PAPRIUM · Cappuccin0PT");active=1;blank.width=320;blank.height=224;
  ready=exists(rom_file)&&exists(dll_file);
+ if(direct_play&&!ready) {fprintf(stderr,"Prepared game is missing. Run Easy Setup again.\n");pc_window_close();return 2;}
+ if(direct_play) {started=1;active=0;}
  if(ready&&!preview)goto prepared;
  if(auto_select) {wide(auto_select,given,PATHN);start_prepare(given);}
  unsigned ticks=0;
@@ -604,6 +630,11 @@ int pc_frontend_bootstrap(int *argc,char ***argv)
 prepared:
  utf8(rom_file,paths[0],sizeof(paths[0]));utf8(dll_file,paths[1],sizeof(paths[1]));utf8(achievement_file,paths[3],sizeof(paths[3]));
  args[count++]="--rom";args[count++]=paths[0];args[count++]="--game-dll";args[count++]=paths[1];args[count++]="--config";args[count++]=paths[2];args[count++]="--local-achievements";args[count++]=paths[3];
+ args[count]=NULL;*argc=count;*argv=args;
+ path(given,data_folder,L"session.log");utf8(given,paths[4],sizeof(paths[4]));
+ args[count++]="--stall-log";args[count++]=paths[4];
+ path(given,data_folder,L"fallback.log");utf8(given,paths[5],sizeof(paths[5]));
+ args[count++]="--fallback-log";args[count++]=paths[5];
  args[count]=NULL;*argc=count;*argv=args;
  printf("FRONTEND READY window=%p data=%s\n",pc_window_native(),paths[2]);fflush(stdout);
  return 0;

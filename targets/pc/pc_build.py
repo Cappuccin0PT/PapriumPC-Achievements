@@ -23,7 +23,7 @@ GCC = shutil.which('gcc') or r'C:\msys64\mingw64\bin\gcc.exe'
 SOUND_Z = ('pc_ym', 'pc_psg')
 SOUND_C = ('pc_synth', 'pc_mix')
 # The add-ons the game can find (a 32X, a Mega CD and its link to the CPU MATE brain, pc_addons.h) are machine parts too. No brain is built in: pc_brain.h.
-MACHINE = ('pc_clock', 'pc_vdp', 'pc_bus', 'pc_io', 'pc_z80', 'pc_save', 'pc_config', 'pc_scum', 'pc_addons', 'pc_brain', 'pc_rv32', 'pc_achievements', 'pc_achievements_game') + SOUND_Z
+MACHINE = ('pc_clock', 'pc_vdp', 'pc_bus', 'pc_io', 'pc_z80', 'pc_save', 'pc_config', 'pc_scum', 'pc_addons', 'pc_brain', 'pc_rv32', 'pc_achievements', 'pc_achievements_game', 'pc_recomp') + SOUND_Z
 RENDERER = ('pr_render', 'pr_planes', 'pr_sprites')
 # The files that see SDL: the window and its picture filters, the keys and pads with the controls screen and its font, the sound device. The menu bar's
 # model and drawing (pc_menu.c) need no SDL, but go with the window; a program built without SDL takes it and the font beside its stand-ins (NO_WINDOW).
@@ -199,7 +199,26 @@ def machine_jobs(obj_dir, opt, names=MACHINE, extra=()):
     os.makedirs(obj_dir, exist_ok=True)
     flags = ['-w', '-std=gnu11', opt, '-foptimize-sibling-calls', '-DPT_PC_BUILD', '-I', RUNTIME, '-I', HERE] + list(extra)
     deps = sorted(glob.glob(os.path.join(HERE, '*.h')) + glob.glob(os.path.join(RUNTIME, '*.h')))
-    return [(os.path.join(HERE, n + '.c'), os.path.join(obj_dir, n + '.o'), flags, deps) for n in names]
+    jobs = [(os.path.join(HERE, n + '.c'), os.path.join(obj_dir, n + '.o'), flags, deps) for n in names]
+    if 'pc_recomp' in names:
+        jobs += recomp_jobs(os.path.join(obj_dir, 'recomp'), opt)
+    return jobs
+
+
+def recomp_jobs(obj_dir, opt):
+    """Pinned SDK; events only. No account credentials or network client in the game."""
+    sdk = os.path.join(REPO, 'third_party', 'recomp-achievements', 'sdk')
+    include = [os.path.join(sdk, p) for p in ('include', 'third_party/rcheevos/include', 'third_party/rcheevos/src', 'third_party/cjson')]
+    flags = ['-w', '-std=gnu11', opt, '-DRC_DISABLE_LUA']
+    for folder in include:
+        flags += ['-I', folder]
+    sources = [os.path.join(sdk, 'src', p + '.c') for p in ('rl_achievements', 'rl_ra', 'rl_ra_http')]
+    sources += [os.path.join(sdk, 'third_party/cjson/cJSON.c')]
+    for folder in ('runtime', 'util'):
+        sources += sorted(glob.glob(os.path.join(sdk, 'third_party/rcheevos/src', folder, '*.c')))
+    deps = sorted(glob.glob(os.path.join(sdk, '**', '*.h'), recursive=True))
+    os.makedirs(obj_dir, exist_ok=True)
+    return [(src, os.path.join(obj_dir, os.path.basename(src)[:-2] + '.o'), flags, deps) for src in sources]
 
 
 def runtime_jobs(obj_dir, opt, extra=()):

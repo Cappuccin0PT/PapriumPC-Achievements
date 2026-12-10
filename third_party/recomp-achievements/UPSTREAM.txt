@@ -1,0 +1,8 @@
+RecompAchievements SDK
+https://github.com/elripalda/RecompAchievements
+Pinned commit: e4646fba61fe46442ccbc87c1690a74dd9b73de5
+SDK sources and MIT dependencies copied without changes.
+Only the source subset needed for events/memory evaluation is included.
+RetroAchievements HTTP/account support is not enabled.
+Used in this game-specific GPL-3.0-or-later port under section 2 of LICENSE.
+No general-purpose launcher integration is provided by this project.

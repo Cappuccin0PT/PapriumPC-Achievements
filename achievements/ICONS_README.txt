@@ -12,7 +12,8 @@ Each has an unlocked color version and a locked grey version with a padlock.
 SVG: editable geometry. PNG: 128x128 and 256x256, transparent outer corners.
 PREVIEW_ICONS.png is a contact sheet. manifest.json maps IDs to asset filenames.
 This JSON is our local asset catalogue, NOT a RecompLauncher import format.
-No launcher publication, account connection or upload has been performed.
+The ALPHA 7 / rl1 release includes this symbolic set, with the RecompLauncher adapter.
+The separate recomp-draft.json is an unapproved experimental online list.
 
 The glyphs are symbolic original illustrations of stages, routes and objectives,
 not portraits of the actual bosses. No ROM sprites, game screenshots, logos or
@@ -29,5 +30,5 @@ REBUILD ON WINDOWS
   powershell -File achievements/render_icons.ps1
 No API key, image-generation API, game files or downloaded design assets needed.
 The icons are built directly as vectors and rasterized with Windows GDI+.
-Later launcher integration should map these IDs to the maintainer's accepted
-achievement identifiers and image requirements; that integration is future work.
+The current RecompAchievements list format displays a standard star. These local
+images do not imply that individual online badge images are supported or approved.

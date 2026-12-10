@@ -1,0 +1,95 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""Package the public Windows release. No ROM, generated game code or private UI media.
+
+Run the build and tools/test_source.py first. Requires original 0.1.0 package,
+paprium-pocket firmware tree and SDL2 development package as in docs/BUILD.md.
+Tracked source (including staged additions) is included in source.zip.
+"""
+from pathlib import Path
+import argparse,hashlib,json,shutil,struct,subprocess,sys,zipfile
+p=argparse.ArgumentParser(description=__doc__)
+for arg in ['build','original','firmware','sdl','out']:p.add_argument('--'+arg,required=True,type=Path)
+a=p.parse_args();root=Path(__file__).resolve().parents[1]
+dest=a.out.resolve();dest.mkdir(parents=True,exist_ok=False)
+def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
+def write(p,s):p.write_text(s,encoding='utf-8',newline='\n')
+for name in ['pc_port.exe','SDL2.dll']:shutil.copy2(a.build/name,dest/name)
+for name in ['gamecontrollerdb.txt','little_man_firmware.bin']:shutil.copy2(a.original/name,dest/name)
+shutil.copytree(a.original,dest/'builder')
+shutil.copytree(a.original/'licences',dest/'licences')
+shutil.copy2(a.original/'NOTICES.txt',dest/'ORIGINAL_NOTICES.txt')
+for name in ['LICENSE','CREDITS.md','THIRD_PARTY.md','README.md','README.pt-PT.md','CHANGELOG.md','VERSION.txt','recomplauncher.json','ACHIEVEMENTS_GUIDE_EN.txt','GUIA_CONQUISTAS_PT.txt','ACHIEVEMENTS_MAPPING.txt']:
+    shutil.copy2(root/name,dest/name)
+shutil.copytree(root/'docs',dest/'docs')
+shutil.copy2(root/'achievements/recomp-draft.json',dest/'recomp-achievements-draft.json')
+subprocess.run([sys.executable,root/'achievements/build_icons.py'],check=True,cwd=root)
+subprocess.run(['powershell','-NoProfile','-File',root/'achievements/render_icons.ps1'],check=True,cwd=root)
+for state in ['locked','unlocked']:
+    shutil.copytree(root/'achievements/icons/png256'/state,dest/'ui/icons'/state)
+write(dest/'ui/README.txt','Original symbolic badge geometry: CC0-1.0.\nNo game sprites, captures, logo, demo video, side artwork or Xbox audio is redistributed.\nOptional private ui files are supported; see source assets/README.md.\n')
+vendor=root/'third_party/recomp-achievements'
+for src,name in [(vendor/'LICENSE','RECOMP_ACHIEVEMENTS_LICENSE.txt'),(vendor/'sdk/third_party/rcheevos/LICENSE','RCHEEVOS_LICENSE.txt'),(vendor/'sdk/third_party/cjson/LICENSE','CJSON_LICENSE.txt')]:shutil.copy2(src,dest/'licences'/name)
+write(dest/'NOTICES.txt','''PapriumPC-Achievements — ALPHA 7 / RecompLauncher rl1
+
+Made by Marsupial Solutions LLC: bJam, Freya, Isa, Spec and Koalakoa.
+Copyright (C) 2026 Marsupial Solutions LLC. GPL-3.0-or-later.
+Launcher and achievements by Cappuccin0PT.
+
+Unofficial derivative. No original-author endorsement is claimed.
+Paprium and its game content belong to their respective owners, including WaterMelon.
+No ROM, translated game DLL, save, player progress or game media is bundled.
+The original builder, tools and notices are preserved under builder/ and licences/.
+RecompAchievements SDK by Ripalda: see licences/RECOMP_ACHIEVEMENTS_LICENSE.txt.
+Used in this game-specific GPL port under its section 2 open-source-game grant.
+rcheevos and cJSON retain their MIT licences. Original symbolic badges: CC0-1.0.
+
+All 51 achievement rules are experimental and UNVERIFIED in real gameplay.
+This ALPHA marks every RecompLauncher session Casual. A catalog entry and an approved
+online list are separate steps. Read docs/RECOMPLAUNCHER.md before testing.
+
+Start pc_port.exe for standalone mode, or add this folder to RecompLauncher Developer tools.
+Keep the complete folder and the executable filename. Supply your own supported ROM.
+''')
+files=subprocess.check_output(['git','ls-files','-z'],cwd=root).decode('utf-8').split('\0')
+with zipfile.ZipFile(dest/'source.zip','w',zipfile.ZIP_DEFLATED,compresslevel=7) as z:
+    z.writestr('BUILD_SOURCE.txt','''Corresponding source for PapriumPC-Achievements ALPHA 7 / rl1.
+pc-source/: modified GPL port, SDK and documentation.
+firmware/: original paprium-pocket v0.3.0 firmware sources and licence notices.
+sdl-dev/: SDL2 2.30.9 Windows x64 headers/libraries and notices.
+Sound cores and TinyCC sources are in ../builder/source/ with their licences.
+
+Extract source.zip to source/ beside builder/. Install Python 3 and MSYS2 MinGW-w64 GCC.
+From source/:
+  python pc-source/tools/build_local_launcher.py --firmware firmware --sdl-dir sdl-dev --sound-cores ../builder/source/sound_cores --out rebuilt
+Source-only tests:
+  python pc-source/tools/test_source.py
+No game data is needed for either. Real gameplay achievement validation is still pending.
+Build compiler: GCC 16.2.0 MSYS2 Rev7. SDL2 2.30.9.
+''')
+    for f in filter(None,files):z.write(root/f,'pc-source/'+f)
+    # Firmware tree is tracked source, not a local build/cache folder.
+    fwrepo=a.firmware.resolve().parent
+    fwfiles=subprocess.check_output(['git','ls-files','-z','firmware'],cwd=fwrepo).decode().split('\0')
+    for f in filter(None,fwfiles):z.write(fwrepo/f,f)
+    for folder in ['include','lib','bin']:
+        for f in (a.sdl/'x86_64-w64-mingw32'/folder).rglob('*'):
+            if f.is_file():z.write(f,'sdl-dev/'+f.relative_to(a.sdl).as_posix())
+    for name in ['LICENSE.txt','CREDITS.txt','README-SDL.txt']:z.write(a.sdl/name,'sdl-dev/'+name)
+pe=(dest/'pc_port.exe').read_bytes();off=struct.unpack_from('<I',pe,0x3c)[0]
+assert struct.unpack_from('<H',pe,off+24+68)[0]==2,'Must be a GUI executable'
+for f in dest.rglob('*'):
+    if not f.is_file():continue
+    assert f.name.lower() not in ['paprium.bin','pc_game.dll','conquistas.dat','paprium.sav','frontend_ui.cfg','paprium_pc.cfg'],f
+    assert not (f.suffix.lower() in ['.mp3','.mp4','.wav','.jpg','.jpeg']),f
+    if f.suffix.lower()=='.png':assert '/ui/icons/' in f.as_posix(),f
+manifest={f.relative_to(dest).as_posix():sha(f) for f in dest.rglob('*') if f.is_file()}
+write(dest/'FILES_SHA256.json',json.dumps(manifest,indent=2)+'\n')
+archive=dest.parent/'PapriumPC-Achievements-ALPHA-7-rl1-Windows-x64.zip'
+assert not archive.exists(),archive
+with zipfile.ZipFile(archive,'w',zipfile.ZIP_DEFLATED,compresslevel=7) as z:
+    for f in dest.rglob('*'):
+        if f.is_file():z.write(f,dest.name+'/'+f.relative_to(dest).as_posix())
+with zipfile.ZipFile(archive) as z:assert z.testzip() is None
+write(archive.parent/'SHA256SUMS',sha(archive)+'  '+archive.name+'\n')
+print('Created',archive,'bytes',archive.stat().st_size,'SHA256',sha(archive))

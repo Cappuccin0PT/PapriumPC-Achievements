@@ -1,3 +1,9 @@
+> **ALPHA 7 / rl1:** ZIP portátil para testes com RecompLauncher. Easy Setup, arranque direto,
+> dados em `recompdata` e SDK de conquistas integrado. As 51 regras continuam **por testar em jogo**;
+> esta versão envia apenas resultados Casual. A entrada no catálogo e a lista online ainda
+> precisam de submissão/aprovação. Ver [guia de integração](docs/RECOMPLAUNCHER.md).
+> O ZIP público usa ícones simbólicos próprios e não inclui ROM, capturas/sprites ou som Xbox.
+
 # PapriumPC-Achievements
 
 **Versão: ALPHA 7 — experimental e incompleta.**
@@ -37,7 +43,7 @@ Não é um projeto oficial da WaterMelon ou da equipa do port original.
 
 O overlay só apresenta a arte lateral, sem a moldura cinzenta ou o efeito CRT da referência.
 Os materiais visuais e o som são ficheiros locais separados, não incluídos no repositório de código.
-Não existe sincronização com RecompLauncher ou RetroAchievements.
+O SDK RecompLauncher está integrado para testes Casual; a lista online precisa de aprovação. RetroAchievements não está integrado.
 
 ## Estado das conquistas
 
@@ -51,7 +57,8 @@ Não anexes ROMs, DLLs geradas, saves ou perfis pessoais a issues públicas.
 
 ## Compilar e utilizar
 
-Este repositório contém o código, não um pacote pronto a jogar.
+O código está neste repositório e os ZIP portáteis estão em [Releases](https://github.com/Cappuccin0PT/PapriumPC-Achievements/releases).
+Fornece a tua própria ROM. O guia RecompLauncher explica a instalação e os testes da lista experimental.
 Ver [instruções de compilação](docs/BUILD.md) e [ficheiros visuais/áudio locais](assets/README.md).
 Num pacote local completo, abre `pc_port.exe`, seleciona a tua ROM e carrega em Jogar.
 A ROM não precisa de ficar na raiz. Mantém o nome `pc_port.exe`.

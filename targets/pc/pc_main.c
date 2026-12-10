@@ -98,6 +98,7 @@
 #include "pt_rt.h"
 #include "pc_addons.h"
 #include "pc_achievements_game.h"
+#include "pc_recomp.h"
 #include "pc_frontend.h"
 #include "pc_brain.h"
 #include "pc_cart.h"
@@ -212,6 +213,7 @@ static void achievement_frame(void)
     for (i = 1; i <= 3; ++i) s.player_active |= pt_mem_r16(pt_ram, 0x8610 + i * 256) != 0;
     s.human_input = use_window && (input_pad[0] || input_pad[1] || input_pad[2]);
     s.assisted = local_achievements_unsafe || pc_scum_cheats() || pc_scum_stage_served();
+    if (s.assisted) pc_recomp_assisted();
     if (achievement_log) {
         static PcAchievementSample previous;
         if (previous.state != s.state || previous.stage != s.stage || previous.substage != s.substage || previous.mode != s.mode ||
@@ -237,8 +239,10 @@ static void achievement_frame(void)
         const PcAchievementDef *defs = pc_achievements_definitions(&count);
         unsigned index = achievement_queue[achievement_read++ % 128];
         snprintf(text, sizeof(text), "ACHIEVEMENT UNLOCKED\n%s", defs[index].title);
-        if (pc_frontend_enabled()) pc_frontend_notice(index);
-        else pc_window_show_text(text, 3500);
+        if (!pc_recomp_quiet()) {
+            if (pc_frontend_enabled()) pc_frontend_notice(index);
+            else pc_window_show_text(text, 3500);
+        }
         achievement_until = GetTickCount64() + 3700;
     }
 }
@@ -1509,6 +1513,7 @@ static void window_frame(uint32_t frame)
             }
         }
     }
+    pc_recomp_frame();
     pc_stall_part(PC_STALL_EVENTS);
     key_script_due((int)frame + script_ticks);
     window_events();
@@ -1517,6 +1522,7 @@ static void window_frame(uint32_t frame)
         pc_stall_pass_end(frame, pc_cart_host_ticks());
         pc_stall_part(PC_STALL_PACE);
         Sleep(15);
+        pc_recomp_frame();
         pc_stall_part(PC_STALL_PRESENT);
         if (pc_controls_screen_open())
             pc_window_present(pc_controls_screen_picture());
@@ -2816,6 +2822,7 @@ int main(int argc, char **argv)
             return player_error("Local achievements: this game version is not supported.", 3);
         if (pc_achievements_open(&local_achievements, defs, count, local_achievement_path, achievement_notice, NULL))
             return player_error(local_achievements.error, 2);
+        pc_recomp_start(&local_achievements, save_path != NULL || save_raw != NULL);
         pc_achievements_game_init(&local_game, &local_achievements);
         pc_frontend_bind(&local_achievements);
         {
@@ -3034,6 +3041,7 @@ int main(int argc, char **argv)
         break;
     }
     t1 = pc_fiber_host_time();
+    pc_recomp_shutdown();
     pc_achievements_close(&local_achievements);
     if (achievement_log) fclose(achievement_log);
 

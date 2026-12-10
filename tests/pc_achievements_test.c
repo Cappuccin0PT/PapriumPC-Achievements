@@ -8,6 +8,8 @@
 #include <string.h>
 
 static int notices;
+static int live_events;
+static void live(const PcAchievementDef *d, void *data) { (void)d; (void)data; ++live_events; }
 static void notice(const PcAchievementDef *d, void *data) { (void)d; (void)data; ++notices; }
 static const PcAchievementDef defs[] = {
     {"test_first", "test_step", "Synthetic first step", 1, 1},
@@ -99,12 +101,24 @@ int main(int argc, char **argv)
         int previous_notices = notices;
         snprintf(path, sizeof(path), "%s/batch.dat", argv[1]);
         assert(pc_achievements_open(&a, defs, 3, path, notice, NULL) == 0);
+        a.live_event = live;
         assert(CreateDirectoryW(a.temporary, NULL));
         assert(pc_achievements_events(&a, events, 2, 0, 90) == -1);
         assert(a.record_count == 0 && notices == previous_notices);
+        assert(live_events == 0); /* no SDK success on failed persistence */
         assert(RemoveDirectoryW(a.temporary));
         assert(pc_achievements_events(&a, events, 2, 0, 90) == 1);
         assert(pc_achievements_find(&a, "test_three")->progress == 1);
+        assert(live_events == 1); /* the target-three objective is not earned yet */
+        assert(pc_achievements_event(&a, "test_step", 1, 91) == 0);
+        assert(live_events == 1);
+        assert(pc_achievements_event(&a, "test_step", 0, 92) == 0);
+        assert(live_events == 2); /* a fresh re-earn is visible to the bridge */
+        assert(pc_achievements_event(&a, "test_step", 0, 93) == 1);
+        assert(live_events == 4); /* both target-one and target-three now earned */
+        pc_achievements_assisted(&a);
+        assert(pc_achievements_event(&a, "test_step", 0, 94) == 0);
+        assert(live_events == 4);
         pc_achievements_close(&a);
     }
     puts("PASS: persistence, once-only unlocks, historical/assisted/draft exclusion, exclusive writer, corruption preservation, storage failure rollback");

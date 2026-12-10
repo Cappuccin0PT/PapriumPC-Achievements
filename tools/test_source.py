@@ -18,6 +18,7 @@ env['PATH'] = str(Path(gcc).parent) + os.pathsep + env.get('PATH', '')
 def run(args):
     subprocess.run(list(map(str, args)), cwd=root, env=env, check=True)
 run([sys.executable, root / 'tests/test_local_achievements.py'])
+run([sys.executable, root / 'tests/test_recomp.py'])
 with tempfile.TemporaryDirectory(prefix='paprium-source-checks-') as scratch:
     folder = Path(scratch)
     for name, sources in [

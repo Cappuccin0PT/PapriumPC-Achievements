@@ -191,6 +191,14 @@ int pc_achievements_events(PcAchievements *a, const char *const *events, size_t 
         changed = 1;
     }
     if (changed && store(a)) goto rollback;
+    if (a->live_event) for (i = 0; i < a->def_count; ++i) {
+        const PcAchievementRecord *earned = pc_achievements_find(a, a->defs[i].id);
+        if (!a->defs[i].enabled || !earned || !earned->unlocked_at) continue;
+        for (j = 0; j < count; ++j) if (events[j] && !strcmp(a->defs[i].event, events[j])) {
+            a->live_event(&a->defs[i], a->notice_data);
+            break;
+        }
+    }
     for (i = 0; i < (size_t)n; ++i)
         if (a->notice) a->notice(&a->defs[unlocked[i]], a->notice_data);
     return n;

@@ -48,7 +48,7 @@ User files go under `%LOCALAPPDATA%\Paprium PC Local`. The ROM and generated DLL
 The modified launcher uses a separate nested cache for the builder. Do not publish that cache or user data.
 
 When distributing a modified executable, preserve the original notices and supply its matching GPL source,
-including required firmware/dependency sources/notices. The `alpha-7` Git tag identifies this source version.
+including required firmware/dependency sources/notices. The `alpha-7-rl1` Git tag identifies this compatible release.
 Game media and third-party audio do not inherit the source-code licence.
 
 ## Source tests
@@ -60,3 +60,17 @@ python tools/test_source.py
 
 These tests use synthetic inputs and do not require a ROM or user data. They do **not** validate achievement
 conditions in real gameplay. See [TESTING.md](TESTING.md).
+
+## Public portable release
+
+The pinned RecompAchievements SDK is included in `third_party/recomp-achievements` and built automatically.
+See [RecompLauncher integration](RECOMPLAUNCHER.md) for managed data, preparation, direct Play and draft list status.
+After building and testing, stage/commit the source so `git ls-files` contains every source file, then:
+
+```powershell
+python tools/package_release.py --build out/player --original ../Paprium_PC_0.1.0 --firmware ../paprium-pocket/firmware --sdl ../SDL2-2.30.9 --out out/release/PapriumPC-Achievements
+```
+
+The output directory must be new. The package includes corresponding source and original software notices.
+Only original symbolic badges are included as UI media. No ROM, translated game DLL, private progress,
+game captures/sprites/video or third-party notification audio is packaged.

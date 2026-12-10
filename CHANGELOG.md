@@ -13,3 +13,11 @@ Experimental source publication. **Achievements have not yet been validated thro
 
 The repository is source-only. No ROM, generated game DLL, local media pack or personal progress is included.
 See [LAUNCHER_CHANGES.txt](LAUNCHER_CHANGES.txt) for the local development history.
+
+## ALPHA 7 / rl1 — RecompLauncher compatibility
+
+- Canonical headless ROM preparation and direct Play; F10 retains the same window.
+- Managed data and declared saves/settings, without importing or resetting existing data.
+- Pinned RecompAchievements SDK, live and earlier event forwarding, quiet-toast handling.
+- 51-entry draft list; all sessions Casual while detectors remain unverified in real play.
+- Public portable package carries symbolic badges, source and credits, with no game media.

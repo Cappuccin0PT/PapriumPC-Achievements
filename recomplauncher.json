@@ -1,0 +1,372 @@
+{
+  "$schema": "https://recomplauncher.com/schema/recomplauncher.json",
+  "format": 1,
+  "name": "PapriumPC-Achievements",
+  "repo": "Cappuccin0PT/PapriumPC-Achievements",
+  "inputs": [
+    {
+      "id": "game",
+      "label": "Your own Paprium ROM (.bin, .md, .gen or .smd)",
+      "help": "The original builder checks and normalizes the supported ROM locally. No game is included.",
+      "formats": [
+        {
+          "type": "file",
+          "extensions": [
+            "bin",
+            "md",
+            "gen",
+            "smd"
+          ]
+        }
+      ],
+      "dumps": [
+        {
+          "name": "Supported 8 MiB ROM",
+          "size": 8388608,
+          "crc32": "28f16e0b"
+        }
+      ]
+    }
+  ],
+  "prepare": {
+    "program": [
+      "pc_port.exe"
+    ],
+    "args": [
+      "--prepare-content",
+      "--frontend-data",
+      "{data}",
+      "--frontend-select-rom",
+      "{input:game}"
+    ],
+    "label": "Check your ROM and build the game locally",
+    "done": [
+      "{data}/cache/Paprium PC/paprium.bin",
+      "{data}/cache/Paprium PC/pc_game.dll",
+      "{data}/cache/prepared-alpha-7-rl1.txt"
+    ]
+  },
+  "start": {
+    "program": [
+      "pc_port.exe"
+    ],
+    "args": [
+      "--frontend",
+      "--play",
+      "--frontend-data",
+      "{data}"
+    ]
+  },
+  "config": [
+    {
+      "id": "main",
+      "format": "ini",
+      "file": [
+        {
+          "path": "{data}/paprium_pc.cfg"
+        }
+      ],
+      "ensure": {
+        "save": "paprium.sav",
+        "menu_bar": "off",
+        "filter": "sharp"
+      },
+      "always": {
+        "save": "paprium.sav"
+      }
+    },
+    {
+      "id": "ui",
+      "format": "ini",
+      "file": [
+        {
+          "path": "{data}/frontend_ui.cfg"
+        }
+      ],
+      "ensure": {
+        "language": "en",
+        "side_overlay": "off"
+      }
+    }
+  ],
+  "settings": [
+    {
+      "id": "language",
+      "label": "Language / Idioma",
+      "group": "Interface",
+      "in": "ui",
+      "defaults": {
+        "language": "en"
+      },
+      "choices": [
+        {
+          "label": "English",
+          "set": {
+            "language": "en"
+          }
+        },
+        {
+          "label": "Português",
+          "set": {
+            "language": "pt"
+          }
+        }
+      ]
+    },
+    {
+      "id": "fullscreen",
+      "label": "Full screen",
+      "group": "Video",
+      "in": "main",
+      "defaults": {
+        "fullscreen": "off"
+      },
+      "choices": [
+        {
+          "label": "Off",
+          "set": {
+            "fullscreen": "off"
+          }
+        },
+        {
+          "label": "On",
+          "set": {
+            "fullscreen": "on"
+          }
+        }
+      ]
+    },
+    {
+      "id": "filter",
+      "label": "Picture filter",
+      "group": "Video",
+      "in": "main",
+      "defaults": {
+        "filter": "sharp"
+      },
+      "choices": [
+        {
+          "label": "off",
+          "set": {
+            "filter": "off"
+          }
+        },
+        {
+          "label": "sharp",
+          "set": {
+            "filter": "sharp"
+          }
+        },
+        {
+          "label": "scanlines",
+          "set": {
+            "filter": "scanlines"
+          }
+        },
+        {
+          "label": "crt",
+          "set": {
+            "filter": "crt"
+          }
+        },
+        {
+          "label": "pvm",
+          "set": {
+            "filter": "pvm"
+          }
+        },
+        {
+          "label": "curved",
+          "set": {
+            "filter": "curved"
+          }
+        }
+      ]
+    },
+    {
+      "id": "display",
+      "label": "Aspect ratio",
+      "group": "Video",
+      "in": "main",
+      "defaults": {
+        "display": "4:3"
+      },
+      "choices": [
+        {
+          "label": "4:3",
+          "set": {
+            "display": "4:3"
+          }
+        },
+        {
+          "label": "Square pixels",
+          "set": {
+            "display": "square"
+          }
+        },
+        {
+          "label": "Pocket original",
+          "set": {
+            "display": "original"
+          }
+        },
+        {
+          "label": "Pocket corrected",
+          "set": {
+            "display": "corrected"
+          }
+        }
+      ]
+    },
+    {
+      "id": "vsync",
+      "label": "Vertical sync",
+      "group": "Video",
+      "in": "main",
+      "defaults": {
+        "vsync": "on"
+      },
+      "choices": [
+        {
+          "label": "On",
+          "set": {
+            "vsync": "on"
+          }
+        },
+        {
+          "label": "Off",
+          "set": {
+            "vsync": "off"
+          }
+        }
+      ]
+    },
+    {
+      "id": "renderer",
+      "label": "Renderer",
+      "group": "Video",
+      "in": "main",
+      "defaults": {
+        "renderer": "opengl"
+      },
+      "choices": [
+        {
+          "label": "opengl",
+          "set": {
+            "renderer": "opengl"
+          }
+        },
+        {
+          "label": "direct3d11",
+          "set": {
+            "renderer": "direct3d11"
+          }
+        },
+        {
+          "label": "direct3d",
+          "set": {
+            "renderer": "direct3d"
+          }
+        },
+        {
+          "label": "auto",
+          "set": {
+            "renderer": "auto"
+          }
+        }
+      ]
+    },
+    {
+      "id": "sprite_limits",
+      "label": "Sprite limits",
+      "group": "Video",
+      "in": "main",
+      "defaults": {
+        "sprite_limits": "cart"
+      },
+      "choices": [
+        {
+          "label": "Original cartridge",
+          "set": {
+            "sprite_limits": "cart"
+          }
+        },
+        {
+          "label": "Unlimited",
+          "set": {
+            "sprite_limits": "none"
+          }
+        }
+      ]
+    },
+    {
+      "id": "sound",
+      "label": "Sound",
+      "group": "Sound",
+      "in": "main",
+      "defaults": {
+        "sound": "on"
+      },
+      "choices": [
+        {
+          "label": "On",
+          "set": {
+            "sound": "on"
+          }
+        },
+        {
+          "label": "Off",
+          "set": {
+            "sound": "off"
+          }
+        }
+      ]
+    },
+    {
+      "id": "volume",
+      "label": "Volume",
+      "group": "Sound",
+      "defaults": {
+        "volume": "100"
+      },
+      "slider": {
+        "key": "volume",
+        "min": 0,
+        "max": 100,
+        "step": 5,
+        "format": "%d"
+      }
+    }
+  ],
+  "saves": [
+    "{data}/paprium.sav",
+    "{data}/conquistas.dat",
+    "{data}/paprium_pc.cfg",
+    "{data}/frontend_ui.cfg"
+  ],
+  "folders": {
+    "game": [
+      {
+        "path": "{data}/cache"
+      }
+    ],
+    "logs": [
+      {
+        "path": "{data}"
+      }
+    ]
+  },
+  "looks": {
+    "allowed": false,
+    "reason": "Built-in picture filters are available in Settings and F10 > Options."
+  },
+  "system": {
+    "windows": {
+      "version": "10.0.18362"
+    }
+  },
+  "exit_codes": {
+    "2": "Setup or local data error. Check prepare.log or session.log in the data folder.",
+    "3": "Unsupported game image or generated code. Run Easy Setup again."
+  }
+}

@@ -1,0 +1,372 @@
+{
+  "format": 1,
+  "game": "papriumpc-achievements",
+  "source": "events",
+  "versions": "0.7.0-alpha.7.rl1",
+  "achievements": [
+    {
+      "id": 1,
+      "event": "boss_01",
+      "title": "Boss: Block 888",
+      "description": "Defeat the final encounter in Block 888 in Original Mode.",
+      "points": 10
+    },
+    {
+      "id": 2,
+      "event": "boss_02",
+      "title": "Boss: Intercom",
+      "description": "Defeat the final encounter in Intercom in Original Mode.",
+      "points": 10
+    },
+    {
+      "id": 3,
+      "event": "boss_03",
+      "title": "Boss: MTS",
+      "description": "Defeat the final encounter in MTS in Original Mode.",
+      "points": 10
+    },
+    {
+      "id": 4,
+      "event": "boss_04",
+      "title": "Boss: Bion Mart",
+      "description": "Defeat the final encounter in Bion Mart in Original Mode.",
+      "points": 10
+    },
+    {
+      "id": 5,
+      "event": "boss_05",
+      "title": "Boss: Roof-Top",
+      "description": "Defeat the final encounter in Roof-Top in Original Mode.",
+      "points": 10
+    },
+    {
+      "id": 6,
+      "event": "boss_06",
+      "title": "Boss: Police HQ",
+      "description": "Defeat the final encounter in Police HQ in Original Mode.",
+      "points": 10
+    },
+    {
+      "id": 7,
+      "event": "boss_07",
+      "title": "Boss: Ice Factory",
+      "description": "Defeat the final encounter in Ice Factory in Original Mode.",
+      "points": 10
+    },
+    {
+      "id": 8,
+      "event": "boss_08",
+      "title": "Boss: Reformatory",
+      "description": "Defeat the final encounter in Reformatory in Original Mode.",
+      "points": 10
+    },
+    {
+      "id": 9,
+      "event": "boss_09",
+      "title": "Boss: Sanophix PU",
+      "description": "Defeat the final encounter in Sanophix PU in Original Mode.",
+      "points": 10
+    },
+    {
+      "id": 10,
+      "event": "boss_10",
+      "title": "Boss: Central Park",
+      "description": "Defeat the final encounter in Central Park in Original Mode.",
+      "points": 10
+    },
+    {
+      "id": 11,
+      "event": "boss_11",
+      "title": "Boss: Green Cross",
+      "description": "Defeat the final encounter in Green Cross in Original Mode.",
+      "points": 10
+    },
+    {
+      "id": 12,
+      "event": "boss_12",
+      "title": "Boss: The Docks",
+      "description": "Defeat the final encounter in The Docks in Original Mode.",
+      "points": 10
+    },
+    {
+      "id": 13,
+      "event": "boss_13",
+      "title": "Boss: Golden Of Seas",
+      "description": "Defeat the final encounter in Golden Of Seas in Original Mode.",
+      "points": 10
+    },
+    {
+      "id": 14,
+      "event": "boss_14",
+      "title": "Boss: Deep Storage",
+      "description": "Defeat the final encounter in Deep Storage in Original Mode.",
+      "points": 10
+    },
+    {
+      "id": 15,
+      "event": "boss_15",
+      "title": "Boss: Aquaworld",
+      "description": "Defeat the final encounter in Aquaworld in Original Mode.",
+      "points": 10
+    },
+    {
+      "id": 16,
+      "event": "boss_16",
+      "title": "Boss: Blue Bar",
+      "description": "Defeat the final encounter in Blue Bar in Original Mode.",
+      "points": 10
+    },
+    {
+      "id": 17,
+      "event": "boss_17",
+      "title": "Boss: Powder-Zone",
+      "description": "Defeat the final encounter in Powder-Zone in Original Mode.",
+      "points": 10
+    },
+    {
+      "id": 18,
+      "event": "boss_18",
+      "title": "Boss: Bhopal B-2",
+      "description": "Defeat the final encounter in Bhopal B-2 in Original Mode.",
+      "points": 10
+    },
+    {
+      "id": 19,
+      "event": "boss_19",
+      "title": "Boss: Juvenium",
+      "description": "Defeat the final encounter in Juvenium in Original Mode.",
+      "points": 10
+    },
+    {
+      "id": 20,
+      "event": "boss_20",
+      "title": "Boss: Sky Spa",
+      "description": "Defeat the final encounter in Sky Spa in Original Mode.",
+      "points": 10
+    },
+    {
+      "id": 21,
+      "event": "boss_21",
+      "title": "Boss: Digniti KTV",
+      "description": "Defeat the final encounter in Digniti KTV in Original Mode.",
+      "points": 10
+    },
+    {
+      "id": 22,
+      "event": "boss_22",
+      "title": "Boss: The Vault",
+      "description": "Defeat the final encounter in The Vault in Original Mode.",
+      "points": 10
+    },
+    {
+      "id": 23,
+      "event": "boss_23",
+      "title": "Boss: Sanophix Labs",
+      "description": "Defeat the final encounter in Sanophix Labs in Original Mode.",
+      "points": 10
+    },
+    {
+      "id": 24,
+      "event": "boss_24",
+      "title": "Boss: The Solarium",
+      "description": "Defeat the final encounter in The Solarium in Original Mode.",
+      "points": 10
+    },
+    {
+      "id": 25,
+      "event": "route_mid",
+      "title": "Route: Mid-Levels",
+      "description": "Complete Mid-Levels in Original Mode; see the English guide for the full path.",
+      "points": 10
+    },
+    {
+      "id": 26,
+      "event": "route_low",
+      "title": "Route: Low Levels",
+      "description": "Complete Low Levels in Original Mode; see the English guide for the full path.",
+      "points": 10
+    },
+    {
+      "id": 27,
+      "event": "route_underground",
+      "title": "Route: Underground",
+      "description": "Complete Underground in Original Mode; see the English guide for the full path.",
+      "points": 10
+    },
+    {
+      "id": 28,
+      "event": "route_skyline",
+      "title": "Route: Skyline",
+      "description": "Complete Skyline in Original Mode; see the English guide for the full path.",
+      "points": 10
+    },
+    {
+      "id": 29,
+      "event": "route_royale",
+      "title": "Route: Royale A",
+      "description": "Complete Royale A in Original Mode; see the English guide for the full path.",
+      "points": 10
+    },
+    {
+      "id": 30,
+      "event": "route_funiculus",
+      "title": "Route: Funiculus",
+      "description": "Complete Funiculus in Original Mode; see the English guide for the full path.",
+      "points": 10
+    },
+    {
+      "id": 31,
+      "event": "finish_easy",
+      "title": "Finish: Easy",
+      "description": "Finish The Solarium on Easy or a higher difficulty in Original Mode.",
+      "points": 50,
+      "type": "win"
+    },
+    {
+      "id": 32,
+      "event": "finish_hard",
+      "title": "Finish: Hard",
+      "description": "Finish The Solarium on Hard or a higher difficulty in Original Mode.",
+      "points": 50,
+      "type": "win"
+    },
+    {
+      "id": 33,
+      "event": "finish_very_hard",
+      "title": "Finish: Very Hard",
+      "description": "Finish The Solarium on Very Hard or a higher difficulty in Original Mode.",
+      "points": 50,
+      "type": "win"
+    },
+    {
+      "id": 34,
+      "event": "finish_paprium",
+      "title": "Finish: Paprium",
+      "description": "Finish The Solarium on Paprium or a higher difficulty in Original Mode.",
+      "points": 50,
+      "type": "win"
+    },
+    {
+      "id": 35,
+      "event": "block_888",
+      "title": "Clear Block 888",
+      "description": "Clear Block 888 in Original Mode.",
+      "points": 5,
+      "type": "progression"
+    },
+    {
+      "id": 36,
+      "event": "recruit_lektra",
+      "title": "Recruit L.Ektra",
+      "description": "Find Powder-Zone's secret passage and recruit L.Ektra.",
+      "points": 5
+    },
+    {
+      "id": 37,
+      "event": "recruit_baba",
+      "title": "Recruit Ba Ba",
+      "description": "Find The Docks' secret passage and recruit Ba Ba.",
+      "points": 5
+    },
+    {
+      "id": 38,
+      "event": "first_throne",
+      "title": "The First Throne",
+      "description": "Accept an empty throne at the end of a route.",
+      "points": 5
+    },
+    {
+      "id": 39,
+      "event": "secret_block",
+      "title": "Secret: Door by the Stairs",
+      "description": "Find and enter this secret area in Original Mode; see the English guide.",
+      "points": 5
+    },
+    {
+      "id": 40,
+      "event": "secret_mart",
+      "title": "Secret: Discount Store",
+      "description": "Find and enter this secret area in Original Mode; see the English guide.",
+      "points": 5
+    },
+    {
+      "id": 41,
+      "event": "secret_rooftop",
+      "title": "Secret: Rooftop Ladder",
+      "description": "Find and enter this secret area in Original Mode; see the English guide.",
+      "points": 5
+    },
+    {
+      "id": 42,
+      "event": "secret_police",
+      "title": "Secret: Police Hideaway",
+      "description": "Find and enter this secret area in Original Mode; see the English guide.",
+      "points": 5
+    },
+    {
+      "id": 43,
+      "event": "secret_park",
+      "title": "Secret: Beyond the Wall",
+      "description": "Find and enter this secret area in Original Mode; see the English guide.",
+      "points": 5
+    },
+    {
+      "id": 44,
+      "event": "secret_aquaworld",
+      "title": "Secret: Beneath the Glass",
+      "description": "Find and enter this secret area in Original Mode; see the English guide.",
+      "points": 5
+    },
+    {
+      "id": 45,
+      "event": "secret_juvenium",
+      "title": "Secret: Hidden Ward",
+      "description": "Find and enter this secret area in Original Mode; see the English guide.",
+      "points": 5
+    },
+    {
+      "id": 46,
+      "event": "secret_ktv",
+      "title": "Secret: VIP Entrance",
+      "description": "Find and enter this secret area in Original Mode; see the English guide.",
+      "points": 5
+    },
+    {
+      "id": 47,
+      "event": "secret_reformatory",
+      "title": "Secret: Streets of Nostalgia",
+      "description": "Find and enter this secret area in Original Mode; see the English guide.",
+      "points": 5
+    },
+    {
+      "id": 48,
+      "event": "secret_storage",
+      "title": "Secret: Forgotten Desert",
+      "description": "Find and enter this secret area in Original Mode; see the English guide.",
+      "points": 5
+    },
+    {
+      "id": 49,
+      "event": "sax_pacifist",
+      "title": "Let the Sax Play",
+      "description": "Clear Central Park after meeting the saxophonist, without killing him.",
+      "points": 5,
+      "type": "missable",
+      "bonus": true
+    },
+    {
+      "id": 50,
+      "event": "recruit_spinal",
+      "title": "Unlock Spinal",
+      "description": "Complete Low Levels, defeat Pang and occupy a new throne.",
+      "points": 25
+    },
+    {
+      "id": 51,
+      "event": "recruit_rondo",
+      "title": "Unlock Rondo: Arena",
+      "description": "Unlock Arena naturally with the Bad Ending. The Arcade code does not count.",
+      "points": 25
+    }
+  ]
+}
