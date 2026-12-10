@@ -16,6 +16,7 @@ typedef void *PcFiber;
 #ifndef _WINDOWS_       /* a file that holds <windows.h> has these already */
 extern void *__attribute__((stdcall)) CreateFiberEx(size_t, size_t, unsigned long, void (__attribute__((stdcall)) *)(void *), void *);
 extern void __attribute__((stdcall)) SwitchToFiber(void *);
+extern void __attribute__((stdcall)) DeleteFiber(void *);
 extern void *__attribute__((stdcall)) ConvertThreadToFiber(void *);
 extern int __attribute__((stdcall)) QueryPerformanceCounter(long long *);
 extern int __attribute__((stdcall)) QueryPerformanceFrequency(long long *);

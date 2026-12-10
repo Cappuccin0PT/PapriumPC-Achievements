@@ -23,12 +23,12 @@ GCC = shutil.which('gcc') or r'C:\msys64\mingw64\bin\gcc.exe'
 SOUND_Z = ('pc_ym', 'pc_psg')
 SOUND_C = ('pc_synth', 'pc_mix')
 # The add-ons the game can find (a 32X, a Mega CD and its link to the CPU MATE brain, pc_addons.h) are machine parts too. No brain is built in: pc_brain.h.
-MACHINE = ('pc_clock', 'pc_vdp', 'pc_bus', 'pc_io', 'pc_z80', 'pc_save', 'pc_config', 'pc_scum', 'pc_addons', 'pc_brain', 'pc_rv32') + SOUND_Z
+MACHINE = ('pc_clock', 'pc_vdp', 'pc_bus', 'pc_io', 'pc_z80', 'pc_save', 'pc_config', 'pc_scum', 'pc_addons', 'pc_brain', 'pc_rv32', 'pc_achievements', 'pc_achievements_game') + SOUND_Z
 RENDERER = ('pr_render', 'pr_planes', 'pr_sprites')
 # The files that see SDL: the window and its picture filters, the keys and pads with the controls screen and its font, the sound device. The menu bar's
 # model and drawing (pc_menu.c) need no SDL, but go with the window; a program built without SDL takes it and the font beside its stand-ins (NO_WINDOW).
-WINDOW = ('pc_window', 'pc_filter', 'pc_osd', 'pc_input', 'pc_controls', 'pc_font', 'pc_audio', 'pc_menu')
-NO_WINDOW = ('pc_nowindow', 'pc_menu', 'pc_font')
+WINDOW = ('pc_window', 'pc_filter', 'pc_osd', 'pc_input', 'pc_controls', 'pc_font', 'pc_audio', 'pc_menu', 'pc_frontend')
+NO_WINDOW = ('pc_nowindow', 'pc_menu', 'pc_font', 'pc_frontend_stub')
 # The picture filters' shaders, as their authors wrote them, from libretro's glsl-shaders collection at commit a35069864b4b: their text is built into the
 # program (see shader_text_file), which takes these files, with exactly this text, and no other. See THIRD_PARTY.md and shaders/README.md.
 SHADERS = os.path.join(HERE, 'shaders')
@@ -287,7 +287,7 @@ def window_jobs(obj_dir, opt, sdl_dir):
 
 
 def sdl_link_args(sdl_dir):
-    return ['-L' + os.path.join(_sdl_folder(sdl_dir), 'lib'), '-lSDL2']
+    return ['-L' + os.path.join(_sdl_folder(sdl_dir), 'lib'), '-lSDL2', '-lgdi32', '-lole32', '-lwindowscodecs', '-luuid', '-lcomdlg32']
 
 
 def sdl_dll(sdl_dir):
@@ -355,7 +355,7 @@ def build_player_program(tree, out_dir, sdl_dir, rom_sha256, image_check, sound_
     objects.append(manifest_object(os.path.join(HERE, 'pc_utf8.manifest'), os.path.join(obj, 'res')))
     exe_def = game_dll_def(os.path.join(obj, 'program.def'), exe_name, 'program')
     exe = os.path.join(out_dir, exe_name)
-    link_shipped(objects, exe, [exe_def, '-Wl,-Map,' + exe + '.map'] + sdl_link_args(sdl_dir) + ['-lwinmm'])
+    link_shipped(objects, exe, [exe_def, '-mwindows', '-Wl,-Map,' + exe + '.map'] + sdl_link_args(sdl_dir) + ['-lwinmm'])
     shutil.copy2(sdl_dll(sdl_dir), os.path.join(out_dir, 'SDL2.dll'))
     return exe
 

@@ -1,0 +1,62 @@
+# Build ALPHA 7
+
+This builds the native Windows launcher/player, not a ROM or translated game DLL.
+Keep `pc_port.exe` as the executable filename: generated game DLLs import runtime symbols from that name.
+
+## Dependencies
+
+- 64-bit Windows, Python 3 and MSYS2 MinGW-w64 GCC on PATH.
+- SDL2 **2.30.9** MinGW development package, including `x86_64-w64-mingw32/include`, `lib` and `bin`.
+- The `firmware/` tree from [paprium-pocket v0.3.0](https://github.com/thekoalakoa/paprium-pocket/tree/v0.3.0)
+  (commit `61867b0e`).
+- The original PC 0.1.0 package's `source/sound_cores` directory. Its pinned z80/fm/psg source hashes
+  and licence files are verified by `targets/pc/pc_build.py`.
+- The complete [original PC 0.1.0 package](https://github.com/thekoalakoa/paprium-pc/releases/tag/v0.1.0)
+  for its local ROM preparation tools, licence notices and optional Little-Man firmware.
+
+Store local downloads/checkouts under ignored `deps/` or outside this repository.
+Never put a ROM, generated `pc_game.dll`, save or personal configuration in the Git source tree.
+
+## Compile
+
+From the repository root in PowerShell, with the dependencies arranged as below:
+
+```powershell
+python tools/build_local_launcher.py `
+  --firmware deps/paprium-pocket/firmware `
+  --sdl-dir deps/SDL2-2.30.9 `
+  --sound-cores deps/Paprium_PC_0.1.0/source/sound_cores `
+  --out out/player
+```
+
+The output includes `out/player/pc_port.exe` and `SDL2.dll`.
+This is the modified launcher/player only; the original builder's companion files are also needed for ROM preparation.
+
+## Arrange a local runnable folder
+
+Copy the **contents** of the complete original package into `out/player/builder/`.
+Keep the original builder files and notices intact. Copy `gamecontrollerdb.txt`, `little_man_firmware.bin`
+and the original `licences/` directory from that package beside the modified `out/player/pc_port.exe`.
+Also retain the original `NOTICES.txt` and these modified-project credit/licence/readme files in a distribution.
+Optional UI media goes in `out/player/ui/`; see [assets/README.md](../assets/README.md).
+
+Run the modified **`out/player/pc_port.exe`**, not `builder/pc_port.exe` or `builder/Paprium.exe`.
+On first launch choose your own Paprium ROM. The modified frontend runs the original preparation worker
+with `--headless --no-play`; it does not open a second game window.
+
+User files go under `%LOCALAPPDATA%\Paprium PC Local`. The ROM and generated DLL remain on the player's PC.
+The modified launcher uses a separate nested cache for the builder. Do not publish that cache or user data.
+
+When distributing a modified executable, preserve the original notices and supply its matching GPL source,
+including required firmware/dependency sources/notices. The `alpha-7` Git tag identifies this source version.
+Game media and third-party audio do not inherit the source-code licence.
+
+## Source tests
+
+```powershell
+python tools/check_public_source.py
+python tools/test_source.py
+```
+
+These tests use synthetic inputs and do not require a ROM or user data. They do **not** validate achievement
+conditions in real gameplay. See [TESTING.md](TESTING.md).

@@ -357,6 +357,15 @@ void pc_mix_close(void)
     }
 }
 
+void pc_mix_power_cycle(void)
+{
+    pc_mix_close();
+    memset(&mx, 0, sizeof(mx));
+    memset(&q_fm, 0, sizeof(q_fm));
+    memset(&q_psg, 0, sizeof(q_psg));
+    memset(&q_dt, 0, sizeof(q_dt));
+}
+
 void pc_sound_file_open(const char *path)
 {
     mx.wav = fopen(path, "wb");

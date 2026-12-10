@@ -32,6 +32,7 @@
 #include "pc_filter.h"
 #include "pc_menu.h"
 #include "pc_osd.h"
+#include "pc_frontend.h"
 #include "pc_window.h"
 
 #define LINES 224
@@ -181,6 +182,11 @@ int pc_window_available(void) { return 1; }
 
 int pc_window_open(const PcWindowOptions *o, char *error, size_t error_size)
 {
+    if (window && pc_frontend_enabled()) {
+        shape = o->shape;
+        wants_readback |= o->want_readback;
+        return 0; /* ROM preparation and the player retain the same native window. */
+    }
     int scale = o->scale > 0 ? o->scale : 3;
     int w = o->shape == PC_SHAPE_SQUARE || o->shape == PC_SHAPE_CORRECTED ? 320 * scale :
             o->shape == PC_SHAPE_ORIGINAL ? LINES * scale * 64 / 49 : LINES * scale * 4 / 3, h = LINES * scale;
@@ -408,6 +414,9 @@ static int draw_look(const PcPicture *p, int out_w, int out_h, int top)
 static void draw(const PcPicture *p, int out_w, int out_h, int top)
 {
     SDL_Rect place_rect;
+    /* UI and notification drawing change SDL's draw colour. Every game clear
+       must explicitly restore opaque black, including intermediate targets. */
+    SDL_SetRenderDrawColor(renderer, 0, 0, 0, 255);
     if (small_for(p->width))
         return;
     SDL_UpdateTexture(small_texture, NULL, p->rgb, (int)sizeof(p->rgb[0]));
@@ -733,7 +742,15 @@ void pc_window_present(const PcPicture *p)
     draw_target = NULL;
     SDL_GetRendererOutputSize(renderer, &out_w, &out_h);
     draw(p, out_w, out_h, strip(out_h));
-    draw_menu(out_w, out_h);
+    {
+        SDL_Rect game;
+        int top = strip(out_h);
+        if (look == PC_LOOK_OFF) place(p->width, out_w, out_h - top, &game);
+        else fill_place(p->width, out_w, out_h - top, &game);
+        pc_frontend_draw_sides(renderer, out_w, out_h, game.x, game.w, top);
+    }
+    if (!pc_frontend_enabled() || pc_menu_page_open()) draw_menu(out_w, out_h);
+    pc_frontend_draw(renderer, p, out_w, out_h);
     draw_text_over(out_w, out_h);
     frames_drawn++;
     if (wants_readback)

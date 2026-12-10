@@ -100,6 +100,8 @@ int pc_audio_open(const char *device, int volume, char *error, size_t error_size
     return -1;
 }
 void pc_audio_close(void) {}
+int pc_audio_set_notification(const int16_t *pairs, uint32_t n) { (void)pairs; (void)n; return 0; }
+void pc_audio_play_notification(void) {}
 void pc_audio_push(const int16_t *pairs, uint32_t n) { (void)pairs; (void)n; }
 void pc_audio_toggle_mute(void) {}
 int pc_audio_muted(void) { return 0; }

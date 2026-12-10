@@ -1,0 +1,200 @@
+PAPRIUM PC - LOCAL ACHIEVEMENTS GUIDE (ENGLISH)
+ALPHA 7 - 51 experimental objectives
+WARNING: achievement conditions have not yet been validated through real gameplay.
+Synthetic code tests are not a completed campaign playtest. Unlocks may be missing or incorrect.
+PT/EN interface selector. Launcher and achievements by Cappuccin0PT.
+
+GETTING STARTED
+1. Open pc_port.exe, select your ROM on the first launch, then press Play.
+   See LAUNCHER_READ_ME_EN.txt for the launcher and data locations.
+2. Choose Original Mode and play normally, with cheats and forced stage selection
+   disabled. Use a free save slot when testing new character recruitment.
+3. F10 opens the program menu. Achievements shows icons and local progress.
+   Left/Right changes pages; PT/EN selects the interface language.
+4. A notice appears for each new achievement. Simultaneous awards are queued.
+   Each notice plays the supplied achievement sound, with the game's volume
+   and mute. Progress is saved when the unlock occurs. Browsing is silent.
+
+This is an experimental extension of the thekoalakoa/Marsupial Solutions port.
+It does not replace the original program. Settings, save and achievements use
+%LOCALAPPDATA%\Paprium PC Local. Existing original and r4 files are untouched.
+The original builder prepares your selected ROM locally. No ROM or generated
+game DLL is included. The video preview cannot award achievements or save.
+There is no achievement account, networking or RecompLauncher/RetroAchievements
+synchronization in this build. Select EN for English menus and notices.
+
+GENERAL RULES
+- Only Original Mode counts in this pilot. Arcade, Arena and special mission
+  stages are excluded. One human player is enough; co-op is not required.
+- The observer needs live gameplay and player input. Menus and demos do not count.
+- Existing save flags do not grant achievements retroactively. A character or
+  throne already unlocked needs a fresh legitimate unlock in another free slot
+  to observe the new event. Do not delete your original save.
+- Port cheats, forced stage selection and scripted test input suspend unlocks
+  for that process. Turning a cheat off is insufficient: close the program and
+  start a clean session with cheats off.
+- This is a test base. All bosses, routes and transitions still need real-play
+  verification. Automated tests are not a completed campaign playtest.
+
+24 BOSS OBJECTIVES
+Each line targets the boss of that stage. Defeat the boss and reach the stage's
+successful results. Entering a stage or taking an alternate exit without defeating
+its boss is insufficient. Individual variants of a boss are not separate awards.
+Use the stable IDs below when reporting a missed unlock.
+
+boss_01  BLOCK 888                boss_13  GOLDEN OF SEAS
+boss_02  INTERCOM                 boss_14  DEEP STORAGE
+boss_03  MTS                      boss_15  AQUAWORLD
+boss_04  BION MART                boss_16  BLUE BAR
+boss_05  ROOF-TOP                 boss_17  POWDER-ZONE
+boss_06  POLICE H.Q.              boss_18  BHOPAL B-2
+boss_07  ICE FACTORY              boss_19  JUVENIUM
+boss_08  REFORMATORY              boss_20  SKY SPA
+boss_09  SANOPHIX P.U.            boss_21  DIGNITI KTV
+boss_10  CENTRAL PARK             boss_22  THE VAULT
+boss_11  GREEN CROSS              boss_23  SANOPHIX LABS
+boss_12  THE DOCKS                boss_24  THE SOLARIUM
+
+6 ROUTE OBJECTIVES
+Mid-Levels (route_mid): defeat the POLICE H.Q. boss and clear that stage.
+Low Levels (route_low): defeat the GOLDEN OF SEAS boss and clear that stage.
+Underground (route_underground): defeat the BHOPAL B-2 boss and clear that stage.
+Skyline (route_skyline): defeat THE SOLARIUM's final boss and clear that stage.
+These four use the destination boss as their condition; they do not require
+visiting every possible earlier stage of a route.
+
+Royale A (route_royale): visit these stages in this order in the same attempt,
+then defeat THE SOLARIUM's final boss:
+BLOCK 888 -> INTERCOM -> CENTRAL PARK -> AQUAWORLD -> BLUE BAR -> POWDER-ZONE
+-> GREEN CROSS -> THE DOCKS -> ROOF-TOP -> JUVENIUM -> SKY SPA -> DIGNITI KTV
+-> THE VAULT -> SANOPHIX LABS -> THE SOLARIUM.
+
+Funiculus (route_funiculus): visit these stages in this order in the same attempt,
+then defeat THE SOLARIUM's final boss:
+REFORMATORY -> SANOPHIX P.U. -> MTS -> SKY SPA -> DIGNITI KTV -> THE VAULT
+-> SANOPHIX LABS -> THE SOLARIUM.
+
+Royale A and Funiculus track the sequence observed by this local extension.
+They do not read the game's Arcade route-unlock flags. Closing the program,
+resetting, getting Game Over or returning to the menu breaks the sequence;
+you must start that sequence again. Previously earned achievements stay saved.
+
+4 COMPLETION / DIFFICULTY OBJECTIVES
+The game's actual labels are Easy, Hard, Very Hard and Paprium. There is no
+Medium level between Easy and Hard. Paprium is the fourth, above Very Hard.
+Defeat the final boss and clear THE SOLARIUM. Finishing one of the three early
+routes alone is not full-game completion.
+
+Difficulty played        Awards granted
+Easy                     Easy
+Hard                     Easy + Hard
+Very Hard                Easy + Hard + Very Hard
+Paprium                  Easy + Hard + Very Hard + Paprium
+
+The observer uses the lowest selected difficulty it has seen in the current
+attempt, not adaptive enemy difficulty. It cannot certify the difficulty of
+older sessions on that save. The reference guide describes Paprium difficulty
+as a reward for completing the game on Very Hard.
+
+4 MILESTONES
+Clear Block 888 (block_888): clear the first stage and reach its results.
+This can unlock together with boss_01: they are different objectives.
+
+Recruit L.Ektra (recruit_lektra): in POWDER-ZONE, break the lock near the boss
+area, follow the passage and defeat L.Ektra to recruit her. The achievement
+waits for the new recruitment flag in that passage's results.
+
+Recruit Ba Ba (recruit_baba): in THE DOCKS, find the breakable door near the
+little pink drone, take the passage/elevator and defeat Ba Ba to recruit him.
+This requires new recruitment, rather than choosing an already unlocked Ba Ba.
+
+The First Throne (first_throne): finish a throne route and accept an empty
+throne. A new occupancy record must appear during successful results. An old
+occupied throne does not count retroactively. One throne is enough; all three
+are not required. Occupying a throne changes that save's progression.
+
+SUGGESTED FIRST TEST
+Start Original in a free slot, play through BLOCK 888, defeat its boss and wait
+for the results. Look for Clear Block 888 and Boss: Block 888. Check for 2/51
+(or more if you also found secrets), then reopen to check persistence. If a stage has no
+expected boss or an award is missed, report the exact case.
+
+FILES AND TROUBLESHOOTING
+test-data\paprium.sav                this test build's game save
+test-data\paprium_pc.cfg             separate configuration
+test-data\conquistas.dat             achievements; created at the first unlock
+test-data\conquistas.dat.events.log  state transitions/unlock diagnostic log
+test-data\game-log.txt               output from the most recent launch
+
+You do not need to edit these files to play. To back up, close the game and copy
+test-data. If the profile is busy, close the other instance. If invalid, preserve
+it for investigation rather than deleting data to bypass the error. For missed
+awards, note the stage, mode, difficulty, character, route and any cheats, and
+keep both logs before reopening the game.
+
+SOURCES AND CREDITS
+Original port: https://github.com/thekoalakoa/paprium-pc
+Game: WaterMelon. PC port: Marsupial Solutions LLC; bJam, Freya, Isa, Spec, Koalakoa.
+Unofficial experimental contribution; original notices and licences preserved.
+Exact local rules are documented in the source file ACHIEVEMENTS_MAPPING.txt.
+Recruitment/Paprium tips: https://wafflenet.com/paprium.html
+(an unofficial, incomplete guide; details still need testing in this port).
+Reference video: https://www.youtube.com/watch?v=hAxbp-a1WKs
+xRavenXP/HenPlay. Timeline samples and selected combat segments were inspected, not all 14 hours continuously.
+
+NEW R3 SECRETS - ENTER THE AREA, NOT JUST BREAK ITS ENTRANCE
+Original Mode only. Historical save flags alone do not award these objectives.
+secret_block: BLOCK 888 - break/enter the door by the first stairs after moving
+the screen to its limit. The award waits for actual secret-room entry.
+secret_mart: BION MART - enter the discount storefront.
+secret_rooftop: ROOF-TOP - break the X-marked pillar and climb the ladder.
+secret_police: POLICE H.Q. - enter the hidden room through its breakable door.
+secret_park: CENTRAL PARK - break the X/Dead! wall and follow the forest path.
+secret_aquaworld: AQUAWORLD - break the floor glass and descend.
+secret_juvenium: JUVENIUM - enter the hidden ward in the first hallway.
+secret_ktv: DIGNITI KTV - go through the VIP entrance.
+secret_reformatory: REFORMATORY - find the Streets of Rage tribute passage.
+secret_storage: DEEP STORAGE - find the Golden Axe III tribute passage.
+The last two use a hidden upper-left access; try repeated jumping kicks.
+Some entrances only open after the enemies are defeated.
+ICE FACTORY has no separate objective yet: its entrance still needs mapping.
+
+LET THE SAX PLAY (sax_pacifist)
+Clear CENTRAL PARK, the stage in the supplied screenshot, after encountering the
+saxophonist, without killing him. He appears on Very Hard/Paprium. An observed
+death invalidates the attempt, including a co-op partner's kill. A run without
+an encounter does not count. Game Over/reset/exit breaks the attempt. The notice
+is awarded at successful results. A complete live run still needs testing;
+his object identity/positive health were observed in an isolated scripted game
+test, and synthetic success/death/absence/failure cases passed.
+
+SPINAL (recruit_spinal) - Unlock Spinal
+In Original Mode, follow Low Levels through GOLDEN OF SEAS, defeat Pang and
+accept an unoccupied Low Levels throne with a regular playable character.
+The local objective waits for the new Low Levels throne during results.
+On Character Select, Spinal is hidden to the right past L.Ektra. Selecting an
+already available Spinal does not count. Use a free slot for a fresh test.
+
+RONDO (recruit_rondo) - Unlock Rondo: Arena
+Only the natural Arena unlock counts. In Original Mode, throne Low Levels and
+Underground and finish all three missions for each; leave Mid-Levels unthroned.
+Then complete THE SOLARIUM for the Bad Ending. The objective requires a NEW
+Arena unlock in that save during the successful final results. The Arcade
+code, playing Arena and selecting an already unlocked Rondo do not count.
+Rondo is selected by moving right off screen in Arena's Character Select.
+These two detections have synthetic tests and static ROM evidence; complete
+real-play unlocks have not yet been verified in this PC build.
+
+ICON FILES
+The r4 pack preserves the approved route/secret vector badges and the L.Ektra,
+Ba Ba and sax portraits. BLOCK 888 has its own location/text badge. Boss images
+are actual game captures/crops; see the per-image source/timestamp records.
+English labels, PNG 128/256, locked/unlocked, SVG and layered editor projects.
+The launcher gallery and game unlock notices now display achievement icons.
+Nothing has been uploaded or published to RecompLauncher.
+
+Current launcher assets: ui/icons. Editable r4 masters remain compatible.
+Four boss portraits remain unconfirmed: Bion Mart, Roof-Top, Reformatory,
+Deep Storage. Their original stage symbols remain. Some combat crops depict
+one member of a final wave, not a unique named boss. See ART_SOURCES.json.
+For testing Spinal, following the route on Very Hard or Paprium is recommended.

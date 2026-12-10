@@ -75,6 +75,25 @@ static int16_t ring[RING_PAIRS][2];
 static volatile uint32_t ring_head, ring_tail;      /* head moves only on the machine's side, tail only on the device's */
 static volatile int audio_open_now;
 static volatile int muted, volume_percent = 100;
+static const int16_t *notification_pairs;
+static uint32_t notification_length, notification_at, notification_seen;
+static uint32_t notification_request;
+
+int pc_audio_set_notification(const int16_t *pairs, uint32_t n)
+{
+    if (audio_open_now || (n && !pairs) || n > PC_AUDIO_RATE * 8u) return -1;
+    notification_pairs = pairs;
+    notification_length = notification_at = n;
+    notification_seen = 0;
+    __atomic_store_n(&notification_request, 0, __ATOMIC_RELEASE);
+    return 0;
+}
+
+void pc_audio_play_notification(void)
+{
+    if (notification_length)
+        __atomic_add_fetch(&notification_request, 1, __ATOMIC_RELEASE);
+}
 static uint64_t pushed, dropped;                    /* the machine's side */
 static char device_words[220];
 
@@ -395,7 +414,12 @@ static inline int16_t to_s16(float v)
 void pc_audio_pull(int16_t *pairs, uint32_t n)
 {
     uint32_t i, fill = ring_fill();
+    uint32_t request = __atomic_load_n(&notification_request, __ATOMIC_ACQUIRE);
     float gain = muted ? 0.0f : (float)volume_percent / 100.0f;
+    if (request != notification_seen) {
+        notification_seen = request;
+        notification_at = 0;
+    }
     if (dev.state == PLAYING) {
         /* After a stall the game makes up its last frames at once, and those that come once the sound has restarted would sit in the ring as extra delay, a frame or two for a minute
            or more (DELAY above). The stall the machine says; a gap, a skip and the device's own holdups this side sees. */
@@ -509,8 +533,16 @@ void pc_audio_pull(int16_t *pairs, uint32_t n)
             level = 1.0f - (float)dev.fade / FADE_PAIRS;
             break;
         }
-        pairs[2u * i] = to_s16(o[0] * level * gain);
-        pairs[2u * i + 1u] = to_s16(o[1] * level * gain);
+        /* This device-only overlay never enters the emulated sound or its
+           recording. No allocation, file access or waiting in the callback. */
+        float notice_l = 0, notice_r = 0;
+        if (notification_at < notification_length) {
+            notice_l = notification_pairs[2u * notification_at];
+            notice_r = notification_pairs[2u * notification_at + 1u];
+            notification_at++;
+        }
+        pairs[2u * i] = to_s16((o[0] * level + notice_l) * gain);
+        pairs[2u * i + 1u] = to_s16((o[1] * level + notice_r) * gain);
     }
     dev.pulled += n;
 }

@@ -42,6 +42,12 @@ int pc_audio_muted(void);
 void pc_audio_set_volume(int volume);
 int pc_audio_volume(void);
 
+/* Optional notification PCM, 48 kHz stereo S16. Set before opening a device;
+   the caller keeps the immutable buffer alive until the device is closed.
+   Play is nonblocking. Notifications share the game's volume and mute. */
+int pc_audio_set_notification(const int16_t *pairs, uint32_t n);
+void pc_audio_play_notification(void);
+
 void pc_audio_report(void);
 
 /* For the freeze log. pc_audio_describe: the device opened and its rate, after a good pc_audio_open. pc_audio_totals: the gaps so far, and the lines about the sound that its table had no room

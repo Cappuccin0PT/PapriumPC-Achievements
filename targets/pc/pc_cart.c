@@ -231,6 +231,12 @@ static void PC_FIBER_CALL fw_main(void *arg)
 
 void pc_cart_boot(const PcCartConfig *c)
 {
+    /* A frontend power cycle keeps the native window and discards the old
+       firmware stack before booting the cartridge again. */
+    if (fw_fiber) { DeleteFiber(fw_fiber); fw_fiber = NULL; }
+    running = holding = 0;
+    bank_state = 0;
+    limit = 0;
     cfg = *c;
     hb.flash8 = cfg.rom_bytes;
     hb.flash16 = cfg.rom_words;

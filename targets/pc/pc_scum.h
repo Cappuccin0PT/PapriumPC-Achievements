@@ -37,6 +37,8 @@
 #define PC_SCUM_H
 
 #include <stdint.h>
+/* Restore the original ROM stage word before a frontend power cycle. */
+void pc_scum_restore_stage(void);
 
 #include "pc_io.h"
 

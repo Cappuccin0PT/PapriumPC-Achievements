@@ -25,6 +25,7 @@
 #include "pc_menu.h"
 #include "pc_io.h"
 #include "pc_audio.h"
+#include "pc_frontend.h"
 #include "pc_window.h"
 
 #define DEVICES_MAX 8
@@ -724,8 +725,12 @@ unsigned pc_input_poll(uint32_t pad[PC_PLAYERS])
     SDL_Event e;
     unsigned actions = 0;
     int i, p, screen = pc_controls_screen_open(), waiting = pc_controls_screen_waiting(), menu = pc_menu_is_open();
+    int front_was_open = pc_frontend_active();
     while (SDL_PollEvent(&e)) {
         int stop = 0;
+        if (e.type == SDL_KEYUP && e.key.keysym.scancode > 0 && e.key.keysym.scancode < SDL_NUM_SCANCODES)
+            key_down[e.key.keysym.scancode] = 0;
+        if (pc_frontend_event(&e, controls.port_key[PC_PORT_MENU])) continue;
         switch (e.type) {
         case SDL_QUIT:
             actions |= PC_ACTION_QUIT;
@@ -831,6 +836,11 @@ unsigned pc_input_poll(uint32_t pad[PC_PLAYERS])
     else if (actions & PC_ACTION_MENU)
         actions &= PC_ACTION_MENU | PC_ACTION_QUIT;
     /* What the menu's chosen items asked for: an item that does what a key does gives that key's action, here, as the key would. */
+    if (pc_frontend_enabled() && (actions & PC_ACTION_MENU)) {
+        pc_frontend_toggle(); actions &= ~PC_ACTION_MENU;
+    }
+    if (pc_frontend_active() && !screen) actions &= PC_ACTION_QUIT;
+    actions |= pc_frontend_take_actions();
     actions |= pc_menu_take_actions();
     {
         int peek_arg;
@@ -845,9 +855,10 @@ unsigned pc_input_poll(uint32_t pad[PC_PLAYERS])
        the button or key that closed it (a pad's Start, say) is not also a new press for the game. */
     for (p = 0; p < PC_PLAYERS; p++) {
         unsigned now = key_bits(p) | pc_input_player_bits(p, 0);
+        if (front_was_open || pc_frontend_active()) held_back[p] = 1;
         if (held_back[p] && !now)
             held_back[p] = 0;
-        pad[p] = held_back[p] ? 0 : now;
+        pad[p] = held_back[p] || pc_frontend_active() ? 0 : now;
     }
     return actions;
 }

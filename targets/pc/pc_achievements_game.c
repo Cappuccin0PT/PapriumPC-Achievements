@@ -1,0 +1,205 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later
+ * Paprium 8 MiB ROM observer. Addresses are facts from local investigation, not ROM data.
+ * Results must follow observed human-controlled gameplay; flags present in loaded saves
+ * are baselined. No ROM/save memory is changed. See tests and ACHIEVEMENTS_MAPPING.txt.
+ */
+#include "pc_achievements_game.h"
+#include <stdio.h>
+#include <string.h>
+
+#define B(n, name) {"boss_" n, "boss_" n, "Boss: " name, 1, 1}
+static const PcAchievementDef definitions[] = {
+    B("01", "Block 888"), B("02", "Intercom"), B("03", "MTS"), B("04", "Bion Mart"),
+    B("05", "Roof-Top"), B("06", "Police HQ"), B("07", "Ice Factory"), B("08", "Reformatory"),
+    B("09", "Sanophix PU"), B("10", "Central Park"), B("11", "Green Cross"), B("12", "The Docks"),
+    B("13", "Golden Of Seas"), B("14", "Deep Storage"), B("15", "Aquaworld"), B("16", "Blue Bar"),
+    B("17", "Powder-Zone"), B("18", "Bhopal B-2"), B("19", "Juvenium"), B("20", "Sky Spa"),
+    B("21", "Digniti KTV"), B("22", "The Vault"), B("23", "Sanophix Labs"), B("24", "The Solarium"),
+    {"route_mid", "route_mid", "Route: Mid-Levels", 1, 1},
+    {"route_low", "route_low", "Route: Low Levels", 1, 1},
+    {"route_underground", "route_underground", "Route: Underground", 1, 1},
+    {"route_skyline", "route_skyline", "Route: Skyline", 1, 1},
+    {"route_royale", "route_royale", "Route: Royale A", 1, 1},
+    {"route_funiculus", "route_funiculus", "Route: Funiculus", 1, 1},
+    {"finish_easy", "finish_easy", "Finish: Easy", 1, 1},
+    {"finish_hard", "finish_hard", "Finish: Hard", 1, 1},
+    {"finish_very_hard", "finish_very_hard", "Finish: Very Hard", 1, 1},
+    {"finish_paprium", "finish_paprium", "Finish: Paprium", 1, 1},
+    {"block_888", "block_888", "Clear Block 888", 1, 1},
+    {"recruit_lektra", "recruit_lektra", "Recruit L.Ektra", 1, 1},
+    {"recruit_baba", "recruit_baba", "Recruit Ba Ba", 1, 1},
+    {"first_throne", "first_throne", "The First Throne", 1, 1},
+    {"secret_block", "secret_block", "Secret: Door by the Stairs", 1, 1},
+    {"secret_mart", "secret_mart", "Secret: Discount Store", 1, 1},
+    {"secret_rooftop", "secret_rooftop", "Secret: Rooftop Ladder", 1, 1},
+    {"secret_police", "secret_police", "Secret: Police Hideaway", 1, 1},
+    {"secret_park", "secret_park", "Secret: Beyond the Wall", 1, 1},
+    {"secret_aquaworld", "secret_aquaworld", "Secret: Beneath the Glass", 1, 1},
+    {"secret_juvenium", "secret_juvenium", "Secret: Hidden Ward", 1, 1},
+    {"secret_ktv", "secret_ktv", "Secret: VIP Entrance", 1, 1},
+    {"secret_reformatory", "secret_reformatory", "Secret: Streets of Nostalgia", 1, 1},
+    {"secret_storage", "secret_storage", "Secret: Forgotten Desert", 1, 1},
+    {"sax_pacifist", "sax_pacifist", "Let the Sax Play", 1, 1},
+    {"recruit_spinal", "recruit_spinal", "Unlock Spinal", 1, 1},
+    {"recruit_rondo", "recruit_rondo", "Unlock Rondo: Arena", 1, 1}
+};
+#undef B
+
+const PcAchievementDef *pc_achievements_definitions(size_t *n)
+{
+    *n = sizeof(definitions) / sizeof(*definitions);
+    return definitions;
+}
+const char *pc_achievement_category(size_t i) { return i < 24 ? "Bosses" : i < 30 ? "Routes" : i < 34 ? "Difficulties" : i < 38 || i >= 49 ? "Milestones" : i < 48 ? "Secrets" : "Challenges"; }
+
+void pc_achievements_game_init(PcAchievementGame *g, PcAchievements *a)
+{
+    memset(g, 0, sizeof(*g));
+    g->profile = a;
+    g->min_difficulty = 3;
+}
+void pc_achievements_game_reset(PcAchievementGame *g)
+{
+    PcAchievements *a = g->profile;
+    pc_achievements_game_init(g, a);
+}
+
+static void emit(PcAchievementGame *g, const char *event, uint64_t timestamp)
+{
+    (void)timestamp;
+    if (g->pending_count < 16) snprintf(g->pending[g->pending_count++], PC_ACH_ID_MAX + 1, "%s", event);
+    else g->error = 1;
+}
+
+static int suffix(const PcAchievementGame *g, const unsigned *path, unsigned n)
+{
+    return g->path_count >= n && !memcmp(g->path + g->path_count - n, path, n * sizeof(*path));
+}
+
+void pc_achievements_game_frame(PcAchievementGame *g, const PcAchievementSample *s, uint64_t timestamp)
+{
+    static const char *const difficulty_events[] = {"finish_easy", "finish_hard", "finish_very_hard", "finish_paprium"};
+    static const unsigned royale[] = {1,2,10,15,16,17,11,12,5,19,20,21,22,23,24};
+    static const unsigned funiculus[] = {8,9,3,20,21,22,23,24};
+    unsigned flags = s->flags & 3u;
+    static const struct { unsigned stage; uint32_t mask; const char *event; } secrets[] = {
+        {1,0x100u,"secret_block"}, {4,0x200u,"secret_mart"},
+        {5,0x8000u,"secret_rooftop"}, {6,0x1000u,"secret_police"},
+        {10,0x4000u,"secret_park"}, {15,0x2000u,"secret_aquaworld"},
+        {19,0x400u,"secret_juvenium"}, {21,0x800u,"secret_ktv"},
+        {8,0x20000u,"secret_reformatory"}, {14,0x10000u,"secret_storage"}
+    };
+    unsigned boss = s->stage == 1 ? s->scene == 0x03a28cu && s->scene_step >= 8 && s->scene_step <= 10
+                                 : (s->flags & 0x01000000u) != 0;
+    int results = s->state == 18 || s->state == 20;
+    if (!g->profile || !g->profile->open) return;
+    g->pending_count = 0;
+    if (s->assisted) pc_achievements_assisted(g->profile);
+    /* A menu, another game mode or reset breaks the observed attempt. Never infer
+       an award from a save's bits, another mode's results or a demo. */
+    if (s->mode != 0 || s->difficulty > 3 || !s->stage || s->stage > 24 ||
+        s->state < 6 || s->state == 19 || s->state == 21) {
+        pc_achievements_game_reset(g);
+        g->flags_before = flags;
+        g->world_flags_before = s->flags;
+        g->thrones_before = s->thrones;
+        g->low_thrones_before = s->low_thrones;
+        g->arena_before = s->arena_unlocked;
+        g->baseline = 1;
+        return;
+    }
+    if (!g->baseline) {
+        g->flags_before = flags;
+        g->world_flags_before = s->flags;
+        g->thrones_before = s->thrones;
+        g->low_thrones_before = s->low_thrones;
+        g->arena_before = s->arena_unlocked;
+        g->baseline = 1;
+    }
+    if (s->state == 6 && s->player_active) {
+        if (g->stage != s->stage || g->cleared) {
+            g->stage = s->stage;
+            g->frames = g->input_seen = g->armed = g->cleared = g->boss_seen = 0;
+            g->sax_seen = g->sax_failed = 0;
+            g->boss_was_set = boss;
+            g->flags_before = flags;
+            g->world_flags_before = s->flags;
+            g->thrones_before = s->thrones;
+            g->low_thrones_before = s->low_thrones;
+            g->arena_before = s->arena_unlocked;
+            if (!g->path_count || g->path[g->path_count - 1] != s->stage) {
+                if (g->path_count == 40) g->path_count = 0;
+                g->path[g->path_count++] = s->stage;
+            }
+        }
+        if (g->frames < 60) ++g->frames;
+        g->input_seen |= s->human_input != 0;
+        if (g->frames >= 60 && g->input_seen) g->armed = 1;
+        if (s->difficulty < g->min_difficulty) g->min_difficulty = s->difficulty;
+        if (s->stage == 10) {
+            if (s->sax_alive) g->sax_seen = 1;
+            if (s->sax_dead) g->sax_failed = 1;
+        }
+    }
+    if (g->armed && s->stage == g->stage) {
+        if (boss && (s->stage != 1 || s->state == 6) && (!g->boss_was_set || s->stage == 1)) g->boss_seen = 1;
+        if (s->state == 6) {
+            size_t i;
+            for (i = 0; i < sizeof(secrets)/sizeof(*secrets); ++i)
+                if (s->stage == secrets[i].stage && (s->flags & secrets[i].mask) && !(g->world_flags_before & secrets[i].mask))
+                    emit(g, secrets[i].event, timestamp);
+        }
+        if (s->stage == 10 && s->sax_dead) g->sax_failed = 1;
+        if (results) {
+            /* The requested Spinal objective includes accepting the Low Levels
+               throne after Pang. Do not infer this from a loaded character list. */
+            if (s->stage == 13 && (s->low_thrones & ~g->low_thrones_before))
+                emit(g, "recruit_spinal", timestamp);
+            /* Save flag 14 is set by the natural bad-ending result routine.
+               The Arcade selection code cannot satisfy this Original-mode edge. */
+            if (s->stage == 24 && s->ending == 2 && s->arena_unlocked && !g->arena_before)
+                emit(g, "recruit_rondo", timestamp);
+            if ((flags & 1u) && !(g->flags_before & 1u) && s->stage == 17 && s->substage == 5)
+                emit(g, "recruit_lektra", timestamp);
+            if ((flags & 2u) && !(g->flags_before & 2u) && s->stage == 12 && s->substage == 7)
+                emit(g, "recruit_baba", timestamp);
+            if (s->thrones & ~g->thrones_before) emit(g, "first_throne", timestamp);
+            if (!g->cleared) {
+                if (s->stage == 1) emit(g, "block_888", timestamp);
+                if (s->stage == 10 && g->sax_seen && !g->sax_failed) emit(g, "sax_pacifist", timestamp);
+                if (g->boss_seen) {
+                    char event[20];
+                    snprintf(event, sizeof(event), "boss_%02u", s->stage);
+                    emit(g, event, timestamp);
+                    if (s->stage == 6) emit(g, "route_mid", timestamp);
+                    if (s->stage == 13) emit(g, "route_low", timestamp);
+                    if (s->stage == 18) emit(g, "route_underground", timestamp);
+                    if (s->stage == 24) {
+                        unsigned d = g->min_difficulty;
+                        if (s->difficulty < d) d = s->difficulty;
+                        emit(g, "route_skyline", timestamp);
+                        if (suffix(g, royale, sizeof(royale)/sizeof(*royale))) emit(g, "route_royale", timestamp);
+                        if (suffix(g, funiculus, sizeof(funiculus)/sizeof(*funiculus))) emit(g, "route_funiculus", timestamp);
+                        while (1) {
+                            emit(g, difficulty_events[d], timestamp);
+                            if (!d--) break;
+                        }
+                    }
+                }
+                g->cleared = 1;
+            }
+        }
+    }
+    g->flags_before = flags;
+    g->world_flags_before = s->flags;
+    g->thrones_before = s->thrones;
+    g->low_thrones_before = s->low_thrones;
+    g->arena_before = s->arena_unlocked;
+    g->boss_was_set = boss;
+    if (g->pending_count) {
+        const char *events[16];
+        unsigned i;
+        for (i = 0; i < g->pending_count; ++i) events[i] = g->pending[i];
+        if (pc_achievements_events(g->profile, events, g->pending_count, 0, timestamp) < 0) g->error = 1;
+    }
+}

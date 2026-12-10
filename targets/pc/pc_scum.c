@@ -62,6 +62,11 @@ static void stage_word_set(int stage)
 /* At the game's switch point, as the Pocket core takes the stage there: the stage the menu asks for now. */
 static void at_switch_point(void) { stage_word_set(served_stage(&asked)); }
 
+void pc_scum_restore_stage(void)
+{
+    if (pt_rom_size >= STAGE_WORD + 2u) pt_mem_w16(pt_rom, STAGE_WORD, stage_word_rom);
+}
+
 /* Before the 68000 first runs: the ports the game will find at start, the stage word, the cheats at the first switch point. */
 void pc_scum_start(unsigned cheats, const PcArcade *arcade, int interpreter)
 {

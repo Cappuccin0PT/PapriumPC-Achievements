@@ -93,9 +93,12 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <time.h>
 
 #include "pt_rt.h"
 #include "pc_addons.h"
+#include "pc_achievements_game.h"
+#include "pc_frontend.h"
 #include "pc_brain.h"
 #include "pc_cart.h"
 #include "pc_clock.h"
@@ -143,6 +146,102 @@ static long long host_freq = 1;
 static int use_window, window_hidden;
 static volatile LONG quit_asked;
 static int no_logs;
+static uint32_t input_pad[3];
+static PcAchievements local_achievements;
+static PcAchievementGame local_game;
+static const char *local_achievement_path;
+static int local_achievements_on, local_achievements_unsafe;
+static unsigned achievement_queue[128], achievement_read, achievement_write;
+static ULONGLONG achievement_until;
+static FILE *achievement_log;
+
+static void achievement_notice(const PcAchievementDef *def, void *unused)
+{
+    size_t count;
+    const PcAchievementDef *defs = pc_achievements_definitions(&count);
+    (void)unused;
+    if (def >= defs && def < defs + count && achievement_write - achievement_read < 128)
+        achievement_queue[achievement_write++ % 128] = (unsigned)(def - defs);
+    printf("ACHIEVEMENT: %s (%s)\n", def->title, def->id);
+    if (achievement_log) {
+        fprintf(achievement_log, "UNLOCK %s %llu\n", def->id, (unsigned long long)time(NULL));
+        fflush(achievement_log);
+    }
+    fflush(stdout);
+}
+
+static void achievement_frame(void)
+{
+    PcAchievementSample s;
+    unsigned i, mask = 0;
+    if (!local_achievements_on || !pc_frontend_started()) return;
+    memset(&s, 0, sizeof(s));
+    s.state = pt_mem_r8(pt_ram, 0x98dc);
+    s.stage = pt_mem_r8(pt_ram, 0x98e2);
+    s.substage = pt_mem_r16(pt_ram, 0x98e4);
+    s.mode = pt_mem_r8(pt_ram, 0x98ec);
+    /* $98ED is the selected difficulty 1..4. $9985 is adaptive enemy
+       difficulty and must NOT be used for completion achievements. */
+    s.difficulty = pt_mem_r8(pt_ram, 0x98ed);
+    s.difficulty = s.difficulty >= 1 && s.difficulty <= 4 ? s.difficulty - 1 : 99;
+    s.flags = (pt_mem_r16(pt_ram, 0x98e6) << 16) | pt_mem_r16(pt_ram, 0x98e8);
+    s.scene = (pt_mem_r16(pt_ram, 0x9a24) << 16) | pt_mem_r16(pt_ram, 0x9a26);
+    s.scene_step = pt_mem_r8(pt_ram, 0x9b02);
+    /* Current save's progress bit 14 (FF8040 + 200 + 14/8). The ROM's
+       natural ending-2 routine sets it; never inspect an Arcade cheat flag. */
+    s.arena_unlocked = (pt_mem_r8(pt_ram, 0x8109) & 0x40u) != 0;
+    s.ending = pt_mem_r8(pt_ram, 0x98f2);
+    /* Actor records: object ID at +0, signed health at +136. Sax is ID 74;
+       its spawn records recur in Central Park and the other music encounters. */
+    for (i = 1; i <= 15; ++i) {
+        unsigned b = 0x8610 + i * 256;
+        if (pt_mem_r16(pt_ram, b) == 74) {
+            if ((int16_t)pt_mem_r16(pt_ram, b + 136) > 0) ++s.sax_alive;
+            else ++s.sax_dead;
+        }
+    }
+    for (i = 1; i <= 7; ++i) {
+        unsigned b = 0x7068 + i * 32;
+        unsigned type = pt_mem_r8(pt_ram, 0x80a8 + i * 12);
+        if ((pt_mem_r8(pt_ram, b + 1) & 1u) && type >= 1 && type <= 3) {
+            mask |= 1u << i;
+            if (type == 1) s.low_thrones |= 1u << i;
+        }
+    }
+    s.thrones = mask;
+    for (i = 1; i <= 3; ++i) s.player_active |= pt_mem_r16(pt_ram, 0x8610 + i * 256) != 0;
+    s.human_input = use_window && (input_pad[0] || input_pad[1] || input_pad[2]);
+    s.assisted = local_achievements_unsafe || pc_scum_cheats() || pc_scum_stage_served();
+    if (achievement_log) {
+        static PcAchievementSample previous;
+        if (previous.state != s.state || previous.stage != s.stage || previous.substage != s.substage || previous.mode != s.mode ||
+            previous.difficulty != s.difficulty || previous.flags != s.flags || previous.thrones != s.thrones || previous.assisted != s.assisted ||
+            previous.scene != s.scene || previous.scene_step != s.scene_step || previous.sax_alive != s.sax_alive || previous.sax_dead != s.sax_dead ||
+            previous.low_thrones != s.low_thrones || previous.arena_unlocked != s.arena_unlocked || previous.ending != s.ending) {
+            fprintf(achievement_log, "STATE %u stage=%u section=%u mode=%u difficulty=%u flags=%08X thrones=%02X armed=%u assisted=%u scene=%06X step=%u sax_alive=%u sax_dead=%u low_thrones=%02X arena=%u ending=%u\n",
+                    s.state, s.stage, s.substage, s.mode, s.difficulty, s.flags, s.thrones, local_game.armed, s.assisted, s.scene, s.scene_step, s.sax_alive, s.sax_dead, s.low_thrones, s.arena_unlocked, s.ending);
+            fflush(achievement_log);
+        }
+        previous = s;
+    }
+    pc_achievements_game_frame(&local_game, &s, (uint64_t)time(NULL));
+    if (local_game.error) {
+        printf("Local achievements stopped: %s\n", local_achievements.error);
+        if (use_window) pc_window_show_text("Achievements: could not save.\nCheck the profile folder and restart.", 10000);
+        local_achievements_on = 0;
+        pc_achievements_close(&local_achievements);
+    }
+    if (use_window && achievement_read != achievement_write && GetTickCount64() >= achievement_until) {
+        char text[200];
+        size_t count;
+        const PcAchievementDef *defs = pc_achievements_definitions(&count);
+        unsigned index = achievement_queue[achievement_read++ % 128];
+        snprintf(text, sizeof(text), "ACHIEVEMENT UNLOCKED\n%s", defs[index].title);
+        if (pc_frontend_enabled()) pc_frontend_notice(index);
+        else pc_window_show_text(text, 3500);
+        achievement_until = GetTickCount64() + 3700;
+    }
+}
 
 #define LOG_WORDS_MAX 8
 static uint32_t log_words[LOG_WORDS_MAX];
@@ -244,7 +343,6 @@ static void route_log_frame(const PcRouteIO *io, uint32_t pad3)
 static int shots[256], shots_n;
 static int shot_next;
 static int shot_every, shot_free;
-static uint32_t input_pad[3];
 
 /* The pads, and on test routes the changes to work RAM, for the frame about to run. Player 3 is plugged in while a route gives a third pad, or in a
    window while the controls give player 3 a pad or a key (pc_controls.h). */
@@ -561,7 +659,7 @@ static void title_update(void)
 {
     char text[300];
     /* The title says square pixels in small letters, as it always has. */
-    snprintf(text, sizeof(text), "Paprium - sprites: %s - %s - %s - filter %s%s%s", render_options.limits == PR_LIMITS_CART ? "cart limits" : "no limit",
+    snprintf(text, sizeof(text), "Paprium%s - sprites: %s - %s - %s - filter %s%s%s", local_achievement_path ? " [ALPHA 7 - local achievements]" : "", render_options.limits == PR_LIMITS_CART ? "cart limits" : "no limit",
              pc_window_shape() == PC_SHAPE_SQUARE ? "square pixels" : shape_titles[pc_window_shape()], pc_window_renderer(), pc_window_filter_label(),
              paused ? " - PAUSED" : "", pc_window_vsync_dropped() ? " - vsync off" : "");
     pc_window_set_title(text);
@@ -604,6 +702,7 @@ static void controls_closed(void)
 static PcConfig *settings;          /* the settings the run started with, as the menu has changed them since */
 static char config_full[1100];      /* the settings file's full path, once the window's path has read it (empty in a headless run) */
 static int menu_was_open, menu_paused_it, soft_reset_asked, started_by_launcher;
+static int frontend_reset_asked;
 static int menu_stage_list, menu_renderer_list, menu_console_list, menu_megacd_list, menu_arcade_list, menu_coins_list;
 /* The console's reset button: asked for by the Game menu or a test, done in the run loop once the 68000 has stopped (console_reset). console_locks:
    how many times a Console Reset left the console locked up (console_locked). run_stack_top: the C stack where the run loop calls the 68000. */
@@ -661,6 +760,8 @@ static void menu_refresh(void)
     pc_menu_add_item(m, "Quit", key_of(PC_PORT_QUIT), PC_MENU_DO_ACTION, PC_ACTION_QUIT, PC_MENU_LINE);
 
     m = pc_menu_add_menu("Video", 1);
+    if (pc_frontend_enabled())
+        pc_menu_add_item(m, "Enable side overlay", "", PC_MENU_DO_SIDE_OVERLAY, 0, pc_frontend_side_overlay() ? PC_MENU_TICK : 0);
     for (k = 0; k < PC_LOOKS; k++) {
         snprintf(label, sizeof(label), "Filter: %s", pc_filter_title(k));
         pc_menu_add_item(m, label, "", PC_MENU_DO_FILTER, k, (pc_window_filter() == k ? PC_MENU_TICK : 0) | (pc_filter_needs_gl(k) && !gl ? PC_MENU_GREY : 0));
@@ -678,7 +779,8 @@ static void menu_refresh(void)
     pc_menu_add_item(m, "Next aspect ratio", key_of(PC_PORT_SHAPE), PC_MENU_DO_ACTION, PC_ACTION_SHAPE, 0);
     pc_menu_add_item(m, "The cart's sprite limits", key_of(PC_PORT_LIMITS), PC_MENU_DO_ACTION, PC_ACTION_LIMITS,
                      render_options.limits == PR_LIMITS_CART ? PC_MENU_TICK : 0);
-    pc_menu_add_item(m, "Menu bar in a window", "", PC_MENU_DO_MENU_BAR, 0, PC_MENU_LINE | (pc_window_menu_bar() ? PC_MENU_TICK : 0));
+    if (!pc_frontend_enabled())
+        pc_menu_add_item(m, "Menu bar in a window", "", PC_MENU_DO_MENU_BAR, 0, PC_MENU_LINE | (pc_window_menu_bar() ? PC_MENU_TICK : 0));
     menu_renderer_list = pc_menu_add_menu("Renderer", 0);
     pc_menu_add_item(m, "Renderer, from the next start", "", PC_MENU_DO_NOTHING, menu_renderer_list, PC_MENU_OPENS);
     pc_menu_add_item(m, "Vsync, from the next start", "", PC_MENU_DO_VSYNC, 0, settings->vsync ? PC_MENU_TICK : 0);
@@ -778,6 +880,14 @@ static void menu_refresh(void)
     m = pc_menu_add_menu("Help", 1);
     pc_menu_add_item(m, "Keys", "", PC_MENU_DO_KEYS, 0, 0);
     pc_menu_add_item(m, "About", "", PC_MENU_DO_ABOUT, 0, 0);
+    {
+        int pages = pc_menu_add_menu("Local achievements", 0);
+        pc_menu_add_item(m, "Local achievements", "", PC_MENU_DO_NOTHING, pages, PC_MENU_OPENS);
+        pc_menu_add_item(pages, "Bosses", "", PC_MENU_DO_ACHIEVEMENTS, 0, 0);
+        pc_menu_add_item(pages, "Routes", "", PC_MENU_DO_ACHIEVEMENTS, 1, 0);
+        pc_menu_add_item(pages, "Endings and milestones", "", PC_MENU_DO_ACHIEVEMENTS, 2, 0);
+        pc_menu_add_item(pages, "Secrets and challenges", "", PC_MENU_DO_ACHIEVEMENTS, 3, 0);
+    }
     snprintf(label, sizeof(label), "Menu: %s", key_of(PC_PORT_MENU));
     pc_menu_set_hint(key_of(PC_PORT_MENU)[0] ? label : "");
 }
@@ -903,6 +1013,26 @@ static void menu_page_about(void)
                       "NOTICES.txt beside the program has every notice whole.");
 }
 
+static void menu_page_achievements(int page)
+{
+    char text[3600];
+    size_t i, n, used = 0, have = 0;
+    const PcAchievementDef *defs = pc_achievements_definitions(&n);
+    for (i = 0; i < n; ++i) {
+        const PcAchievementRecord *r = pc_achievements_find(&local_achievements, defs[i].id);
+        have += r && r->unlocked_at;
+    }
+    used += (size_t)snprintf(text, sizeof(text), "%u/%u local achievements\n%s\n\n", (unsigned)have, (unsigned)n,
+              !local_achievements_on ? "Disabled for this launch." : local_achievements.assisted ? "Assisted session: unlocks suspended." : "Original Mode, progress saved on this PC.");
+    for (i = 0; i < n && used < sizeof(text) - 100; ++i) {
+        const PcAchievementRecord *r;
+        if ((page == 0 && i >= 24) || (page == 1 && (i < 24 || i >= 30)) || (page == 2 && (i < 30 || (i >= 38 && i < 49))) || (page == 3 && (i < 38 || i >= 49))) continue;
+        r = pc_achievements_find(&local_achievements, defs[i].id);
+        used += (size_t)snprintf(text + used, sizeof(text) - used, "[%c] %s\n", r && r->unlocked_at ? 'X' : ' ', defs[i].title);
+    }
+    pc_menu_show_page("Local achievements", text);
+}
+
 static void brain_menu_words(const PcConsole *console, char *out, size_t size);
 
 /* Whether this run started with the stick's ARCADE switch: Arcade Mode On or Multiplayer. */
@@ -918,7 +1048,15 @@ static void menu_command(int command, int arg)
     char text[2000], value[64], later[100];
     int saved;
     switch (command) {
+    case PC_MENU_DO_SIDE_OVERLAY:
+        pc_frontend_toggle_side_overlay();
+        break;
     case PC_MENU_DO_SOFT_RESET:
+        if (pc_frontend_enabled()) {
+            frontend_reset_asked = 1;
+            pc_frontend_resume();
+            break;
+        }
         soft_reset_asked = 1;
         InterlockedExchange(&quit_asked, 1);
         if (unsaved_any || pc_controls_unsaved(NULL)) {
@@ -1096,6 +1234,7 @@ static void menu_command(int command, int arg)
             break;
         }
         console_reset_asked = 1;
+        if (pc_frontend_enabled()) pc_frontend_resume();
         /* A cart chip that has stopped itself (pc_cart.c, fatal_halt) never acknowledges the reset, so the 68000 stays held, as the Pocket core holds
            it while it waits for that acknowledgement; only Soft Reset starts the game again. */
         if (pc_cart_fatal_count())
@@ -1174,6 +1313,9 @@ static void menu_command(int command, int arg)
         menu_page_about();
         printf("menu: the About page\n");
         break;
+    case PC_MENU_DO_ACHIEVEMENTS:
+        menu_page_achievements(arg);
+        break;
     default:
         break;
     }
@@ -1216,7 +1358,7 @@ static void menu_dump(void)
 /* A menu open pauses the game, as the controls screen does; when the last one closes the game goes on as it was. */
 static void menu_follow(void)
 {
-    int open = pc_menu_is_open();
+    int open = pc_menu_is_open() || pc_frontend_active();
     if (open && !menu_was_open) {
         menu_paused_it = !paused;
         if (!paused) {
@@ -1399,6 +1541,7 @@ static int test_save_changes[TEST_SAVE_CHANGES], test_save_changes_n;
 static void save_check(void)
 {
     static uint8_t now[PC_SAVE_BYTES];
+    if (!pc_frontend_started()) return;
     if (!save_store_path)
         return;
     pc_cart_save_copy(now, sizeof(now));
@@ -1477,6 +1620,7 @@ void pc_machine_frame_end(uint32_t frame)
     int want_shot = shot_next, k, drew = 0;
     pc_cart_run_to(now);
     pc_sound_frame_end(pc_tick_position());     /* the tick's time, the moment every source of sound has surely reached */
+    achievement_frame();
     host0 = pc_fiber_host_time();
     pc_stall_part(PC_STALL_RENDER);
     if (host_mark)
@@ -1576,7 +1720,7 @@ void pc_machine_frame_end(uint32_t frame)
     for (k = 0; k < console_reset_frames_n; k++)
         if ((int)frame == console_reset_frames[k] && !pc_cart_holding())
             console_reset_asked = 1;
-    if (console_reset_asked)
+    if (console_reset_asked || frontend_reset_asked)
         pc_tick_stop_request();
     if ((int)frames_done >= frames_wanted) {
         run_done = 1;
@@ -2278,6 +2422,8 @@ static void console_start(const PcConsole *console)
 
 int main(int argc, char **argv)
 {
+    int frontend_result = pc_frontend_bootstrap(&argc, &argv);
+    if (frontend_result) return frontend_result == 1 ? 0 : frontend_result;
     static PcCartConfig cart;
     static uint8_t save[PC_SAVE_BYTES];
     static PcConfig config;
@@ -2303,6 +2449,7 @@ int main(int argc, char **argv)
 
     for (i = 1; i < argc; i++) {
         if (!strcmp(argv[i], "--rom")) rom_path = argv[++i];
+        else if (!strcmp(argv[i], "--local-achievements") && i + 1 < argc) local_achievement_path = argv[++i];
         else if (!strcmp(argv[i], "--run-dir")) run_dir = argv[++i];
         else if (!strcmp(argv[i], "--frames")) frames_wanted = atoi(argv[++i]);
         else if (!strcmp(argv[i], "--pad")) pad_path = argv[++i];
@@ -2660,6 +2807,27 @@ int main(int argc, char **argv)
             printf("Scum!: the EA 4-Way Play on ports 1 and 2, players 1, 2 and 3 in its sockets A, B and C\n");
     }
 
+    if (local_achievement_path) {
+        char hash[65];
+        size_t count;
+        const PcAchievementDef *defs = pc_achievements_definitions(&count);
+        pc_sha256_hex(file, rom_size, hash);
+        if (strcmp(hash, "f9192ac55b915ac65765688bd4944c98d4ebe2ea994e6d312e2e6e52f7e79d09"))
+            return player_error("Local achievements: this game version is not supported.", 3);
+        if (pc_achievements_open(&local_achievements, defs, count, local_achievement_path, achievement_notice, NULL))
+            return player_error(local_achievements.error, 2);
+        pc_achievements_game_init(&local_game, &local_achievements);
+        pc_frontend_bind(&local_achievements);
+        {
+            wchar_t logpath[2060];
+            swprintf(logpath, 2060, L"%ls.events.log", local_achievements.file);
+            achievement_log = _wfopen(logpath, L"ab");
+            if (achievement_log) fprintf(achievement_log, "SESSION %llu\n", (unsigned long long)time(NULL));
+        }
+        local_achievements_on = 1;
+        local_achievements_unsafe = route_path || pad_path || key_script_path || data_patches_n || test_restart_frame >= 0 || console_reset_frames_n;
+        printf("Local achievements: %u objectives, profile %s\n", (unsigned)count, local_achievement_path);
+    }
     for (i = 0; i < data_patches_n; i++) {
         const char *h = strchr(data_patches[i], ':');
         unsigned b;
@@ -2744,6 +2912,7 @@ int main(int argc, char **argv)
         pc_input_print_keys(stdout);
         settings = &config;
         menu_refresh();
+        pc_frontend_model_ready();
         /* A player sees the console only in a log, so for a few seconds the window says too what a setting cannot do in this start: the cheats, when
            the game plays through the interpreter, where they cannot act (pc_scum.h; the Scum! menu shows them grey), and with CPU MATE on, where its
            brain came from or why a partner will stand still. */
@@ -2785,6 +2954,53 @@ int main(int argc, char **argv)
         pc = pt_run(c, pc, 0xFFFFFFFEu);
         if (run_done)
             break;
+        if (frontend_reset_asked) {
+            /* The player's window, input devices, profile and DLL stay alive.
+               The cartridge, machine and audio timelines restart together. */
+            PcArcade arcade;
+            PcMachine mach;
+            frontend_reset_asked = 0;
+            save_check();
+            pc_cart_save_copy(save, sizeof(save));
+            cart.save = save;
+            cart.save_size = sizeof(save);
+            pc_audio_close();
+            pc_mix_power_cycle();
+            sound_opened = 0;
+            pc_clock_reset();
+            pc_tick_init();
+            pc_vdp_reset();
+            console_start(&config.console);
+            pc_io_reset();
+            pc_z80_reset();
+            sound_start(sound_device, headless, window_hidden, &config);
+            pc_console_machine(&config.console, &mach);
+            cart.options = (cart.options & ~PC_MODEL_BITS_MASK) | mach.model;
+            pc_cart_boot(&cart);
+            pc_cart_copy_boot_page(pt_rom, 0x10000u);
+            arcade.mode = pc_config_arcade_mode(&config);
+            arcade.coins = config.arcade_coins;
+            arcade.attract = config.attract_only;
+            arcade.three_players = config.three_players;
+            arcade.stage = config.arcade_stage;
+            pc_scum_restore_stage();
+#if defined(PT_GAME_FROM_DLL)
+            pc_scum_start(config.cheats, &arcade, interpreter_only);
+#else
+            pc_scum_start(config.cheats, &arcade, 0);
+#endif
+            pc_achievements_game_reset(&local_game);
+            memset(&render_memory, 0, sizeof(render_memory));
+            memset(frame_rec, 0, sizeof(*frame_rec));
+            pt_irq_level = 0;
+            pt_low_from_ram = 0;
+            pt_reset(c);
+            pc = IMG_R32(4);
+            if (paced) pace_reset();
+            printf("FRONTEND RESET window=%p\n", pc_window_native());
+            fflush(stdout);
+            continue;
+        }
         if (pc_cart_holding()) {
             run_held();
             if (run_done)
@@ -2801,6 +3017,7 @@ int main(int argc, char **argv)
         }
         if (console_reset_asked) {
             console_reset_asked = 0;
+            pc_achievements_game_reset(&local_game);
             pc = console_reset(c);
             if (run_done)
                 break;
@@ -2817,6 +3034,8 @@ int main(int argc, char **argv)
         break;
     }
     t1 = pc_fiber_host_time();
+    pc_achievements_close(&local_achievements);
+    if (achievement_log) fclose(achievement_log);
 
     /* The device first: once its thread has stopped, a gap still going on can be noted from here, and the totals count it. Closing it took about 300 ms on one PC, after the game's
        last frame: the freeze log is told, so it calls that the close and not a stall. */

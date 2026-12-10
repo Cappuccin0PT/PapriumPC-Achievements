@@ -1,0 +1,240 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later
+ * Synthetic console-state fixtures; never loads a ROM or edits a real save.
+ */
+#include "pc_achievements_game.h"
+#include <assert.h>
+#include <stdio.h>
+#include <string.h>
+
+static PcAchievements profile;
+static PcAchievementGame game;
+static unsigned clock_tick = 100;
+static void open_profile(const char *folder, const char *name)
+{
+    char file[2048]; size_t count;
+    const PcAchievementDef *defs = pc_achievements_definitions(&count);
+    snprintf(file, sizeof(file), "%s/%s.dat", folder, name);
+    assert(pc_achievements_open(&profile, defs, count, file, NULL, NULL) == 0);
+    pc_achievements_game_init(&game, &profile);
+}
+static int unlocked(const char *id)
+{
+    const PcAchievementRecord *r = pc_achievements_find(&profile, id);
+    return r && r->unlocked_at != 0;
+}
+static PcAchievementSample play(unsigned stage, unsigned difficulty)
+{
+    PcAchievementSample s;
+    unsigned n;
+    memset(&s, 0, sizeof(s));
+    s.stage = stage; s.difficulty = difficulty; s.state = 6;
+    s.player_active = s.human_input = 1;
+    for (n = 0; n < 60; ++n) pc_achievements_game_frame(&game, &s, ++clock_tick);
+    return s;
+}
+static void clear(PcAchievementSample *s)
+{
+    if (s->stage == 1) {
+        s->scene = 0x03a28cu; s->scene_step = 8;
+        pc_achievements_game_frame(&game, s, ++clock_tick);
+    }
+    else s->flags |= 0x01000000u;
+    s->state = 20;
+    pc_achievements_game_frame(&game, s, ++clock_tick);
+    assert(!game.error);
+}
+
+int main(int argc, char **argv)
+{
+    PcAchievementSample s;
+    unsigned d, k;
+    const char *names[] = {"finish_easy", "finish_hard", "finish_very_hard", "finish_paprium"};
+    assert(argc == 2);
+    open_profile(argv[1], "spinal_new_low_throne"); s = play(13, 1);
+    s.state = 20; pc_achievements_game_frame(&game, &s, ++clock_tick);
+    assert(!unlocked("recruit_spinal"));
+    s.low_thrones = s.thrones = 2;
+    pc_achievements_game_frame(&game, &s, ++clock_tick);
+    assert(unlocked("recruit_spinal") && unlocked("first_throne"));
+    pc_achievements_close(&profile);
+    open_profile(argv[1], "spinal_old_or_wrong_throne");
+    memset(&s, 0, sizeof(s)); s.low_thrones = s.thrones = 2;
+    pc_achievements_game_frame(&game, &s, ++clock_tick);
+    s.stage = 13; s.state = 6; s.player_active = s.human_input = 1;
+    for (k = 0; k < 60; ++k) pc_achievements_game_frame(&game, &s, ++clock_tick);
+    s.state = 20; s.thrones |= 4;
+    pc_achievements_game_frame(&game, &s, ++clock_tick);
+    assert(!unlocked("recruit_spinal"));
+    pc_achievements_close(&profile);
+    open_profile(argv[1], "rondo_natural_arena"); s = play(24, 1);
+    s.state = 20;
+    pc_achievements_game_frame(&game, &s, ++clock_tick);
+    assert(!unlocked("recruit_rondo"));
+    s.ending = 2; s.arena_unlocked = 1;
+    pc_achievements_game_frame(&game, &s, ++clock_tick);
+    assert(unlocked("recruit_rondo"));
+    pc_achievements_close(&profile);
+    open_profile(argv[1], "rondo_arcade_code"); s = play(24, 1);
+    s.mode = 1; s.state = 20; s.ending = 2; s.arena_unlocked = 1;
+    pc_achievements_game_frame(&game, &s, ++clock_tick);
+    assert(!unlocked("recruit_rondo"));
+    pc_achievements_close(&profile);
+    open_profile(argv[1], "rondo_old_save");
+    memset(&s, 0, sizeof(s)); s.arena_unlocked = 1;
+    pc_achievements_game_frame(&game, &s, ++clock_tick);
+    s.stage = 24; s.state = 6; s.player_active = s.human_input = 1;
+    for (k = 0; k < 60; ++k) pc_achievements_game_frame(&game, &s, ++clock_tick);
+    s.state = 20; s.ending = 2;
+    pc_achievements_game_frame(&game, &s, ++clock_tick);
+    assert(!unlocked("recruit_rondo"));
+    pc_achievements_close(&profile);
+    open_profile(argv[1], "rondo_other_ending"); s = play(24, 1);
+    s.state = 20; s.ending = 1; s.arena_unlocked = 1;
+    pc_achievements_game_frame(&game, &s, ++clock_tick);
+    assert(!unlocked("recruit_rondo"));
+    pc_achievements_close(&profile);
+    for (d = 0; d < 4; ++d) {
+        char name[30]; snprintf(name, sizeof(name), "difficulty_%u", d);
+        open_profile(argv[1], name); s = play(24, d); clear(&s);
+        for (k = 0; k < 4; ++k) assert(unlocked(names[k]) == (k <= d));
+        assert(unlocked("boss_24") && unlocked("route_skyline"));
+        pc_achievements_close(&profile);
+    }
+    open_profile(argv[1], "block"); s = play(1, 1);
+    s.state = 18; pc_achievements_game_frame(&game, &s, ++clock_tick);
+    assert(unlocked("block_888") && !unlocked("boss_01")); /* shortcut isn't a boss kill */
+    pc_achievements_close(&profile);
+
+    /* r1/r2 trace had a secret-room flag, not proof of the boss fight.
+       Award the secret, never infer a boss just from that flag plus clear. */
+    open_profile(argv[1], "block_live_regression"); s = play(1, 0);
+    s.flags = 0x00000100u;
+    pc_achievements_game_frame(&game, &s, ++clock_tick);
+    s.state = 18; pc_achievements_game_frame(&game, &s, ++clock_tick);
+    assert(unlocked("block_888") && unlocked("secret_block") && !unlocked("boss_01"));
+    pc_achievements_close(&profile);
+
+    open_profile(argv[1], "block_boss_sequence"); s = play(1, 0);
+    s.scene = 0x03a28cu; s.scene_step = 8;
+    pc_achievements_game_frame(&game, &s, ++clock_tick);
+    s.state = 18; pc_achievements_game_frame(&game, &s, ++clock_tick);
+    assert(unlocked("block_888") && unlocked("boss_01") && !unlocked("secret_block"));
+    pc_achievements_close(&profile);
+
+    open_profile(argv[1], "block_results_without_fight"); s = play(1, 0);
+    s.scene=0x03a28cu; s.scene_step=10; s.state=18;
+    pc_achievements_game_frame(&game,&s,++clock_tick);
+    assert(unlocked("block_888") && !unlocked("boss_01"));
+    pc_achievements_close(&profile);
+
+    open_profile(argv[1], "block_wrong_marker"); s = play(1, 0);
+    s.flags = 0x01000000u; s.state = 18;
+    pc_achievements_game_frame(&game, &s, ++clock_tick);
+    assert(unlocked("block_888") && !unlocked("boss_01"));
+    pc_achievements_close(&profile);
+
+    open_profile(argv[1], "bosses");
+    for (k = 1; k <= 24; ++k) {
+        char id[20]; s = play(k, 2); clear(&s); snprintf(id, sizeof(id), "boss_%02u", k);
+        assert(unlocked(id));
+    }
+    assert(unlocked("route_mid") && unlocked("route_low") && unlocked("route_underground"));
+    pc_achievements_close(&profile);
+
+    open_profile(argv[1], "loaded");
+    memset(&s, 0, sizeof(s)); s.state = 20; s.stage = 24; s.difficulty = 3;
+    s.flags = 0x01000003u; s.thrones = 2;
+    pc_achievements_game_frame(&game, &s, ++clock_tick);
+    assert(profile.record_count == 0); /* a loaded results screen is not a live clear */
+    pc_achievements_close(&profile);
+
+    open_profile(argv[1], "loaded_live");
+    s.state = 6; s.stage = 17; s.substage = 5; s.flags = 0x01000003u;
+    s.thrones = 2; s.player_active = s.human_input = 1;
+    for (k = 0; k < 60; ++k) pc_achievements_game_frame(&game, &s, ++clock_tick);
+    s.state = 18; pc_achievements_game_frame(&game, &s, ++clock_tick);
+    assert(profile.record_count == 0); /* existing bits stay historical even after play */
+    pc_achievements_close(&profile);
+
+    open_profile(argv[1], "no_human_input");
+    memset(&s, 0, sizeof(s)); s.state = 6; s.stage = 1; s.player_active = 1;
+    for (k = 0; k < 120; ++k) pc_achievements_game_frame(&game, &s, ++clock_tick);
+    clear(&s); assert(profile.record_count == 0); /* no input, even with an active actor */
+    pc_achievements_close(&profile);
+
+    open_profile(argv[1], "recruits"); s = play(17, 1); s.substage = 5; s.flags = 1; s.state = 18;
+    pc_achievements_game_frame(&game, &s, ++clock_tick); assert(unlocked("recruit_lektra"));
+    s = play(12, 1); s.substage = 7; s.flags = 2; s.state = 18;
+    pc_achievements_game_frame(&game, &s, ++clock_tick); assert(unlocked("recruit_baba"));
+    s.thrones = 2; pc_achievements_game_frame(&game, &s, ++clock_tick); assert(unlocked("first_throne"));
+    pc_achievements_close(&profile);
+
+    open_profile(argv[1], "negative"); s = play(1, 1); s.state = 19; s.flags = 0x01000000;
+    pc_achievements_game_frame(&game, &s, ++clock_tick); assert(profile.record_count == 0);
+    s = play(1, 1); s.mode = 1; clear(&s); assert(profile.record_count == 0);
+    s = play(1, 1); s.assisted = 1; clear(&s); assert(profile.record_count == 0);
+    s.assisted = 0; s = play(24, 3); clear(&s); assert(profile.record_count == 0); /* sticky */
+    pc_achievements_close(&profile);
+
+    open_profile(argv[1], "minimum"); s = play(1, 0); clear(&s); s = play(24, 3); clear(&s);
+    assert(unlocked("finish_easy") && !unlocked("finish_hard"));
+    pc_achievements_close(&profile);
+
+    {
+        static const unsigned path[] = {1,2,10,15,16,17,11,12,5,19,20,21,22,23,24};
+        open_profile(argv[1], "royale");
+        for (k = 0; k < sizeof(path)/sizeof(*path); ++k) { s = play(path[k], 2); clear(&s); }
+        assert(unlocked("route_royale")); pc_achievements_close(&profile);
+    }
+    {
+        static const unsigned path[] = {8,9,3,20,21,22,23,24};
+        open_profile(argv[1], "funiculus");
+        for (k = 0; k < sizeof(path)/sizeof(*path); ++k) { s = play(path[k], 2); clear(&s); }
+        assert(unlocked("route_funiculus")); pc_achievements_close(&profile);
+    }
+    {
+        static const unsigned wrong[] = {8,9,20,3,21,22,23,24};
+        open_profile(argv[1], "wrong_route_order");
+        for (k = 0; k < sizeof(wrong)/sizeof(*wrong); ++k) { s = play(wrong[k], 2); clear(&s); }
+        assert(!unlocked("route_funiculus") && !unlocked("route_royale"));
+        pc_achievements_close(&profile);
+    }
+    {
+        static const unsigned stages[] = {1,4,5,6,10,15,19,21,8,14};
+        static const unsigned masks[] = {0x100,0x200,0x8000,0x1000,0x4000,0x2000,0x400,0x800,0x20000,0x10000};
+        static const char *ids[] = {"secret_block","secret_mart","secret_rooftop","secret_police","secret_park","secret_aquaworld","secret_juvenium","secret_ktv","secret_reformatory","secret_storage"};
+        open_profile(argv[1], "secrets");
+        for (k = 0; k < 10; ++k) {
+            s = play(stages[k], 2); s.flags = masks[k];
+            pc_achievements_game_frame(&game, &s, ++clock_tick);
+            assert(unlocked(ids[k]));
+        }
+        pc_achievements_close(&profile);
+        open_profile(argv[1], "old_secret_bit");
+        memset(&s, 0, sizeof(s)); s.state=6; s.stage=1; s.player_active=s.human_input=1; s.flags=0x100;
+        for(k=0;k<120;++k)pc_achievements_game_frame(&game,&s,++clock_tick);
+        assert(!unlocked("secret_block"));
+        pc_achievements_close(&profile);
+        open_profile(argv[1], "wrong_secret_stage"); s=play(2,2); s.flags=0x100;
+        pc_achievements_game_frame(&game,&s,++clock_tick); assert(!unlocked("secret_block"));
+        pc_achievements_close(&profile);
+    }
+    open_profile(argv[1], "sax_survives"); s=play(10,2); s.sax_alive=1;
+    pc_achievements_game_frame(&game,&s,++clock_tick);
+    s.sax_alive=0; s.state=18; pc_achievements_game_frame(&game,&s,++clock_tick);
+    assert(unlocked("sax_pacifist")); pc_achievements_close(&profile);
+    open_profile(argv[1], "sax_dies"); s=play(10,2); s.sax_alive=1;
+    pc_achievements_game_frame(&game,&s,++clock_tick);
+    s.sax_alive=0; s.sax_dead=1; pc_achievements_game_frame(&game,&s,++clock_tick);
+    s.sax_dead=0; s.state=18; pc_achievements_game_frame(&game,&s,++clock_tick);
+    assert(!unlocked("sax_pacifist")); pc_achievements_close(&profile);
+    open_profile(argv[1], "sax_absent"); s=play(10,0); s.state=18;
+    pc_achievements_game_frame(&game,&s,++clock_tick);
+    assert(!unlocked("sax_pacifist")); pc_achievements_close(&profile);
+    open_profile(argv[1], "sax_failure"); s=play(10,2); s.sax_alive=1;
+    pc_achievements_game_frame(&game,&s,++clock_tick); s.state=19;
+    pc_achievements_game_frame(&game,&s,++clock_tick);
+    assert(!unlocked("sax_pacifist")); pc_achievements_close(&profile);
+    puts("PASS: 51 objectives; secret-room vs boss distinction; sax survivor/death/absence/failure; cascades, routes and persistence exclusions");
+    return 0;
+}

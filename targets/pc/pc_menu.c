@@ -60,6 +60,15 @@ static int out_w = 640, out_h = 480, reserved, scale = 1;
 static unsigned actions;
 static int queue_cmd[16], queue_arg[16], queue_n;
 
+void pc_menu_dispatch(int command, int arg)
+{
+    if (command == PC_MENU_DO_ACTION) actions |= (unsigned)arg;
+    else if (command != PC_MENU_DO_NOTHING && queue_n < 16) {
+        queue_cmd[queue_n] = command;
+        queue_arg[queue_n++] = arg;
+    }
+}
+
 /* ---- the model */
 
 void pc_menu_begin(void)

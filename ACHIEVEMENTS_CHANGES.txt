@@ -1,0 +1,39 @@
+LOCAL TEST r4 - 2026-12-09
+51 objectives. Added Unlock Spinal and Unlock Rondo: Arena.
+Rondo counts only a new natural Arena unlock at the Original-mode Bad Ending.
+Spinal requires a new Low Levels throne after GOLDEN OF SEAS.
+Corrected throne route-type reader to the save's separate throne records.
+All achievement UI remains English. Existing save/profile IDs preserved.
+Approved secret/route icons retained; real game crops replace hero stand-ins.
+BLOCK 888 location/text icon is distinct from its boss encounter badge.
+PNG/SVG/layered exports remain local; no launcher upload or integration.
+The new detectors passed synthetic tests; full live campaigns need testing.
+
+LOCAL TEST r3 - 2026-12-09
+
+49 objectives: ten secret-room/path entries and Let the Sax Play added.
+All achievement titles, menus and notifications are now English. Stable IDs
+are preserved; no reset of the player's current achievements or game save.
+Added diagnostic scene/step and sax alive/dead counts. Current popup is text.
+49 local sprite portrait badge exports (PNG 128/256, locked/unlocked, SVG).
+Game artwork is excluded from the source patch; no launcher upload performed.
+
+Important correction: r2's BLOCK 888 bit 8 was a secret-room entry flag, not a
+boss-kill flag. r3 awards that bit only as Secret: Door by the Stairs. Its boss
+objective now requires observing the actual boss scene before successful results.
+Other bosses remain provisional. New rules need real-play testing.
+
+HISTORICAL r2 - 2026-12-08 (its boss-bit assumption was superseded by r3)
+
+PT: Corrigida a deteção do chefe de BLOCK 888. A primeira versão procurava a
+marca errada. Um registo real de Original/Easy confirmou a transição correta.
+Acrescentado teste de regressão dessa sequência e teste contra a marca errada.
+Os outros chefes continuam experimentais e precisam de validação individual.
+Não é necessário apagar saves nem conquistas. Fechar e reabrir pelo mesmo CMD.
+A janela deve identificar esta versão como Local achievements TEST r2.
+
+EN: Fixed BLOCK 888 boss detection. The first build checked the wrong marker.
+A real Original/Easy trace confirmed the correct transition. Added a regression
+test for that sequence and rejection of the unrelated marker. Other bosses are
+still experimental and require individual verification. No save/profile reset
+is needed. Close and reopen using the same CMD. The window identifies r2.

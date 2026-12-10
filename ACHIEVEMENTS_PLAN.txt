@@ -1,0 +1,61 @@
+PAPRIUM PC - LOCAL ACHIEVEMENTS TEST BUILD
+2026-12-09 / r3
+
+r3 separates secret-room entries from boss completion. BLOCK 888 bit 8 belongs
+to its hidden room, so r2's boss-bit assumption was incorrect. Stage 1 now uses
+the boss-scene/results sequence. Other bosses still use provisional markers.
+
+This document supersedes the earlier unconnected six-objective proposal.
+49 experimental objectives are connected to the game loop, menu and notices:
+24 boss-stage slots, 6 routes, 4 completions, 4 milestones, 10 secrets and 1
+saxophonist survival challenge on Central Park. Titles/menu/notices are English.
+Player guides: GUIA_CONQUISTAS_PT.txt and ACHIEVEMENTS_GUIDE_EN.txt.
+Exact conditions and limits: ACHIEVEMENTS_MAPPING.txt.
+
+ORIGINAL WORK AND SCOPE
+Original PC port: Marsupial Solutions LLC; bJam, Freya, Isa, Spec and Koalakoa.
+https://github.com/thekoalakoa/paprium-pc
+Based on commit a0257fc. GPL-3.0-or-later; preserve upstream/third-party notices.
+Unofficial optional extension. Original source, player, configuration and save
+are not replaced. No RecompLauncher/accounts/RetroAchievements connection.
+No submissions, messages or releases have been sent to the original authors.
+
+PLAYER EXPERIENCE
+Explicit --local-achievements PATH enables it; default is off.
+Human-controlled Original Mode only. Separate locked profile, atomic writes,
+once-only awards and notices after successful persistence. Simultaneous awards
+(including cascades) are stored together. F10 -> Help -> Local achievements.
+The test launcher uses its own test-data for configuration, save and achievements.
+Loaded historical flags do not automatically award achievements.
+
+DIFFICULTY
+Actual labels: Easy, Hard, Very Hard, Paprium (four, not Normal/Medium/Hard).
+Hard grants Easy; Very Hard grants Hard and Easy; Paprium grants all four.
+Use the lowest selected difficulty observed in the attempt, not adaptive enemy
+difficulty. Requires final boss/successful Solarium results, not a short route.
+
+VALIDATION
+python tests/test_local_achievements.py
+Windows MinGW GCC; warnings treated as errors for the isolated modules.
+Synthetic samples cover 49 objectives, cascades, negative cases, route order,
+persistence, exclusive writer and failed-write rollback. They are not ROM events.
+Original and modified player (feature off/on): 600 rendered headless frames,
+identical frames.txt SHA-256, no spurious awards. Initial sequence only.
+Achievement menu inspected using supported UI test hooks.
+Live combat, every boss/route and recruitment/throne timing still need player
+testing. Static investigation plus synthetic tests are not full live validation.
+
+VIDEO REFERENCE
+https://www.youtube.com/watch?v=hAxbp-a1WKs
+[Longplay] GEN - Paprium [100%] [2 Players] [Homebrew] (4K, 60FPS), xRavenXP.
+Description credits xRavenXP and HenPlay; 14 Original Mode runs; 14:01:12.
+Metadata and 33 spaced frames inspected, not the full 14-hour video.
+Samples include Very Hard, playable Ba Ba/L.Ektra, Solarium results and credits.
+Supplemental unofficial/incomplete guide: https://wafflenet.com/paprium.html
+No video frames are included in this source contribution.
+
+LATER CONTRIBUTION
+The source patch contains source, tests and documentation only.
+Exclude ROM, generated game DLL/C, saves, credentials and extracted game data.
+Review real-play logs first. Launcher integration and any publication are future
+work requiring their own implementation and coordination with the maintainers.

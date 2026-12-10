@@ -50,7 +50,9 @@ enum {
     PC_MENU_DO_ARCADE_MODE,     /* arg: PC_ARCADE_* (pc_scum.h) */
     PC_MENU_DO_ARCADE_COINS,    /* arg: PC_COINS_* (pc_scum.h) */
     PC_MENU_DO_ATTRACT,         /* flipped */
-    PC_MENU_DO_THREE_PLAYERS    /* flipped */
+    PC_MENU_DO_THREE_PLAYERS,   /* flipped */
+    PC_MENU_DO_ACHIEVEMENTS,    /* local achievements page: category in arg */
+    PC_MENU_DO_SIDE_OVERLAY     /* frontend's optional side artwork */
 };
 
 /* An item's look. */
@@ -88,6 +90,7 @@ int pc_menu_mouse(int x, int y, int event);
 
 /* What a chosen item asked for: the PC_ACTION_* bits of items that do what a key does, and the program's own commands, one at a time. */
 unsigned pc_menu_take_actions(void);
+void pc_menu_dispatch(int command, int arg); /* same commands, from the integrated frontend */
 int pc_menu_take_command(int *arg);
 
 /* ---- drawing, for pc_window.c. Every pixel is 0xAARRGGBB. */

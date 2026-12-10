@@ -1,0 +1,200 @@
+PAPRIUM PC - GUIA DAS CONQUISTAS LOCAIS (PORTUGUÊS)
+ALPHA 7 - 51 objetivos experimentais
+AVISO: as conquistas ainda nao foram validadas em jogo.
+Os testes automaticos nao substituem uma campanha real. Podem faltar desbloqueios ou ocorrer incorretamente.
+Interface PT/EN. Launcher e conquistas por Cappuccin0PT.
+
+COMEÇAR
+1. Abrir pc_port.exe, selecionar a ROM no primeiro arranque e carregar em Jogar.
+   Ver LAUNCHER_READ_ME_PT.txt para as instruções e locais dos dados.
+2. Escolher Original Mode e jogar normalmente, sem cheats nem seleção forçada
+   de fases. Usar um espaço livre de gravação para testar recrutamentos.
+3. F10 abre o menu. Conquistas mostra ícones e progresso local.
+   Esquerda/Direita muda a página; PT/EN escolhe o idioma da interface.
+4. Um aviso aparece após cada nova conquista. Se desbloqueares várias ao mesmo
+   tempo, os avisos e o som aparecem por ordem. O som segue o volume/silenciar
+   do jogo. O progresso fica guardado ao desbloquear. A galeria não toca o som.
+
+Esta é uma extensão experimental do port de thekoalakoa/Marsupial Solutions.
+Não substitui o programa original. A configuração, o save e as conquistas ficam
+em %LOCALAPPDATA%\Paprium PC Local. Os dados originais e r4 não são alterados.
+O construtor original prepara a tua ROM selecionada localmente. O pacote não
+inclui a ROM nem a DLL gerada. O vídeo do menu não grava nem atribui conquistas.
+Não há conta, rede ou sincronização
+de conquistas com RecompLauncher/RetroAchievements nesta versão.
+
+REGRAS GERAIS
+- Só Original Mode conta neste piloto; Arcade, Arena e missões especiais ficam
+  de fora. Um jogador humano chega; não é obrigatório jogar em cooperativo.
+- É necessário jogar e dar comandos na fase. Menus e demonstrações não contam.
+- Progresso de um save antigo não atribui conquistas automaticamente. Um
+  recrutamento/trono já existente exige repetição legítima noutro espaço livre
+  para observar o momento novo. Não apagues a gravação original.
+- Cheats do port, seleção forçada de fase e comandos de teste suspendem as
+  conquistas nessa sessão. Desligar o cheat não chega: fecha e volta a abrir
+  o programa com os cheats desligados.
+- Os avisos, títulos e menus das conquistas estão em inglês.
+- É uma base para testar: ainda falta validar em partidas reais todos os
+  chefes, rotas e transições. Um teste automático não substitui essa validação.
+
+24 OBJETIVOS DE CHEFES
+Cada linha corresponde ao chefe da fase indicada. Derrota-o e chega aos
+resultados de sucesso dessa fase. Entrar na fase ou usar uma saída alternativa
+sem derrotar o chefe não chega. Variantes do mesmo chefe não têm objetivos
+separados. Os identificadores ajudam a reportar problemas.
+
+boss_01  BLOCK 888                boss_13  GOLDEN OF SEAS
+boss_02  INTERCOM                 boss_14  DEEP STORAGE
+boss_03  MTS                      boss_15  AQUAWORLD
+boss_04  BION MART                boss_16  BLUE BAR
+boss_05  ROOF-TOP                 boss_17  POWDER-ZONE
+boss_06  POLICE H.Q.              boss_18  BHOPAL B-2
+boss_07  ICE FACTORY              boss_19  JUVENIUM
+boss_08  REFORMATORY              boss_20  SKY SPA
+boss_09  SANOPHIX P.U.            boss_21  DIGNITI KTV
+boss_10  CENTRAL PARK             boss_22  THE VAULT
+boss_11  GREEN CROSS              boss_23  SANOPHIX LABS
+boss_12  THE DOCKS                boss_24  THE SOLARIUM
+
+6 OBJETIVOS DE ROTAS
+Mid-Levels (route_mid): vencer o chefe de POLICE H.Q. e concluir a fase.
+Low Levels (route_low): vencer o chefe de GOLDEN OF SEAS e concluir a fase.
+Underground (route_underground): vencer o chefe de BHOPAL B-2 e concluir a fase.
+Skyline (route_skyline): vencer o chefe final de THE SOLARIUM e concluir a fase.
+Estes quatro objetivos usam o chefe de destino como condição; não exigem que
+passes por todas as fases possíveis do percurso.
+
+Royale A (route_royale): visitar as fases nesta ordem durante a mesma tentativa,
+e derrotar o chefe final de THE SOLARIUM:
+BLOCK 888 -> INTERCOM -> CENTRAL PARK -> AQUAWORLD -> BLUE BAR -> POWDER-ZONE
+-> GREEN CROSS -> THE DOCKS -> ROOF-TOP -> JUVENIUM -> SKY SPA -> DIGNITI KTV
+-> THE VAULT -> SANOPHIX LABS -> THE SOLARIUM.
+
+Funiculus (route_funiculus): visitar nesta ordem durante a mesma tentativa,
+e derrotar o chefe final de THE SOLARIUM:
+REFORMATORY -> SANOPHIX P.U. -> MTS -> SKY SPA -> DIGNITI KTV -> THE VAULT
+-> SANOPHIX LABS -> THE SOLARIUM.
+
+Royale A e Funiculus contam a sequência observada nesta versão local. Não são
+uma leitura do desbloqueio de rotas no menu Arcade. Fechar o programa, dar reset,
+ter Game Over ou voltar ao menu quebra a sequência; continuar depois exige
+recomeçar a sequência. As conquistas já ganhas continuam guardadas.
+
+4 OBJETIVOS DE FINAL / DIFICULDADE
+Os nomes reais são Easy, Hard, Very Hard e Paprium. Não há um nível chamado
+Medium entre Easy e Hard. Paprium é o quarto nível, acima de Very Hard.
+Para cada objetivo, derrotar o chefe final e concluir THE SOLARIUM.
+Concluir apenas uma das três rotas iniciais não equivale a acabar o jogo.
+
+Dificuldade usada        Conquistas atribuídas
+Easy                     Easy
+Hard                     Easy + Hard
+Very Hard                Easy + Hard + Very Hard
+Paprium                  Easy + Hard + Very Hard + Paprium
+
+O detetor usa a menor dificuldade selecionada que observou na tentativa atual.
+Não usa a dificuldade adaptativa dos inimigos. Não consegue certificar a
+dificuldade de sessões antigas do mesmo save. O acesso ao nível Paprium no jogo
+é descrito pelo guia de referência como recompensa por concluir em Very Hard.
+
+4 MARCOS
+Concluir BLOCK 888 (block_888): concluir a primeira fase e chegar aos resultados.
+Pode aparecer juntamente com boss_01, pois são objetivos distintos.
+
+Recrutar L.Ektra (recruit_lektra): em POWDER-ZONE, partir o cadeado próximo da
+área do chefe, seguir a passagem e vencer L.Ektra para a recrutar. A conquista
+espera pelo novo registo de recrutamento nos resultados dessa passagem.
+
+Recrutar Ba Ba (recruit_baba): em THE DOCKS, procurar a porta destrutível na zona
+assinalada pelo pequeno drone rosa. Seguir a passagem/elevador e vencer Ba Ba
+para o recrutar. Conta o novo recrutamento, não selecionar Ba Ba já desbloqueado.
+
+O primeiro trono (first_throne): concluir uma rota com trono e aceitar ocupar
+um trono ainda vazio. O objetivo exige um novo registo de ocupação durante os
+resultados. Um trono já ocupado no save não conta retroativamente. Um trono
+serve; não é necessário ocupar os três. Isso altera a progressão dessa gravação.
+
+PRIMEIRO TESTE SUGERIDO
+Começar num espaço livre de Original, atravessar BLOCK 888, vencer o chefe e
+esperar pelos resultados. Procurar Clear Block 888 e Boss: Block 888. Confirmar
+2/51 no menu (ou mais, se também descobrires segredos) e voltar a abrir para
+confirmar que ficaram guardados.
+Se uma fase não tiver o chefe esperado ou o objetivo falhar, reporta o caso.
+
+FICHEIROS E PROBLEMAS
+test-data\paprium.sav                gravação de jogo desta versão de teste
+test-data\paprium_pc.cfg             configuração separada
+test-data\conquistas.dat             conquistas; só criado no primeiro desbloqueio
+test-data\conquistas.dat.events.log  transições e desbloqueios para diagnóstico
+test-data\game-log.txt               saída do programa no último arranque
+
+Não é necessário editar estes ficheiros para jogar. Para uma cópia de segurança,
+fecha o jogo e copia a pasta test-data. Se o perfil estiver ocupado, fecha a outra
+instância; se estiver inválido, preserva-o para análise. Não apagues dados só
+para contornar um erro. Se falhar uma conquista, indica fase, modo, dificuldade,
+personagem, percurso e uso de cheats, e guarda os dois logs antes de reabrir.
+
+FONTES E CRÉDITOS
+Port original: https://github.com/thekoalakoa/paprium-pc
+Jogo: WaterMelon. Port PC: Marsupial Solutions LLC; bJam, Freya, Isa, Spec, Koalakoa.
+Contribuição experimental não oficial; avisos e licenças originais preservados.
+As condições locais são descritas em ACHIEVEMENTS_MAPPING.txt no código-fonte.
+Dicas de recrutamento/Paprium: https://wafflenet.com/paprium.html
+(guia não oficial e incompleto; pormenores ainda precisam de teste neste port).
+Vídeo de referência: https://www.youtube.com/watch?v=hAxbp-a1WKs
+xRavenXP/HenPlay. Foram consultadas amostras da cronologia e segmentos de combate, não as 14 horas completas.
+
+NOVOS SEGREDOS DA R3 - ENTRAR NO LOCAL, NÃO APENAS PARTIR O ACESSO
+Todos em Original Mode. Uma marca antiga de um save não desbloqueia por si só.
+secret_block: BLOCK 888 - porta junto às primeiras escadas; avança o ecrã até
+ao limite, parte a porta e entra. A conquista espera pela entrada na sala.
+secret_mart: BION MART - entrar na loja com os sinais de desconto.
+secret_rooftop: ROOF-TOP - partir o pilar com X e subir a escada.
+secret_police: POLICE H.Q. - entrar pela porta da sala escondida.
+secret_park: CENTRAL PARK - partir o muro com X/Dead! e seguir para a floresta.
+secret_aquaworld: AQUAWORLD - partir o vidro no chão e descer.
+secret_juvenium: JUVENIUM - entrar no quarto escondido no primeiro corredor.
+secret_ktv: DIGNITI KTV - passar pela entrada VIP.
+secret_reformatory: REFORMATORY - aceder à passagem de homenagem a Streets of Rage.
+secret_storage: DEEP STORAGE - aceder à passagem de homenagem a Golden Axe III.
+As duas últimas usam um acesso oculto no canto superior esquerdo; experimentar
+pontapés com salto. Alguns acessos só abrem depois de eliminar os inimigos.
+ICE FACTORY ainda não tem objetivo próprio: a entrada precisa de mapeamento.
+
+LET THE SAX PLAY (sax_pacifist)
+Concluir CENTRAL PARK, a fase da imagem enviada, depois de encontrar o
+saxofonista, sem o matar. Ele aparece em Very Hard/Paprium. A tentativa falha
+se for observada a sua morte, incluindo por outro jogador. Uma passagem sem
+o encontrar não conta. Game Over/reset/saída quebra a tentativa. O aviso surge
+nos resultados de sucesso, não ao aproximar-te dele. Esta regra precisa de
+teste numa partida completa; a identidade e a vida foram observadas num teste
+isolado do jogo, e as condições positivas/negativas passaram nos testes unitários.
+
+SPINAL (recruit_spinal) - Unlock Spinal
+Em Original Mode, termina Low Levels até GOLDEN OF SEAS, derrota Pang e aceita
+um trono vazio dos Low Levels com uma personagem normal. A conquista espera
+pelo novo trono nos resultados. No ecrã de seleção, Spinal fica escondido à
+direita, depois de L.Ektra. Selecioná-lo num save antigo não conta.
+
+RONDO (recruit_rondo) - Unlock Rondo: Arena
+Conta apenas o desbloqueio natural da Arena. Em Original Mode, ocupa os tronos
+de Low Levels e Underground e conclui as três missões de cada um. Deixa o trono
+dos Mid-Levels vazio. Depois termina THE SOLARIUM para obter o Bad Ending.
+A conquista exige que a Arena fique disponível pela primeira vez nesse save
+nos resultados finais. O código de Arcade e escolher Rondo já desbloqueado não
+contam. Na Arena, move a seleção para fora do ecrã, à direita, para o escolher.
+As duas regras passaram testes sintéticos e análise estática; ainda é preciso
+confirmar os desbloqueios numa partida real nesta versão PC.
+
+ÍCONES R4
+Mantém os modelos aprovados de segredos e rotas e os retratos de L.Ektra, Ba Ba
+e saxofonista. BLOCK 888 usa o local/texto. Os recortes de inimigos têm fontes
+registadas por imagem. Há PNG 128/256, locked/unlocked, SVG e pack por camadas.
+Os ícones aparecem na galeria do launcher e nos avisos de desbloqueio do jogo.
+Nada foi publicado no RecompLauncher. O progresso atual foi preservado.
+
+Ícones do launcher: ui/icons. Os projetos editáveis r4 continuam compatíveis.
+Quatro retratos de chefes continuam pendentes de confirmação: Bion Mart,
+Roof-Top, Reformatory e Deep Storage. Mantêm os símbolos das respetivas fases.
+Alguns recortes mostram um dos inimigos da vaga final, não um chefe único.
+Para testar Spinal, é recomendável seguir a rota em Very Hard ou Paprium.

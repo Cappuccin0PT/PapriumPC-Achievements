@@ -17,6 +17,15 @@
 #include "pc_font.h"
 #include "pc_io.h"
 #include "pc_window.h"
+#include "pc_frontend.h"
+
+/* The original pixel font has ASCII glyphs. Localize only its displayed text;
+   names used for binding and configuration remain canonical. */
+static int controls_draw(PcPicture *p, int x, int y, const char *text, uint32_t colour)
+{
+    return pc_font_draw(p, x, y, pc_frontend_translate_ascii(text), colour);
+}
+#define pc_font_draw controls_draw
 
 /* ---- names and defaults */
 

@@ -1,0 +1,56 @@
+LOCAL LAUNCHER r7 - 2026-12-10
+Launcher and achievements by Cappuccin0PT.
+
+r7: Game padding is explicitly cleared to opaque black every frame. This fixes
+pink/grey side bars inherited from the launcher's previous SDL draw colour.
+Options > Video > Enable side overlay adds the reference's two artwork strips
+only, without the grey TV frame, the central screenshot or its CRT effect.
+The option defaults to off and persists with language in frontend_ui.cfg.
+It adapts to the current game rectangle, window size and selected aspect ratio.
+The game's filter, aspect ratio, input, saves, achievements and r6 unlock sound
+are unchanged. The overlay appears only around the game, not over the launcher
+or the controls screen. Reference pixels are kept outside the game rectangle.
+Native pixel checks: black margins with sharp/off; exact centre match on/off;
+disabling restores the entire frame; preference survives restart/language switch.
+
+r6 foundation:
+
+r6: Adds the user-supplied Xbox 360 achievement sound to new unlock notices.
+Decoded locally to ui/achievement-unlock.wav (48 kHz stereo PCM). Preloaded
+before opening the sound device; mixed only on the output side, nonblocking,
+with normal volume/mute and saturation. No external audio player or device.
+The preview and gallery never trigger it; queued unlocks retain separate alerts.
+Original r5 data folder and profile IDs stay unchanged. No progress reset.
+Tests verify the complete decoded clip, volume/mute, once-only playback,
+saturating gameplay mix and the production WAV-loader/notice path.
+
+r5 foundation:
+
+One native SDL window: ROM selection, preparation status, Play, gameplay,
+F10 / Continue, Options, Achievements with icons, and About.
+Uses the original ROM validator/normalizer/translator/TinyCC worker, hidden,
+with a child-only LOCALAPPDATA override. Never starts another player.
+Before Play the core is paused; the background is a silent video loop.
+Achievement observation and automatic save writes are gated until Play.
+PT/EN interface selector, saved locally; original game language is unchanged.
+All original game/settings commands are exposed through Options. The old
+window menu-strip setting is omitted because F10 now opens this frontend.
+Soft Reset powers the cartridge and machine on again within the same process
+and native window. Existing achievements and battery save are retained.
+Profiles use a separate app-data directory; no automatic original-save changes.
+Native executable uses the Windows GUI subsystem, with no console on launch.
+
+Made by Marsupial Solutions LLC: bJam, Freya, Isa, Spec and Koalakoa.
+Copyright (C) 2026 Marsupial Solutions LLC. GPL-3.0-or-later.
+The original copyright, licence notices and builder are preserved.
+
+Validation: UI preparation using the real ROM, valid/invalid ROM paths,
+Play/F10/Continue, PT/EN, gallery pages, About, Options and controls screen,
+language/setting persistence, Unicode data path, save writes, no pre-play
+awards/save, existing-profile preservation and original/r4 hashes unchanged.
+Native power cycle: 700 consecutive RAM/picture hashes match a fresh boot.
+Menu unit module: 84 checks. Achievement module and 51-objective synthetic
+tests pass. Full live achievement campaigns remain unverified.
+
+No upload, publication or account synchronization is performed.
+Game media and generated game code are excluded from the source patch.

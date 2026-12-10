@@ -25,6 +25,8 @@ void pc_mix_no_hold(void);
 
 /* Finishes the WAV file. Also runs by itself when the program ends. */
 void pc_mix_close(void);
+/* Reset timeline and queued samples for an in-process power cycle. */
+void pc_mix_power_cycle(void);
 
 void pc_mix_report(void);
 
