@@ -2,7 +2,7 @@
   "format": 1,
   "game": "papriumpc-achievements",
   "source": "events",
-  "versions": "0.7.0-alpha.7.rl1",
+  "versions": "0.7.0-alpha.7.rl1, 0.7.1-alpha",
   "achievements": [
     {
       "id": 1,

@@ -18,13 +18,6 @@
             "smd"
           ]
         }
-      ],
-      "dumps": [
-        {
-          "name": "Supported 8 MiB ROM",
-          "size": 8388608,
-          "crc32": "28f16e0b"
-        }
       ]
     }
   ],
@@ -36,9 +29,9 @@
       "--prepare-content",
       "--frontend-data",
       "{data}",
-      "--frontend-select-rom",
-      "{input:game}"
+      "--frontend-select-rom={input:game}"
     ],
+    "keeps_copy": true,
     "label": "Check your ROM and build the game locally",
     "done": [
       "{data}/cache/Paprium PC/paprium.bin",

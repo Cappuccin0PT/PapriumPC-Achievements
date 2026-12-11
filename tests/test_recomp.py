@@ -33,6 +33,9 @@ with tempfile.TemporaryDirectory(prefix='paprium-recomp-') as scratch:
     draft=json.loads((root/'achievements/recomp-draft.json').read_text(encoding='utf-8'))
     assert manifest['start']['program']==manifest['prepare']['program']==['pc_port.exe']
     assert '--play' in manifest['start']['args'] and '--prepare-content' in manifest['prepare']['args']
+    assert manifest['prepare']['keeps_copy'] is True
+    assert '--frontend-select-rom={input:game}' in manifest['prepare']['args']
+    assert not any(a=='{input:game}' for a in manifest['prepare']['args'])
     assert len(draft['achievements'])==51 and len({a['id'] for a in draft['achievements']})==51
     assert all(p.startswith('{data}/') for p in manifest['saves']+manifest['prepare']['done'])
     assert all(a['points'] in [5,10,25,50] for a in draft['achievements'])
