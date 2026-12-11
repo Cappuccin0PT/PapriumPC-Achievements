@@ -1,4 +1,4 @@
-# Build ALPHA 7
+# Build ALPHA 7.1
 
 This builds the native Windows launcher/player, not a ROM or translated game DLL.
 Keep `pc_port.exe` as the executable filename: generated game DLLs import runtime symbols from that name.
@@ -48,7 +48,7 @@ User files go under `%LOCALAPPDATA%\Paprium PC Local`. The ROM and generated DLL
 The modified launcher uses a separate nested cache for the builder. Do not publish that cache or user data.
 
 When distributing a modified executable, preserve the original notices and supply its matching GPL source,
-including required firmware/dependency sources/notices. The `alpha-7-rl1` Git tag identifies this compatible release.
+including required firmware/dependency sources/notices. The `alpha-7.1` Git tag identifies this compatible release.
 Game media and third-party audio do not inherit the source-code licence.
 
 ## Source tests
@@ -74,3 +74,21 @@ python tools/package_release.py --build out/player --original ../Paprium_PC_0.1.
 The output directory must be new. The package includes corresponding source and original software notices.
 Only original symbolic badges are included as UI media. No ROM, translated game DLL, private progress,
 game captures/sprites/video or third-party notification audio is packaged.
+
+The packager runs `tools/check_recomp_release.py` on the actual ZIP to check the
+entry points, manifest paths, matching source manifest and all packaged file hashes.
+For full schema validation, install `fastjsonschema`, download the current official
+`docs/recomplauncher.schema.json`, and run:
+
+```powershell
+python tools/check_recomp_release.py out/release/PapriumPC-Achievements-ALPHA-7.1-Windows-x64.zip --manifest recomplauncher.json --schema path/to/recomplauncher.schema.json
+```
+
+Optional integration checks use your own ROM and a temporary private installation:
+
+```powershell
+python tests/test_recomp_prepare.py --package out/release/PapriumPC-Achievements --rom path/to/your/paprium.bin
+```
+
+These check setup, update reuse, rebuilding and cancellation recovery, not live
+achievement rules or the RecompLauncher application UI. Only native Windows is tested.

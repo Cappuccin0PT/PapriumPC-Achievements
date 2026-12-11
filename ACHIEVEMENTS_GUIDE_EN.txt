@@ -1,5 +1,5 @@
 PAPRIUM PC - LOCAL ACHIEVEMENTS GUIDE (ENGLISH)
-ALPHA 7 - 51 experimental objectives
+ALPHA 7.1 - 51 experimental objectives
 WARNING: achievement conditions have not yet been validated through real gameplay.
 Synthetic code tests are not a completed campaign playtest. Unlocks may be missing or incorrect.
 PT/EN interface selector. Launcher and achievements by Cappuccin0PT.

@@ -1,5 +1,5 @@
 PAPRIUM PC - GUIA DAS CONQUISTAS LOCAIS (PORTUGUÊS)
-ALPHA 7 - 51 objetivos experimentais
+ALPHA 7.1 - 51 objetivos experimentais
 AVISO: as conquistas ainda nao foram validadas em jogo.
 Os testes automaticos nao substituem uma campanha real. Podem faltar desbloqueios ou ocorrer incorretamente.
 Interface PT/EN. Launcher e conquistas por Cappuccin0PT.

@@ -1,6 +1,8 @@
 # PapriumPC-Achievements
 
-**Version: ALPHA 7 — experimental, unfinished.**
+<a href="https://recomplauncher.com"><picture><source media="(prefers-color-scheme: dark)" srcset="https://recomplauncher.com/assets/press/launcher/badge-light.svg"><img alt="Get it on RecompLauncher" src="https://recomplauncher.com/assets/press/launcher/badge-dark.svg" height="48"></picture></a>
+
+**Version: ALPHA 7.1 — experimental, unfinished.**
 
 > **Achievements have not yet been validated through real gameplay.**
 > They may fail to unlock or unlock incorrectly. Automated code tests do **not**
@@ -10,7 +12,18 @@
 
 An unofficial Windows launcher and local-achievement extension of
 [Paprium on PC by Marsupial Solutions LLC](https://github.com/thekoalakoa/paprium-pc).
-The project name is **PapriumPC-Achievements**. **ALPHA 7 is the version**, not the project name.
+The project name is **PapriumPC-Achievements**. **ALPHA 7.1 is the version**, not the project name.
+
+## Quick start
+
+1. Download the portable Windows x64 ZIP from [Releases](https://github.com/Cappuccin0PT/PapriumPC-Achievements/releases) and extract the complete folder.
+2. Open `pc_port.exe` and select your own supported Paprium ROM (`.bin`, `.md`, `.gen` or `.smd`). It does not need to be in the program folder.
+3. Press Play; F10 opens Continue, Options and Achievements. In RecompLauncher, add the folder in Developer tools and use Easy Setup instead.
+
+ALPHA 7.1 reuses the locally retained copy after updates, even if the external ROM is gone.
+Native Windows only; Linux, Proton, Steam Deck and macOS have not been tested.
+The badge links to the launcher homepage until this project's catalog ID is confirmed.
+See the [integration standards report](docs/RECOMPLAUNCHER_REPORT.md).
 
 ## Authors and attribution
 
@@ -29,7 +42,7 @@ The original README is retained in [UPSTREAM_README.md](UPSTREAM_README.md).
 Paprium, its ROM, name, logo, characters and game artwork belong to their respective owners, including WaterMelon.
 They are not relicensed under this repository's GPL. This is an unofficial extension and claims no endorsement.
 
-## ALPHA 7 features
+## ALPHA 7.1 features
 
 - ROM selection and local preparation using the original builder.
 - Launcher, gameplay and F10/Continue in the same native window.
@@ -45,7 +58,7 @@ Optional images and audio are local media files, not included in this source rep
 
 ## Achievement status: not yet validated in real play
 
-**All achievement conditions must be considered unverified in real play in ALPHA 7.**
+**All achievement conditions must be considered unverified in real play in ALPHA 7.1.**
 Synthetic persistence/rule tests and targeted local UI/audio/pixel checks are development tools,
 not evidence of a complete playthrough or a finished achievement set. Several boss markers remain provisional.
 Routes, endings, difficulty cascades, Spinal, natural Arena/Rondo recruitment and the saxophonist challenge
@@ -67,7 +80,7 @@ the generated game DLL imports from it.
 
 F10 opens the launcher menu. Use Continue, Options and Achievements within the same window.
 Local files are kept in `%LOCALAPPDATA%\Paprium PC Local`, separate from the original installation.
-ALPHA 7 keeps the earlier local-launcher profile IDs/data directory and does not reset progress.
+ALPHA 7.1 keeps the earlier local-launcher profile IDs/data directory and does not reset progress.
 RecompLauncher sessions can send experimental Casual achievement events through its SDK.
 A catalog listing and an approved live achievement list are still required; see the integration guide.
 RetroAchievements account integration is not enabled.

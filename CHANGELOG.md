@@ -1,5 +1,16 @@
 # Changelog
 
+## ALPHA 7.1
+
+- Setup after updates reuses the retained, verified ROM without requiring the external file.
+- Uses the original builder's build ID/hash validation and interrupted-build cleanup; current content reports `Already built`.
+- Fail closed on an unwritable managed data directory; resolve explicit relative data paths consistently.
+- Keep the four existing save mappings and their order; no profile reset, import or migration.
+- Remove an independently unverified CRC from `dumps`; the original ROM SHA-256 validation remains.
+- Validate the manifest and hashes inside each packaged release; add the official README badge and standards report.
+- Release version increased to ALPHA 7.1 with a fresh Windows x64 build. Future corrections receive a new version and build.
+- All achievement rules remain experimental and unverified in a complete real playthrough.
+
 ## ALPHA 7
 
 Experimental source publication. **Achievements have not yet been validated through real gameplay.**

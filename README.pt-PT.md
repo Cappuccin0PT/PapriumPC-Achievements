@@ -1,4 +1,4 @@
-> **ALPHA 7 / rl1:** ZIP portátil para testes com RecompLauncher. Easy Setup, arranque direto,
+> **ALPHA 7.1:** ZIP portátil para testes com RecompLauncher. Easy Setup, arranque direto,
 > dados em `recompdata` e SDK de conquistas integrado. As 51 regras continuam **por testar em jogo**;
 > esta versão envia apenas resultados Casual. A entrada no catálogo e a lista online ainda
 > precisam de submissão/aprovação. Ver [guia de integração](docs/RECOMPLAUNCHER.md).
@@ -6,7 +6,9 @@
 
 # PapriumPC-Achievements
 
-**Versão: ALPHA 7 — experimental e incompleta.**
+<a href="https://recomplauncher.com"><picture><source media="(prefers-color-scheme: dark)" srcset="https://recomplauncher.com/assets/press/launcher/badge-light.svg"><img alt="Get it on RecompLauncher" src="https://recomplauncher.com/assets/press/launcher/badge-dark.svg" height="48"></picture></a>
+
+**Versão: ALPHA 7.1 — experimental e incompleta.**
 
 > **As conquistas ainda não foram validadas em jogo.**
 > Podem não desbloquear ou desbloquear incorretamente.
@@ -16,7 +18,18 @@
 
 Launcher Windows e extensão de conquistas locais não oficial, baseada no
 [Paprium on PC de Marsupial Solutions LLC](https://github.com/thekoalakoa/paprium-pc).
-O nome é **PapriumPC-Achievements**. **ALPHA 7 é apenas a versão.**
+O nome é **PapriumPC-Achievements**. **ALPHA 7.1 é apenas a versão.**
+
+## Como jogar
+
+1. Descarrega o ZIP portátil Windows x64 em [Releases](https://github.com/Cappuccin0PT/PapriumPC-Achievements/releases) e extrai a pasta completa.
+2. Abre `pc_port.exe` e seleciona a tua própria ROM suportada (`.bin`, `.md`, `.gen` ou `.smd`). Não precisa de ficar na raiz.
+3. Carrega em Jogar; F10 abre Continuar, Opções e Conquistas. No RecompLauncher, adiciona a pasta nas ferramentas de desenvolvimento e usa Easy Setup.
+
+A ALPHA 7.1 reutiliza a cópia guardada após atualizações, mesmo sem a ROM externa.
+Só Windows nativo foi testado. Linux, Proton, Steam Deck e macOS continuam por testar.
+O badge aponta para a página inicial até confirmar o ID no catálogo.
+Ver o [relatório de conformidade](docs/RECOMPLAUNCHER_REPORT.md).
 
 ## Créditos
 
@@ -47,7 +60,7 @@ O SDK RecompLauncher está integrado para testes Casual; a lista online precisa 
 
 ## Estado das conquistas
 
-**Nesta ALPHA 7, todas as condições de conquista devem ser consideradas por validar em jogo.**
+**Nesta ALPHA 7.1, todas as condições de conquista devem ser consideradas por validar em jogo.**
 Os testes sintéticos de regras/persistência e as verificações de interface/áudio não substituem uma campanha real.
 Vários marcadores de chefes são provisórios. Rotas, finais, dificuldades, Spinal, Rondo/Arena e o desafio do
 saxofonista precisam de validação completa. Quatro retratos de chefes continuam pendentes.

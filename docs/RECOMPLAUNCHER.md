@@ -1,4 +1,4 @@
-# RecompLauncher support — ALPHA 7 / rl1
+# RecompLauncher support — ALPHA 7.1
 
 **The 51 achievement rules have NOT been validated through full real gameplay.**
 This is an unofficial derivative of the original Paprium PC port. The release is a pre-release.
@@ -30,6 +30,34 @@ The canonical executable is `pc_port.exe` for both `prepare` and `start`. Do not
 locally generated DLLs import that filename. The hidden, bundled original builder runs only
 during preparation; gameplay stays in the root process and F10 keeps the same window.
 
+## Updates and interrupted setup (ALPHA 7.1)
+
+`prepare.keeps_copy` is enabled. The ROM argument is one token,
+`--frontend-select-rom={input:game}`, so the launcher can omit the whole token when
+the external copy is unavailable. The original builder then uses its retained,
+normalized ROM in `{data}/cache/Paprium PC`; it verifies its own recipe/build ID,
+ROM SHA-256 and DLL SHA-256 before reusing the result. A current build prints
+`progress 1 Already built`. Missing, altered or outdated content is rebuilt locally.
+No additional ROM normalization or achievement rule is introduced by this update.
+
+The original builder owns build-version tracking and cleanup of an interrupted
+`build.tmp`. Its OS-owned lock disappears when the process tree ends; setup does not
+depend on a Python `finally` block. The existing completion filename
+`prepared-alpha-7-rl1.txt` is deliberately retained for installations of ALPHA 7.
+It is a readiness sentinel, not the content recipe version. The four save entries
+and their order are unchanged, and no existing profile is imported, reset or moved.
+
+Preparation fails if the selected data folder cannot be written; it must not fall
+back to the helper's `my_copy` folder. Relative explicit data paths resolve before
+the helper is started, so both processes use the same directory.
+
+There is no `dumps` entry in this manifest. The earlier CRC was calculated locally,
+without a Redump/No-Intro or independently documented upstream CRC reference; it
+has been removed to follow ADD-SUPPORT.md. The original builder still validates the
+ROM against its supported SHA-256. No launcher Verified Copies badge is claimed.
+
+See [the standards report](RECOMPLAUNCHER_REPORT.md) for checks and remaining gaps.
+
 ## Experimental online achievements
 
 The official RecompAchievements SDK sends the same stable event IDs used by the local
@@ -45,7 +73,8 @@ Standalone local notifications continue to work.
 
 `achievements/recomp-draft.json` is a 51-entry **draft**, not a published achievement set.
 The proposed catalog ID is `papriumpc-achievements`; confirm it when claiming the project.
-It may need to change to the ID assigned by the catalog team. Version: `0.7.0-alpha.7.rl1`.
+It may need to change to the ID assigned by the catalog team. Current SDK version: `0.7.1-alpha`.
+The draft also retains compatibility with the earlier `0.7.0-alpha.7.rl1` client.
 Titles and descriptions are English. Numeric list IDs 1–51 are stable; event names match
 the local profile IDs. Rondo requires the natural Arena unlock, never the Arcade code.
 The current upstream list format uses a standard star; the separate local badge pack does
