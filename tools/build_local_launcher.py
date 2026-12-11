@@ -18,6 +18,8 @@ p.add_argument('--sound-cores', required=True)
 p.add_argument('--out', required=True)
 p.add_argument('--workers', type=int, default=4)
 a = p.parse_args()
+for name in ('firmware', 'sdl_dir', 'sound_cores', 'out'):
+    setattr(a, name, str(Path(getattr(a, name)).resolve()))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'targets/pc'))
 import pc_build
 Path(a.out).mkdir(parents=True, exist_ok=True)
