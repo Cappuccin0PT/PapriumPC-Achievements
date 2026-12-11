@@ -663,7 +663,7 @@ static void title_update(void)
 {
     char text[300];
     /* The title says square pixels in small letters, as it always has. */
-    snprintf(text, sizeof(text), "Paprium%s - sprites: %s - %s - %s - filter %s%s%s", local_achievement_path ? " [ALPHA 7 - local achievements]" : "", render_options.limits == PR_LIMITS_CART ? "cart limits" : "no limit",
+    snprintf(text, sizeof(text), "Paprium%s - sprites: %s - %s - %s - filter %s%s%s", local_achievement_path ? " [ALPHA 7.1 - local achievements]" : "", render_options.limits == PR_LIMITS_CART ? "cart limits" : "no limit",
              pc_window_shape() == PC_SHAPE_SQUARE ? "square pixels" : shape_titles[pc_window_shape()], pc_window_renderer(), pc_window_filter_label(),
              paused ? " - PAUSED" : "", pc_window_vsync_dropped() ? " - vsync off" : "");
     pc_window_set_title(text);

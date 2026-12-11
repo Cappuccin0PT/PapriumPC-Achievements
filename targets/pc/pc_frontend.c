@@ -349,7 +349,7 @@ void pc_frontend_draw(void *renderer,const PcPicture *picture,int w,int h)
   for(size_t i=0;i<definition_count;i++) {const PcAchievementRecord *r=profile?pc_achievements_find(profile,definitions[i].id):NULL;if(r&&r->unlocked_at)unlocked++;}
   label(675,120,words("Conquistas","Achievements"),58,WHITE,0);
   snprintf(text,sizeof(text),"%u / %u %s",unlocked,(unsigned)definition_count,words("desbloqueadas","unlocked"));label(680,201,text,30,MUTED,0);
-  label(1120,208,words("ALPHA 7 · Conquistas por testar em jogo","ALPHA 7 · Achievements unverified in real play"),22,PINK,680);
+  label(1120,208,words("ALPHA 7.1 · Conquistas por testar em jogo","ALPHA 7.1 · Achievements unverified in real play"),22,PINK,680);
   fill(680,251,1110,4,0x413b46,255);if(definition_count)fill(680,251,(int)(1110*unlocked/definition_count),4,PINK,255);
   for(int slot=0;slot<6;slot++) {
    size_t n=(size_t)ach_page*6+slot;if(n>=definition_count)break;
@@ -392,7 +392,7 @@ void pc_frontend_draw(void *renderer,const PcPicture *picture,int w,int h)
  }
  if(page==ABOUT) {
   label(675,135,words("Sobre este projeto","About this project"),58,WHITE,0);
-  label(680,220,words("ALPHA 7 · Conquistas ainda por testar em jogo","ALPHA 7 · Achievements unverified in real play"),24,PINK,1100);
+  label(680,220,words("ALPHA 7.1 · Conquistas ainda por testar em jogo","ALPHA 7.1 · Achievements unverified in real play"),24,PINK,1100);
   label(680,270,"Made by Marsupial Solutions LLC:",35,WHITE,1000);
   label(680,332,"bJam, Freya, Isa, Spec and Koalakoa.",34,WHITE,1000);
   label(680,438,"Copyright (C) 2026 Marsupial Solutions LLC.",28,MUTED,1050);
@@ -510,13 +510,21 @@ static void start_prepare(const wchar_t *file)
  if(preparing)return;
  path(backend,program,L"builder\\Paprium.exe");
  if(!exists(backend)) {snprintf(status,sizeof(status),"%s",words("Faltam ficheiros do programa. Extrai o ZIP completo.","Program files are missing. Extract the complete ZIP."));prepare_failed=1;return;}
+ /* Fail here if the requested cache cannot be written: the original helper's
+    fallback beside its own program must not become a second managed data path. */
+ CreateDirectoryW(work_folder,NULL);
+ _snwprintf(temp,PATHN-1,L"%ls\\frontend-probe-%lu.tmp",work_folder,(unsigned long)GetCurrentProcessId());temp[PATHN-1]=0;
+ HANDLE probe=CreateFileW(temp,GENERIC_WRITE,0,NULL,CREATE_NEW,FILE_ATTRIBUTE_TEMPORARY|FILE_FLAG_DELETE_ON_CLOSE,NULL);
+ if(probe==INVALID_HANDLE_VALUE) {snprintf(status,sizeof(status),"%s",words("Não é possível escrever na pasta de dados. Verifica as permissões e tenta novamente.","The data folder cannot be written. Check its permissions and try again."));prepare_failed=1;return;}
+ CloseHandle(probe);
  path(prepare_log,data_folder,L"prepare.log");HANDLE out=CreateFileW(prepare_log,GENERIC_WRITE,FILE_SHARE_READ|FILE_SHARE_WRITE,&sa,CREATE_ALWAYS,FILE_ATTRIBUTE_NORMAL,NULL);
  HANDLE input=CreateFileW(L"NUL",GENERIC_READ,FILE_SHARE_READ|FILE_SHARE_WRITE,&sa,OPEN_EXISTING,0,NULL);
  if(out==INVALID_HANDLE_VALUE||input==INVALID_HANDLE_VALUE) {if(out!=INVALID_HANDLE_VALUE)CloseHandle(out);if(input!=INVALID_HANDLE_VALUE)CloseHandle(input);return;}
  wchar_t *old=GetEnvironmentStringsW();environment=(wchar_t*)calloc(65536,sizeof(wchar_t));
  for(at=old;*at;at+=wcslen(at)+1)if(_wcsnicmp(at,L"LOCALAPPDATA=",13)) {size_t n=wcslen(at)+1;if(used+n<60000) {memcpy(environment+used,at,n*sizeof(wchar_t));used+=n;}}
  FreeEnvironmentStringsW(old);_snwprintf(environment+used,65534-used,L"LOCALAPPDATA=%ls",cache_folder);used+=wcslen(environment+used)+1;environment[used]=0;
- _snwprintf(command,PATHN*3,L"\"%ls\" --headless --no-play --rom \"%ls\"",backend,file);
+ if(file) _snwprintf(command,PATHN*3,L"\"%ls\" --headless --no-play --rom \"%ls\"",backend,file);
+ else _snwprintf(command,PATHN*3,L"\"%ls\" --headless --no-play",backend);
  si.cb=sizeof(si);si.dwFlags=STARTF_USESTDHANDLES;si.hStdInput=input;si.hStdOutput=out;si.hStdError=out;
  int ok=CreateProcessW(backend,command,NULL,NULL,TRUE,CREATE_NO_WINDOW|CREATE_UNICODE_ENVIRONMENT,environment,program,&si,&pi);
  free(environment);CloseHandle(out);CloseHandle(input);
@@ -559,31 +567,47 @@ int pc_frontend_bootstrap(int *argc,char ***argv)
   if(!strcmp(a,"--frontend-language")&&i+1<*argc) {language_arg=(*argv)[++i];continue;}
   if(!strcmp(a,"--frontend-preview")&&i+1<*argc) {preview_shot=(*argv)[++i];preview=1;continue;}
   if(!strcmp(a,"--frontend-select-rom")&&i+1<*argc) {auto_select=(*argv)[++i];continue;}
+  if(!strncmp(a,"--frontend-select-rom=",22)) {auto_select=a+22;continue;}
   if(!strcmp(a,"--hidden-window"))hidden=1;
   if(count<130)args[count++]=(*argv)[i];
  }
  GetModuleFileNameW(NULL,program,PATHN);wchar_t *slash=wcsrchr(program,L'\\');if(slash)*slash=0;
  if(!data_arg) {const char *managed=getenv("RECOMPLAUNCHER_DATA");if(managed&&*managed)data_arg=managed;}
- if(data_arg)wide(data_arg,data_folder,PATHN);else {GetEnvironmentVariableW(L"LOCALAPPDATA",base,PATHN);path(data_folder,base,L"Paprium PC Local");}
+ if(data_arg) {
+  wide(data_arg,given,PATHN);DWORD length=GetFullPathNameW(given,PATHN,data_folder,NULL);
+  if(!length||length>=PATHN) {fprintf(stderr,"Cannot resolve the data folder path.\n");return 2;}
+ } else {GetEnvironmentVariableW(L"LOCALAPPDATA",base,PATHN);path(data_folder,base,L"Paprium PC Local");}
  CreateDirectoryW(data_folder,NULL);path(cache_folder,data_folder,L"cache");CreateDirectoryW(cache_folder,NULL);path(work_folder,cache_folder,L"Paprium PC");
  path(rom_file,work_folder,L"paprium.bin");path(dll_file,work_folder,L"pc_game.dll");path(config_file,data_folder,L"paprium_pc.cfg");
  path(achievement_file,data_folder,L"conquistas.dat");path(ui_file,data_folder,L"frontend_ui.cfg");
  if(prepare_only) {
+  wchar_t record[PATHN];WIN32_FILE_ATTRIBUTE_DATA before={0},after={0};
+  path(record,work_folder,L"build_record.txt");
+  int recorded=GetFileAttributesExW(record,GetFileExInfoStandard,&before);
   wchar_t marker[PATHN];path(marker,cache_folder,L"prepared-alpha-7-rl1.txt");DeleteFileW(marker);
-  if(!auto_select||!*auto_select) {fprintf(stderr,"wrong-input game Select your Paprium ROM.\n");return 2;}
+  if((auto_select&&!*auto_select)||(!auto_select&&!exists(rom_file))) {fprintf(stderr,"wrong-input game Select your Paprium ROM.\n");return 2;}
   printf("progress 0.05 Checking and preparing your Paprium ROM\n");fflush(stdout);
-  wide(auto_select,given,PATHN);start_prepare(given);
-  if(!preparing) {fprintf(stderr,"Preparation could not start. Extract the complete ZIP; check prepare.log.\n");return 2;}
+  /* The original builder already verifies its recipe, ROM and DLL hashes and
+     recovers build.tmp/its OS-owned lock. Omit --rom to reuse that checked copy. */
+  if(auto_select) {wide(auto_select,given,PATHN);start_prepare(given);}
+  else start_prepare(NULL);
+  if(!preparing) {fprintf(stderr,"%s\n",status[0]?status:"Preparation could not start. Check the program files and writable data folder.");return 2;}
   while(WaitForSingleObject(worker,1000)==WAIT_TIMEOUT) {printf("progress 0.5 Preparing game code locally\n");fflush(stdout);}
   DWORD code=1;GetExitCodeProcess(worker,&code);CloseHandle(worker);worker=NULL;
   if(worker_job)CloseHandle(worker_job);worker_job=NULL;preparing=0;
-  if(code||!exists(rom_file)||!exists(dll_file)) {
-   fprintf(stderr,"wrong-input game Unsupported ROM or preparation failed. Check prepare.log in the data folder.\n");return 2;
+  if(code||!exists(rom_file)||!exists(dll_file)||!exists(record)) {
+   if(code==3||(!auto_select&&!exists(rom_file)))
+    fprintf(stderr,"wrong-input game The ROM is unsupported or unreadable. Select your own supported Paprium ROM. See prepare.log.\n");
+   else fprintf(stderr,"Preparation stopped with code %lu. Check prepare.log in the data folder; close another running preparation before retrying.\n",(unsigned long)code);
+   return 2;
   }
   FILE *done=_wfopen(marker,L"wb");if(!done)return 2;
-  int written=fputs("PapriumPC-Achievements ALPHA 7 / RecompLauncher rl1\n",done)>=0;
+  int written=fputs("PapriumPC-Achievements ALPHA 7.1\n",done)>=0;
   if(fclose(done)||!written) {DeleteFileW(marker);return 2;}
-  printf("progress 1 Ready to play\n");fflush(stdout);return 1;
+  int unchanged=recorded&&GetFileAttributesExW(record,GetFileExInfoStandard,&after)&&
+   before.nFileSizeHigh==after.nFileSizeHigh&&before.nFileSizeLow==after.nFileSizeLow&&
+   CompareFileTime(&before.ftLastWriteTime,&after.ftLastWriteTime)==0;
+  printf(unchanged?"progress 1 Already built\n":"progress 1 Ready to play\n");fflush(stdout);return 1;
  }
  load_notice_sound();
  if(getenv("RL_ACH_TEST")&&!getenv("RL_ACH_TEST_LOG")) {
