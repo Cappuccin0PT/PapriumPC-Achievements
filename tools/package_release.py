@@ -31,7 +31,7 @@ for state in ['locked','unlocked']:
 write(dest/'ui/README.txt','Original symbolic badge geometry: CC0-1.0.\nNo game sprites, captures, logo, demo video, side artwork or Xbox audio is redistributed.\nOptional private ui files are supported; see source assets/README.md.\n')
 vendor=root/'third_party/recomp-achievements'
 for src,name in [(vendor/'LICENSE','RECOMP_ACHIEVEMENTS_LICENSE.txt'),(vendor/'sdk/third_party/rcheevos/LICENSE','RCHEEVOS_LICENSE.txt'),(vendor/'sdk/third_party/cjson/LICENSE','CJSON_LICENSE.txt')]:shutil.copy2(src,dest/'licences'/name)
-write(dest/'NOTICES.txt','''PapriumPC-Achievements — ALPHA 7 / RecompLauncher rl1
+write(dest/'NOTICES.txt','''PapriumPC-Achievements — ALPHA 7.1
 
 Made by Marsupial Solutions LLC: bJam, Freya, Isa, Spec and Koalakoa.
 Copyright (C) 2026 Marsupial Solutions LLC. GPL-3.0-or-later.
@@ -54,7 +54,7 @@ Keep the complete folder and the executable filename. Supply your own supported 
 ''')
 files=subprocess.check_output(['git','ls-files','-z'],cwd=root).decode('utf-8').split('\0')
 with zipfile.ZipFile(dest/'source.zip','w',zipfile.ZIP_DEFLATED,compresslevel=7) as z:
-    z.writestr('BUILD_SOURCE.txt','''Corresponding source for PapriumPC-Achievements ALPHA 7 / rl1.
+    z.writestr('BUILD_SOURCE.txt','''Corresponding source for PapriumPC-Achievements ALPHA 7.1.
 pc-source/: modified GPL port, SDK and documentation.
 firmware/: original paprium-pocket v0.3.0 firmware sources and licence notices.
 sdl-dev/: SDL2 2.30.9 Windows x64 headers/libraries and notices.
@@ -86,11 +86,12 @@ for f in dest.rglob('*'):
     if f.suffix.lower()=='.png':assert '/ui/icons/' in f.as_posix(),f
 manifest={f.relative_to(dest).as_posix():sha(f) for f in dest.rglob('*') if f.is_file()}
 write(dest/'FILES_SHA256.json',json.dumps(manifest,indent=2)+'\n')
-archive=dest.parent/'PapriumPC-Achievements-ALPHA-7-rl1-Windows-x64.zip'
+archive=dest.parent/'PapriumPC-Achievements-ALPHA-7.1-Windows-x64.zip'
 assert not archive.exists(),archive
 with zipfile.ZipFile(archive,'w',zipfile.ZIP_DEFLATED,compresslevel=7) as z:
     for f in dest.rglob('*'):
         if f.is_file():z.write(f,dest.name+'/'+f.relative_to(dest).as_posix())
 with zipfile.ZipFile(archive) as z:assert z.testzip() is None
+subprocess.run([sys.executable,root/'tools/check_recomp_release.py',archive,'--manifest',root/'recomplauncher.json'],check=True)
 write(archive.parent/'SHA256SUMS',sha(archive)+'  '+archive.name+'\n')
 print('Created',archive,'bytes',archive.stat().st_size,'SHA256',sha(archive))
