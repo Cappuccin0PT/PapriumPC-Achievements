@@ -210,6 +210,10 @@ def recomp_jobs(obj_dir, opt):
     sdk = os.path.join(REPO, 'third_party', 'recomp-achievements', 'sdk')
     include = [os.path.join(sdk, p) for p in ('include', 'third_party/rcheevos/include', 'third_party/rcheevos/src', 'third_party/cjson')]
     flags = ['-w', '-std=gnu11', opt, '-DRC_DISABLE_LUA']
+    # SDK assertion filenames must not embed the builder's personal checkout path.
+    # This also makes a rebuild from the shipped source archive byte-identical.
+    for prefix in {REPO, REPO.replace('\\', '/')}:
+        flags += ['-ffile-prefix-map=' + prefix + '=.']
     for folder in include:
         flags += ['-I', folder]
     sources = [os.path.join(sdk, 'src', p + '.c') for p in ('rl_achievements', 'rl_ra', 'rl_ra_http')]

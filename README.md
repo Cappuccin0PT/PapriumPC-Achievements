@@ -1,12 +1,12 @@
 # PapriumPC-Achievements
 
-**Version: ALPHA 7 â€” experimental, unfinished.**
+**Version: ALPHA 7 — experimental, unfinished.**
 
 > **Achievements have not yet been validated through real gameplay.**
 > They may fail to unlock or unlock incorrectly. Automated code tests do **not**
 > establish that the achievements work during a real campaign.
 
-[PortuguÃªs](README.pt-PT.md) Â· [Credits and copyright](CREDITS.md) Â· [GPL-3.0-or-later](LICENSE) Â· [Build guide](docs/BUILD.md)
+[Português](README.pt-PT.md) · [Credits and copyright](CREDITS.md) · [GPL-3.0-or-later](LICENSE) · [Build guide](docs/BUILD.md)
 
 An unofficial Windows launcher and local-achievement extension of
 [Paprium on PC by Marsupial Solutions LLC](https://github.com/thekoalakoa/paprium-pc).
@@ -37,7 +37,7 @@ They are not relicensed under this repository's GPL. This is an unofficial exten
 - 51 experimental local achievement definitions: bosses, routes, difficulties, secrets, recruitment and challenges.
 - Icon gallery, local progress and queued unlock notices.
 - Optional local unlock sound, mixed with game audio and respecting volume/mute.
-- Black side margins and optional artwork under **Options â†’ Video â†’ Enable side overlay**.
+- Black side margins and optional artwork under **Options → Video → Enable side overlay**.
 - RecompLauncher Easy Setup, direct Play, managed data and optional experimental SDK events.
 
 The side artwork option does not add a grey TV frame or impose a CRT effect on the game.
@@ -72,7 +72,7 @@ RecompLauncher sessions can send experimental Casual achievement events through 
 A catalog listing and an approved live achievement list are still required; see the integration guide.
 RetroAchievements account integration is not enabled.
 
-[English unlock guide](ACHIEVEMENTS_GUIDE_EN.txt) Â· [Guia em portuguÃªs](GUIA_CONQUISTAS_PT.txt)
+[English unlock guide](ACHIEVEMENTS_GUIDE_EN.txt) · [Guia em português](GUIA_CONQUISTAS_PT.txt)
 
 ## Licence and source contents
 
