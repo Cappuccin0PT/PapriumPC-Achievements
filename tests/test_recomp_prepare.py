@@ -20,11 +20,11 @@ def sha(path):return hashlib.sha256(path.read_bytes()).hexdigest()
 results={}
 with tempfile.TemporaryDirectory(prefix='paprium-rl-') as scratch:
     tmp=Path(scratch);package=tmp/'game';package.mkdir()
-    for name in ['pc_port.exe','SDL2.dll','little_man_firmware.bin','gamecontrollerdb.txt']:
+    for name in ['Paprium.exe','pc_port.exe','SDL2.dll','little_man_firmware.bin','gamecontrollerdb.txt']:
         shutil.copy2(a.package/name,package/name)
-    shutil.copytree(a.package/'builder',package/'builder')
+    shutil.copytree(a.package/'tools/builder',package/'tools/builder')
     data=package/'recompdata';data.mkdir();work=data/'cache/Paprium PC'
-    exe=package/'pc_port.exe'
+    exe=package/'Paprium.exe'
     env=dict(os.environ,RECOMPLAUNCHER='1',RECOMPLAUNCHER_DATA=str(data),SDL_AUDIODRIVER='dummy')
     for key in ['RL_SESSION','RL_ACH_TEST','RL_ACH_TEST_LOG']:env.pop(key,None)
     def run(name,args,code=0,e=env):
@@ -77,6 +77,14 @@ with tempfile.TemporaryDirectory(prefix='paprium-rl-') as scratch:
     handles={line.split('window=')[1].split()[0] for line in log.splitlines() if line.startswith('FRONTEND ') and 'window=' in line}
     assert len(handles)==1,'Play and F10 must use one native window'
     assert (data/'paprium.sav').exists() and (data/'session.log').exists()
+    # Both automatic/normal launches and the Easy Setup manifest open our menu.
+    # An explicit --play remains available to callers that want direct gameplay.
+    menu_keys=data/'menu-keys.txt'
+    menu_keys.write_text('10 down Up\n11 up Up\n20 down Return\n21 up Return\n')
+    for mode,args in [('environment_data_menu',[]),('explicit_data_menu',['--frontend-data',data])]:
+        log=run(mode,[*args,'--frontend','--hidden-window','--key-script',menu_keys,'--no-logs'])
+        assert 'entry=menu' in log and 'FRONTEND PLAY/CONTINUE' not in log
+        assert sha(profile)==profile_hash
     # An explicitly selected wrong copy must be refused even with a valid cache.
     bad=tmp/'wrong.bin';bad.write_bytes(b'Not a game ROM')
     assert 'wrong-input game' in prepare('wrong_copy_refused',['--frontend-select-rom='+str(bad)],2)
@@ -86,7 +94,7 @@ with tempfile.TemporaryDirectory(prefix='paprium-rl-') as scratch:
     assert 'wrong-input game' in prepare('no_copy_available',['--frontend-data',missing],2)
     blocked=tmp/'blocked';blocked.write_bytes(b'A file cannot be used as a data directory')
     prepare('unwritable_data_fails_closed',['--frontend-data',blocked,'--frontend-select-rom='+str(a.rom.resolve())],2)
-    assert not (package/'builder/my_copy').exists(),'No fallback outside the selected data folder'
+    assert not (package/'tools/builder/my_copy').exists(),'No fallback outside the selected data folder'
     # Exactly zero command-line arguments, with isolated normal per-user storage.
     appdata=tmp/'local';appdata.mkdir();standalone=dict(env,LOCALAPPDATA=str(appdata),SDL_VIDEODRIVER='dummy')
     for key in ['RECOMPLAUNCHER','RECOMPLAUNCHER_DATA']:standalone.pop(key,None)

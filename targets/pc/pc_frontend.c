@@ -349,7 +349,7 @@ void pc_frontend_draw(void *renderer,const PcPicture *picture,int w,int h)
   for(size_t i=0;i<definition_count;i++) {const PcAchievementRecord *r=profile?pc_achievements_find(profile,definitions[i].id):NULL;if(r&&r->unlocked_at)unlocked++;}
   label(675,120,words("Conquistas","Achievements"),58,WHITE,0);
   snprintf(text,sizeof(text),"%u / %u %s",unlocked,(unsigned)definition_count,words("desbloqueadas","unlocked"));label(680,201,text,30,MUTED,0);
-  label(1120,208,words("ALPHA 7.1 · Conquistas por testar em jogo","ALPHA 7.1 · Achievements unverified in real play"),22,PINK,680);
+  label(1120,208,words("ALPHA 7.2 · Conquistas por testar em jogo","ALPHA 7.2 · Achievements unverified in real play"),22,PINK,680);
   fill(680,251,1110,4,0x413b46,255);if(definition_count)fill(680,251,(int)(1110*unlocked/definition_count),4,PINK,255);
   for(int slot=0;slot<6;slot++) {
    size_t n=(size_t)ach_page*6+slot;if(n>=definition_count)break;
@@ -392,7 +392,7 @@ void pc_frontend_draw(void *renderer,const PcPicture *picture,int w,int h)
  }
  if(page==ABOUT) {
   label(675,135,words("Sobre este projeto","About this project"),58,WHITE,0);
-  label(680,220,words("ALPHA 7.1 · Conquistas ainda por testar em jogo","ALPHA 7.1 · Achievements unverified in real play"),24,PINK,1100);
+  label(680,220,words("ALPHA 7.2 · Conquistas ainda por testar em jogo","ALPHA 7.2 · Achievements unverified in real play"),24,PINK,1100);
   label(680,270,"Made by Marsupial Solutions LLC:",35,WHITE,1000);
   label(680,332,"bJam, Freya, Isa, Spec and Koalakoa.",34,WHITE,1000);
   label(680,438,"Copyright (C) 2026 Marsupial Solutions LLC.",28,MUTED,1050);
@@ -508,7 +508,7 @@ static void start_prepare(const wchar_t *file)
  wchar_t backend[PATHN],command[PATHN*3],temp[PATHN],*environment,*at;size_t used=0;
  SECURITY_ATTRIBUTES sa={sizeof(sa),NULL,TRUE};STARTUPINFOW si={0};PROCESS_INFORMATION pi={0};
  if(preparing)return;
- path(backend,program,L"builder\\Paprium.exe");
+ path(backend,program,L"tools\\builder\\Paprium.exe");
  if(!exists(backend)) {snprintf(status,sizeof(status),"%s",words("Faltam ficheiros do programa. Extrai o ZIP completo.","Program files are missing. Extract the complete ZIP."));prepare_failed=1;return;}
  /* Fail here if the requested cache cannot be written: the original helper's
     fallback beside its own program must not become a second managed data path. */
@@ -602,7 +602,7 @@ int pc_frontend_bootstrap(int *argc,char ***argv)
    return 2;
   }
   FILE *done=_wfopen(marker,L"wb");if(!done)return 2;
-  int written=fputs("PapriumPC-Achievements ALPHA 7.1\n",done)>=0;
+  int written=fputs("PapriumPC-Achievements ALPHA 7.2\n",done)>=0;
   if(fclose(done)||!written) {DeleteFileW(marker);return 2;}
   int unchanged=recorded&&GetFileAttributesExW(record,GetFileExInfoStandard,&after)&&
    before.nFileSizeHigh==after.nFileSizeHigh&&before.nFileSizeLow==after.nFileSizeLow&&
@@ -622,7 +622,7 @@ int pc_frontend_bootstrap(int *argc,char ***argv)
  utf8(config_file,paths[2],sizeof(paths[2]));pc_config_defaults(&config);pc_config_load(paths[2],&config,config_why,sizeof(config_why));
  if(!exists(config_file)) {f=_wfopen(config_file,L"wb");if(f) {fputs("save=paprium.sav\nmenu_bar=off\nfilter=sharp\n",f);fclose(f);}}
  options.hidden=hidden;options.scale=3;options.shape=config.shape;options.vsync=config.vsync;options.fullscreen=config.fullscreen;options.want_readback=1;options.renderer=config.renderer;options.test_w=1280;options.test_h=720;options.menu_bar=0;
- if(direct_play&&getenv("RECOMPLAUNCHER_MODE")&&!strcmp(getenv("RECOMPLAUNCHER_MODE"),"bigpicture"))options.fullscreen=1;
+ if(getenv("RECOMPLAUNCHER_MODE")&&!strcmp(getenv("RECOMPLAUNCHER_MODE"),"bigpicture"))options.fullscreen=1;
  pc_input_before_sdl();if(pc_window_open(&options,config_why,sizeof(config_why))) {fprintf(stderr,"%s\n",config_why);return 2;}
  pc_window_set_title("PAPRIUM · Cappuccin0PT");active=1;blank.width=320;blank.height=224;
  ready=exists(rom_file)&&exists(dll_file);
@@ -660,6 +660,6 @@ prepared:
  path(given,data_folder,L"fallback.log");utf8(given,paths[5],sizeof(paths[5]));
  args[count++]="--fallback-log";args[count++]=paths[5];
  args[count]=NULL;*argc=count;*argv=args;
- printf("FRONTEND READY window=%p data=%s\n",pc_window_native(),paths[2]);fflush(stdout);
+ printf("FRONTEND READY window=%p data=%s entry=%s\n",pc_window_native(),paths[2],direct_play?"play":"menu");fflush(stdout);
  return 0;
 }
