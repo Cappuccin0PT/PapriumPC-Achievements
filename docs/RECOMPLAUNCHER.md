@@ -1,4 +1,4 @@
-# RecompLauncher support — ALPHA 7.1
+# RecompLauncher support — ALPHA 7.2
 
 **The 51 achievement rules have NOT been validated through full real gameplay.**
 This is an unofficial derivative of the original Paprium PC port. The release is a pre-release.
@@ -7,13 +7,14 @@ This is an unofficial derivative of the original Paprium PC port. The release is
 
 Download the Windows x64 ZIP from this repository's Releases and extract the whole folder.
 For a local test before a catalog listing, enable RecompLauncher's Developer tools and add
-the extracted build folder, with `pc_port.exe` and `recomplauncher.json` together.
+the extracted build folder, with `Paprium.exe`, `pc_port.exe` and `recomplauncher.json` together.
 Use Easy Setup to select your own supported ROM. Preparation runs without a window and
-builds the game locally. Play starts the game directly in its native window. F10 opens
+builds the game locally. Play opens the integrated menu, with the silent video behind the Play button.
+Normal installation also opens Paprium.exe; the original helper is under tools/builder so automatic executable discovery treats it as a tool. F10 opens
 Continue, Options and Achievements. Language, picture and audio settings are also declared
 in the manifest for the RecompLauncher game page.
 
-Outside RecompLauncher, start `pc_port.exe` to use the standalone ROM-selection menu.
+Outside RecompLauncher, start `Paprium.exe` to use the standalone ROM-selection menu.
 No account is needed for local achievements. The ROM need not be beside the executable.
 
 ## Data and backups
@@ -26,11 +27,12 @@ files. Cache files are not cloud saves. Do not copy game code or ROMs into publi
 Standalone defaults remain `%LOCALAPPDATA%/Paprium PC Local`. There is no automatic import,
 reset or merge of earlier saves. Use a copy of your own save for testing.
 
-The canonical executable is `pc_port.exe` for both `prepare` and `start`. Do not rename it:
+The public executable is `Paprium.exe` for both `prepare` and `start`. It inherits the local SDK pipe/environment, forwards arguments and output, waits for the runtime and its reset descendants, and closes its child process tree if cancelled.
+The internal runtime remains `pc_port.exe`. Do not rename that runtime:
 locally generated DLLs import that filename. The hidden, bundled original builder runs only
 during preparation; gameplay stays in the root process and F10 keeps the same window.
 
-## Updates and interrupted setup (ALPHA 7.1)
+## Updates and interrupted setup (ALPHA 7.2)
 
 `prepare.keeps_copy` is enabled. The ROM argument is one token,
 `--frontend-select-rom={input:game}`, so the launcher can omit the whole token when
@@ -72,13 +74,11 @@ When a connected launcher requests quiet toasts, its notification takes preceden
 Standalone local notifications continue to work.
 
 `achievements/recomp-draft.json` is a 51-entry **draft**, not a published achievement set.
-The proposed catalog ID is `papriumpc-achievements`; confirm it when claiming the project.
-It may need to change to the ID assigned by the catalog team. Current SDK version: `0.7.1-alpha`.
+The accepted catalog and SDK ID is `papriumpc-achievements`. Current SDK version: `0.7.2-alpha`.
 The draft also retains compatibility with the earlier `0.7.0-alpha.7.rl1` client.
 Titles and descriptions are English. Numeric list IDs 1–51 are stable; event names match
 the local profile IDs. Rondo requires the natural Arena unlock, never the Arcade code.
-The current upstream list format uses a standard star; the separate local badge pack does
-not promise per-achievement online icons that the service does not yet support.
+The List Builder draft contains 51 English definitions and all 51 symbolic icons. Personal test mode is enabled; this does not establish that the live game conditions work.
 
 To inspect SDK events outside RecompLauncher, set `RL_ACH_TEST` to the absolute path of
 the draft JSON and `RL_ACH_TEST_LOG` to a file in your test data directory. This is a developer
@@ -99,9 +99,7 @@ No submission, original-author endorsement or live list is implied by this relea
 
 ## Media and source
 
-The public ZIP contains original symbolic CC0 badges only. Game captures, sprites, logo,
-demo video, side artwork and the user-provided Xbox sound are not redistributed. The
-existing optional local `ui` layout still works in a private installation. No ROM,
+The public ZIP includes symbolic CC0 badges and the user-supplied logo, first-launch background, executable icon and silent gameplay preview. These menu media retain their respective owners' rights, including WaterMelon; they are not GPL code or CC0 badges. Side artwork, sprite portrait packs and Xbox audio are not included. Other optional local `ui` files remain supported. No ROM,
 translated DLL, player save or personal achievement profile is included.
 Corresponding modified source, firmware sources, SDK sources and required licence notices
 are included in `source.zip` and the package's original builder source folder.

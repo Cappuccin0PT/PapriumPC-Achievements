@@ -1,4 +1,4 @@
-# Build ALPHA 7.1
+# Build ALPHA 7.2
 
 This builds the native Windows launcher/player, not a ROM or translated game DLL.
 Keep `pc_port.exe` as the executable filename: generated game DLLs import runtime symbols from that name.
@@ -26,21 +26,23 @@ python tools/build_local_launcher.py `
   --firmware deps/paprium-pocket/firmware `
   --sdl-dir deps/SDL2-2.30.9 `
   --sound-cores deps/Paprium_PC_0.1.0/source/sound_cores `
-  --out out/player
+  --out out/player --icon path/to/paprium.ico
 ```
 
-The output includes `out/player/pc_port.exe` and `SDL2.dll`.
+The output includes `Paprium.exe`, the internal `pc_port.exe`, and `SDL2.dll`.
+Use `tools/make_exe_icon.ps1 -Image path/to/image.jpg -Out path/to/paprium.ico` to convert a supplied image.
+The optional ICO is embedded in Paprium.exe and included as a branding input in the source archive.
 This is the modified launcher/player only; the original builder's companion files are also needed for ROM preparation.
 
 ## Arrange a local runnable folder
 
-Copy the **contents** of the complete original package into `out/player/builder/`.
+Copy the **contents** of the complete original package into `out/player/tools/builder/`.
 Keep the original builder files and notices intact. Copy `gamecontrollerdb.txt`, `little_man_firmware.bin`
 and the original `licences/` directory from that package beside the modified `out/player/pc_port.exe`.
 Also retain the original `NOTICES.txt` and these modified-project credit/licence/readme files in a distribution.
 Optional UI media goes in `out/player/ui/`; see [assets/README.md](../assets/README.md).
 
-Run the modified **`out/player/pc_port.exe`**, not `builder/pc_port.exe` or `builder/Paprium.exe`.
+Run **`out/player/Paprium.exe`**, not `tools/builder/pc_port.exe` or `tools/builder/Paprium.exe`.
 On first launch choose your own Paprium ROM. The modified frontend runs the original preparation worker
 with `--headless --no-play`; it does not open a second game window.
 
@@ -48,7 +50,7 @@ User files go under `%LOCALAPPDATA%\Paprium PC Local`. The ROM and generated DLL
 The modified launcher uses a separate nested cache for the builder. Do not publish that cache or user data.
 
 When distributing a modified executable, preserve the original notices and supply its matching GPL source,
-including required firmware/dependency sources/notices. The `alpha-7.1` Git tag identifies this compatible release.
+including required firmware/dependency sources/notices. The `alpha-7.2` Git tag identifies this compatible release.
 Game media and third-party audio do not inherit the source-code licence.
 
 ## Source tests
@@ -64,16 +66,17 @@ conditions in real gameplay. See [TESTING.md](TESTING.md).
 ## Public portable release
 
 The pinned RecompAchievements SDK is included in `third_party/recomp-achievements` and built automatically.
-See [RecompLauncher integration](RECOMPLAUNCHER.md) for managed data, preparation, direct Play and draft list status.
+See [RecompLauncher integration](RECOMPLAUNCHER.md) for managed data, preparation, menu startup and draft list status.
 After building and testing, stage/commit the source so `git ls-files` contains every source file, then:
 
 ```powershell
-python tools/package_release.py --build out/player --original ../Paprium_PC_0.1.0 --firmware ../paprium-pocket/firmware --sdl ../SDL2-2.30.9 --out out/release/PapriumPC-Achievements
+python tools/package_release.py --build out/player --original ../Paprium_PC_0.1.0 --firmware ../paprium-pocket/firmware --sdl ../SDL2-2.30.9 --out out/release/PapriumPC-Achievements --icon path/to/paprium.ico --menu-media path/to/ui
 ```
 
 The output directory must be new. The package includes corresponding source and original software notices.
-Only original symbolic badges are included as UI media. No ROM, translated game DLL, private progress,
-game captures/sprites/video or third-party notification audio is packaged.
+Only logo.png, background.jpg and the 180 silent demo frames from --menu-media are copied, alongside symbolic badges.
+The supplied artwork, executable icon and gameplay preview retain their respective owners' rights.
+No ROM, translated game DLL, private progress, sprite portrait pack or third-party notification audio is packaged.
 
 The packager runs `tools/check_recomp_release.py` on the actual ZIP to check the
 entry points, manifest paths, matching source manifest and all packaged file hashes.
@@ -81,7 +84,7 @@ For full schema validation, install `fastjsonschema`, download the current offic
 `docs/recomplauncher.schema.json`, and run:
 
 ```powershell
-python tools/check_recomp_release.py out/release/PapriumPC-Achievements-ALPHA-7.1-Windows-x64.zip --manifest recomplauncher.json --schema path/to/recomplauncher.schema.json
+python tools/check_recomp_release.py out/release/PapriumPC-Achievements-ALPHA-7.2-Windows-x64.zip --manifest recomplauncher.json --schema path/to/recomplauncher.schema.json
 ```
 
 Optional integration checks use your own ROM and a temporary private installation:

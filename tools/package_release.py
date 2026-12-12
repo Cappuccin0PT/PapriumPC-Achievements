@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Package the public Windows release. No ROM, generated game code or private UI media.
+"""Package the public Windows release. No ROM, generated game code or player data.
 
 Run the build and tools/test_source.py first. Requires original 0.1.0 package,
 paprium-pocket firmware tree and SDL2 development package as in docs/BUILD.md.
@@ -10,14 +10,17 @@ from pathlib import Path
 import argparse,hashlib,json,shutil,struct,subprocess,sys,zipfile
 p=argparse.ArgumentParser(description=__doc__)
 for arg in ['build','original','firmware','sdl','out']:p.add_argument('--'+arg,required=True,type=Path)
+p.add_argument('--menu-media',type=Path,help='User-supplied logo.png, background.jpg and demo/frame_0001.jpg..0180.jpg only')
+p.add_argument('--icon',type=Path,help='Original .ico used to build Paprium.exe; included as a branding build input in source.zip')
 a=p.parse_args();root=Path(__file__).resolve().parents[1]
 dest=a.out.resolve();dest.mkdir(parents=True,exist_ok=False)
 def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
 def write(p,s):p.write_text(s,encoding='utf-8',newline='\n')
 shutil.copy2(a.build/'ship/pc_port.exe',dest/'pc_port.exe')
+shutil.copy2(a.build/'Paprium.exe',dest/'Paprium.exe')
 shutil.copy2(a.build/'SDL2.dll',dest/'SDL2.dll')
 for name in ['gamecontrollerdb.txt','little_man_firmware.bin']:shutil.copy2(a.original/name,dest/name)
-shutil.copytree(a.original,dest/'builder')
+shutil.copytree(a.original,dest/'tools/builder')
 shutil.copytree(a.original/'licences',dest/'licences')
 shutil.copy2(a.original/'NOTICES.txt',dest/'ORIGINAL_NOTICES.txt')
 for name in ['LICENSE','CREDITS.md','THIRD_PARTY.md','README.md','README.pt-PT.md','CHANGELOG.md','VERSION.txt','recomplauncher.json','ACHIEVEMENTS_GUIDE_EN.txt','GUIA_CONQUISTAS_PT.txt','ACHIEVEMENTS_MAPPING.txt']:
@@ -28,10 +31,19 @@ subprocess.run([sys.executable,root/'achievements/build_icons.py'],check=True,cw
 subprocess.run(['powershell','-NoProfile','-File',root/'achievements/render_icons.ps1'],check=True,cwd=root)
 for state in ['locked','unlocked']:
     shutil.copytree(root/'achievements/icons/png256'/state,dest/'ui/icons'/state)
-write(dest/'ui/README.txt','Original symbolic badge geometry: CC0-1.0.\nNo game sprites, captures, logo, demo video, side artwork or Xbox audio is redistributed.\nOptional private ui files are supported; see source assets/README.md.\n')
+media_note='No menu media was supplied. Optional local ui files are supported; see source assets/README.md.'
+if a.menu_media:
+    selected=['logo.png','background.jpg',*[f'demo/frame_{i:04d}.jpg' for i in range(1,181)]]
+    for name in selected:
+        source=a.menu_media/name
+        assert source.is_file(),('Missing menu media',name)
+        target=dest/'ui'/name;target.parent.mkdir(parents=True,exist_ok=True)
+        shutil.copy2(source,target)
+    media_note='User-supplied Paprium logo, background and silent gameplay preview are included.\nTheir rights remain with their respective owners, including WaterMelon.\nThese media are not relicensed under GPL or the CC0 badge dedication.\nNo sprite portrait pack, side artwork or Xbox notification audio is included.'
+write(dest/'ui/README.txt','Original symbolic badge geometry: CC0-1.0.\n'+media_note+'\n')
 vendor=root/'third_party/recomp-achievements'
 for src,name in [(vendor/'LICENSE','RECOMP_ACHIEVEMENTS_LICENSE.txt'),(vendor/'sdk/third_party/rcheevos/LICENSE','RCHEEVOS_LICENSE.txt'),(vendor/'sdk/third_party/cjson/LICENSE','CJSON_LICENSE.txt')]:shutil.copy2(src,dest/'licences'/name)
-write(dest/'NOTICES.txt','''PapriumPC-Achievements — ALPHA 7.1
+write(dest/'NOTICES.txt','''PapriumPC-Achievements — ALPHA 7.2
 
 Made by Marsupial Solutions LLC: bJam, Freya, Isa, Spec and Koalakoa.
 Copyright (C) 2026 Marsupial Solutions LLC. GPL-3.0-or-later.
@@ -39,8 +51,8 @@ Launcher and achievements by Cappuccin0PT.
 
 Unofficial derivative. No original-author endorsement is claimed.
 Paprium and its game content belong to their respective owners, including WaterMelon.
-No ROM, translated game DLL, save, player progress or game media is bundled.
-The original builder, tools and notices are preserved under builder/ and licences/.
+No ROM, translated game DLL, save or player progress is bundled.
+The original builder, tools and notices are preserved under tools/builder/ and licences/.
 RecompAchievements SDK by Ripalda: see licences/RECOMP_ACHIEVEMENTS_LICENSE.txt.
 Used in this game-specific GPL port under its section 2 open-source-game grant.
 rcheevos and cJSON retain their MIT licences. Original symbolic badges: CC0-1.0.
@@ -49,20 +61,22 @@ All 51 achievement rules are experimental and UNVERIFIED in real gameplay.
 This ALPHA marks every RecompLauncher session Casual. A catalog entry and an approved
 online list are separate steps. Read docs/RECOMPLAUNCHER.md before testing.
 
-Start pc_port.exe for standalone mode, or add this folder to RecompLauncher Developer tools.
+Start Paprium.exe: normal installation and Easy Setup open the native launcher menu.
+pc_port.exe is the internal runtime and must keep its filename.
 Keep the complete folder and the executable filename. Supply your own supported ROM.
-''')
+'''+ '\n'+media_note+'\n')
 files=subprocess.check_output(['git','ls-files','-z'],cwd=root).decode('utf-8').split('\0')
 with zipfile.ZipFile(dest/'source.zip','w',zipfile.ZIP_DEFLATED,compresslevel=7) as z:
-    z.writestr('BUILD_SOURCE.txt','''Corresponding source for PapriumPC-Achievements ALPHA 7.1.
+    if a.icon:z.write(a.icon,'branding/paprium.ico')
+    z.writestr('BUILD_SOURCE.txt','''Corresponding source for PapriumPC-Achievements ALPHA 7.2.
 pc-source/: modified GPL port, SDK and documentation.
 firmware/: original paprium-pocket v0.3.0 firmware sources and licence notices.
 sdl-dev/: SDL2 2.30.9 Windows x64 headers/libraries and notices.
-Sound cores and TinyCC sources are in ../builder/source/ with their licences.
+Sound cores and TinyCC sources are in ../tools/builder/source/ with their licences.
 
-Extract source.zip to source/ beside builder/. Install Python 3 and MSYS2 MinGW-w64 GCC.
+Extract source.zip to source/ beside tools/. Install Python 3 and MSYS2 MinGW-w64 GCC.
 From source/:
-  python pc-source/tools/build_local_launcher.py --firmware firmware --sdl-dir sdl-dev --sound-cores ../builder/source/sound_cores --out rebuilt
+  python pc-source/tools/build_local_launcher.py --firmware firmware --sdl-dir sdl-dev --sound-cores ../tools/builder/source/sound_cores --out rebuilt --icon branding/paprium.ico
 Source-only tests:
   python pc-source/tools/test_source.py
 No game data is needed for either. Real gameplay achievement validation is still pending.
@@ -82,11 +96,13 @@ assert struct.unpack_from('<H',pe,off+24+68)[0]==2,'Must be a GUI executable'
 for f in dest.rglob('*'):
     if not f.is_file():continue
     assert f.name.lower() not in ['paprium.bin','pc_game.dll','conquistas.dat','paprium.sav','frontend_ui.cfg','paprium_pc.cfg'],f
-    assert not (f.suffix.lower() in ['.mp3','.mp4','.wav','.jpg','.jpeg']),f
-    if f.suffix.lower()=='.png':assert '/ui/icons/' in f.as_posix(),f
+    assert not (f.suffix.lower() in ['.mp3','.mp4','.wav','.jpeg']),f
+    if f.suffix.lower() in ['.png','.jpg']:
+        rel=f.relative_to(dest).as_posix()
+        assert rel.startswith('ui/icons/') or (a.menu_media and rel in {'ui/'+name for name in selected}),f
 manifest={f.relative_to(dest).as_posix():sha(f) for f in dest.rglob('*') if f.is_file()}
 write(dest/'FILES_SHA256.json',json.dumps(manifest,indent=2)+'\n')
-archive=dest.parent/'PapriumPC-Achievements-ALPHA-7.1-Windows-x64.zip'
+archive=dest.parent/'PapriumPC-Achievements-ALPHA-7.2-Windows-x64.zip'
 assert not archive.exists(),archive
 with zipfile.ZipFile(archive,'w',zipfile.ZIP_DEFLATED,compresslevel=7) as z:
     for f in dest.rglob('*'):

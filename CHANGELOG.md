@@ -1,5 +1,13 @@
 # Changelog
 
+## ALPHA 7.2
+
+- Paprium.exe is the branded entry point, using the user-supplied character icon; pc_port.exe keeps its internal runtime name for generated DLL compatibility.
+- Normal installation and Easy Setup both open the integrated launcher menu before gameplay. F10/Continue keeps the same window.
+- Move the untouched original preparation tools to tools/builder so normal executable discovery cannot confuse their Paprium.exe with this launcher.
+- Include the supplied first-launch background and silent preview loop behind Play, with original media rights notices.
+- Preserve the original authors' credits, licences, save paths, progress and all stable achievement IDs. Achievement conditions remain unverified in a complete campaign.
+
 ## ALPHA 7.1
 
 - Setup after updates reuses the retained, verified ROM without requiring the external file.

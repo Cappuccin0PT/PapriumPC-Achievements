@@ -20,7 +20,7 @@ Copyright (C) 2026 Cappuccin0PT — local launcher and achievement modifications
 These source-code modifications are GPL-3.0-or-later, consistently with the upstream project.
 This attribution does not claim authorship or ownership of the original port or game.
 
-Current version: **ALPHA 7.1**. Achievement conditions are not yet validated through complete real gameplay.
+Current version: **ALPHA 7.2**. Achievement conditions are not yet validated through complete real gameplay.
 
 ## Firmware and third-party source
 
@@ -43,3 +43,5 @@ portrait composites, screenshots, logos and third-party sound.
 
 The upstream Git commit, GPL licence text and third-party notices are preserved.
 The project contains no ROM, translated game DLL, saves or personal achievement profile.
+
+ALPHA 7.2 packaging includes user-supplied Paprium menu artwork, an executable icon and a silent gameplay preview. Media rights remain with their respective owners, including WaterMelon; they are not relicensed as GPL source or CC0 badges.

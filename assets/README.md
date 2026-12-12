@@ -2,6 +2,9 @@
 
 This source repository contains no game artwork, logo, screenshots, sprite portraits or unlock audio.
 Those media files are not GPL source and are not uploaded to this repository.
+ALPHA 7.2's portable package can include the user-supplied logo, first-launch background,
+silent preview frames and executable icon. Their original rights are preserved in the
+package's media notices; no GPL or CC0 grant over those media is claimed.
 
 For a complete local UI, supply media you are entitled to use under `assets/local/ui/`.
 Copy that `ui` folder beside the built `pc_port.exe`:

@@ -27,6 +27,14 @@ with zipfile.ZipFile(a.archive) as z:
         for program in manifest[action]['program']:
             assert base+program in names,(action,'missing program',program)
     assert manifest['start']['program']==manifest['prepare']['program']
+    assert '--frontend' in manifest['start']['args'] and '--play' not in manifest['start']['args'],'Play must open the native launcher menu'
+    assert base+'tools/builder/Paprium.exe' in names,'Missing original preparation helper'
+    assert not any(n.startswith(base+'builder/') for n in names),'Legacy builder path can be mistaken for the game'
+    # RecompLauncher's normal executable discovery excludes tools directories.
+    # Keep every auxiliary executable there; only our player belongs outside it.
+    entries={n[len(base):] for n in names if n.lower().endswith('.exe') and not n.startswith(base+'tools/')}
+    assert entries=={'Paprium.exe','pc_port.exe'},('Ambiguous normal-mode entry points',entries)
+    assert manifest['start']['program']==['Paprium.exe'],'Both installation modes must use the branded entry point'
     assert all(value.startswith('{data}/') for value in manifest['saves']+manifest['prepare']['done'])
     for config in manifest['config']:
         assert all(place['path'].startswith('{data}/') for place in config['file'])

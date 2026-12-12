@@ -1,4 +1,18 @@
-# RecompLauncher support report — ALPHA 7.1
+# RecompLauncher support report — ALPHA 7.2
+
+## ALPHA 7.2 update
+
+- Public entry point: `Paprium.exe`, with the user-supplied executable icon. It forwards arguments, output and the SDK environment to the internal `pc_port.exe`, whose filename generated DLLs require. It waits for the runtime/reset descendants and closes their process tree on cancellation.
+- Original, unmodified preparation tools now live under `tools/builder`, which RecompLauncher's executable discovery treats as tools. Both manifest actions name `Paprium.exe`; preparation stays headless and Play opens the integrated menu.
+- Normal installation and Easy Setup open the same native launcher menu. The requested logo, ROM-selection background and silent preview loop retain their respective media owners' rights, including WaterMelon; they are not GPL code or CC0 badges.
+- Save paths, their four mappings/order, profile formats, retained ROM behavior and all 51 event IDs remain unchanged. No progress is reset. SDK client version: `0.7.2-alpha`; sessions remain Casual.
+- Catalog/SDK ID is confirmed as `papriumpc-achievements`. The List Builder draft contains 51 English definitions and all 51 symbolic icons, with personal test mode enabled. These UI checks do not validate gameplay detectors or approve live points.
+- Native checks use an isolated temporary installation and private ROM. The actual ZIP checker also rejects the old ambiguous helper layout. Matching source includes the supplied ICO as a branding build input, with original media/software credits and licences.
+- Full campaign validation, live account unlock synchronization, physical controller/audio checks and other platforms remain pending. Only Windows x64 is shipped; no Linux, Proton, Steam Deck or macOS claim is made.
+
+The older report below documents the ALPHA 7.1 baseline and its validation limits.
+
+## Historical ALPHA 7.1 report
 
 ## What I added
 

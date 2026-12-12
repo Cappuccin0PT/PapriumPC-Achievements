@@ -1,8 +1,8 @@
 # PapriumPC-Achievements
 
-<a href="https://recomplauncher.com"><picture><source media="(prefers-color-scheme: dark)" srcset="https://recomplauncher.com/assets/press/launcher/badge-light.svg"><img alt="Get it on RecompLauncher" src="https://recomplauncher.com/assets/press/launcher/badge-dark.svg" height="48"></picture></a>
+<a href="https://recomplauncher.com/game/papriumpc-achievements"><picture><source media="(prefers-color-scheme: dark)" srcset="https://recomplauncher.com/assets/press/launcher/badge-light.svg"><img alt="Get it on RecompLauncher" src="https://recomplauncher.com/assets/press/launcher/badge-dark.svg" height="48"></picture></a>
 
-**Version: ALPHA 7.1 — experimental, unfinished.**
+**Version: ALPHA 7.2 — experimental, unfinished.**
 
 > **Achievements have not yet been validated through real gameplay.**
 > They may fail to unlock or unlock incorrectly. Automated code tests do **not**
@@ -12,17 +12,17 @@
 
 An unofficial Windows launcher and local-achievement extension of
 [Paprium on PC by Marsupial Solutions LLC](https://github.com/thekoalakoa/paprium-pc).
-The project name is **PapriumPC-Achievements**. **ALPHA 7.1 is the version**, not the project name.
+The project name is **PapriumPC-Achievements**. **ALPHA 7.2 is the version**, not the project name.
 
 ## Quick start
 
 1. Download the portable Windows x64 ZIP from [Releases](https://github.com/Cappuccin0PT/PapriumPC-Achievements/releases) and extract the complete folder.
-2. Open `pc_port.exe` and select your own supported Paprium ROM (`.bin`, `.md`, `.gen` or `.smd`). It does not need to be in the program folder.
-3. Press Play; F10 opens Continue, Options and Achievements. In RecompLauncher, add the folder in Developer tools and use Easy Setup instead.
+2. Open `Paprium.exe` and select your own supported Paprium ROM (`.bin`, `.md`, `.gen` or `.smd`). It does not need to be in the program folder.
+3. Press Play; F10 opens Continue, Options and Achievements. In RecompLauncher, install normally or use Easy Setup: both open this launcher menu.
 
-ALPHA 7.1 reuses the locally retained copy after updates, even if the external ROM is gone.
+ALPHA 7.2 reuses the locally retained copy after updates, even if the external ROM is gone.
 Native Windows only; Linux, Proton, Steam Deck and macOS have not been tested.
-The badge links to the launcher homepage until this project's catalog ID is confirmed.
+The project is listed on RecompLauncher; its 51-entry achievement list remains a test draft.
 See the [integration standards report](docs/RECOMPLAUNCHER_REPORT.md).
 
 ## Authors and attribution
@@ -42,7 +42,7 @@ The original README is retained in [UPSTREAM_README.md](UPSTREAM_README.md).
 Paprium, its ROM, name, logo, characters and game artwork belong to their respective owners, including WaterMelon.
 They are not relicensed under this repository's GPL. This is an unofficial extension and claims no endorsement.
 
-## ALPHA 7.1 features
+## ALPHA 7.2 features
 
 - ROM selection and local preparation using the original builder.
 - Launcher, gameplay and F10/Continue in the same native window.
@@ -51,18 +51,18 @@ They are not relicensed under this repository's GPL. This is an unofficial exten
 - Icon gallery, local progress and queued unlock notices.
 - Optional local unlock sound, mixed with game audio and respecting volume/mute.
 - Black side margins and optional artwork under **Options → Video → Enable side overlay**.
-- RecompLauncher Easy Setup, direct Play, managed data and optional experimental SDK events.
+- RecompLauncher Easy Setup, the integrated launcher menu, managed data and optional experimental SDK events.
 
 The side artwork option does not add a grey TV frame or impose a CRT effect on the game.
 Optional images and audio are local media files, not included in this source repository.
 
 ## Achievement status: not yet validated in real play
 
-**All achievement conditions must be considered unverified in real play in ALPHA 7.1.**
+**All achievement conditions must be considered unverified in real play in ALPHA 7.2.**
 Synthetic persistence/rule tests and targeted local UI/audio/pixel checks are development tools,
 not evidence of a complete playthrough or a finished achievement set. Several boss markers remain provisional.
 Routes, endings, difficulty cascades, Spinal, natural Arena/Rondo recruitment and the saxophonist challenge
-still need complete live validation. Four boss portraits remain pending.
+still need complete live validation. The release uses symbolic achievement icons.
 
 Please report the game mode, difficulty, stage, expected achievement and what happened when testing.
 Avoid attaching ROMs, generated game DLLs, saves or personal achievement profiles to public issues.
@@ -74,15 +74,15 @@ Portable Windows x64 pre-releases are available under [Releases](https://github.
 See [RecompLauncher setup and draft achievements](docs/RECOMPLAUNCHER.md).
 See [the build guide](docs/BUILD.md) and [local asset layout](assets/README.md).
 
-In a complete local package, start `pc_port.exe`, select your own ROM and press Play.
+In a complete local package, start `Paprium.exe`, select your own ROM and press Play.
 The ROM does not need to be in the program's root folder. Keep the executable's `pc_port.exe` filename;
 the generated game DLL imports from it.
 
 F10 opens the launcher menu. Use Continue, Options and Achievements within the same window.
 Local files are kept in `%LOCALAPPDATA%\Paprium PC Local`, separate from the original installation.
-ALPHA 7.1 keeps the earlier local-launcher profile IDs/data directory and does not reset progress.
+ALPHA 7.2 keeps the earlier local-launcher profile IDs/data directory and does not reset progress.
 RecompLauncher sessions can send experimental Casual achievement events through its SDK.
-A catalog listing and an approved live achievement list are still required; see the integration guide.
+The catalog listing is accepted; live achievement approval and full gameplay tests are still pending.
 RetroAchievements account integration is not enabled.
 
 [English unlock guide](ACHIEVEMENTS_GUIDE_EN.txt) · [Guia em português](GUIA_CONQUISTAS_PT.txt)
