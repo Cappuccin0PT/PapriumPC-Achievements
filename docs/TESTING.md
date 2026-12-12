@@ -96,3 +96,45 @@ and delivery behavior and are not an unassisted campaign playtest.
 To return to normal progress: turn the setting Off and relaunch, or omit the
 CLI flag for a standalone session. Leave the isolated test folder in place if
 it is needed for diagnosing a failure. No original progress needs resetting.
+
+
+## Test teleports (ALPHA 7.4)
+
+Enable the isolated Assisted achievement test as above and use your personal
+RecompLauncher draft test. Press F10, then Teleports. Three groups are available:
+Bosses, Secrets (search segments outside the rooms), and Recruits. Choose the
+trial difficulty and click a destination. Keyboard: Tab changes group, arrows
+select rows/pages, Enter or 1..8 loads a row, F1..F4 selects difficulty.
+
+Start Original Mode and choose your character normally. A queued jump waits
+for a live Original stage with an actual player; it does not convert an Arcade
+run/demo into Original or inject menu inputs. Travel reloads the destination
+stage through state 17, waits 180 live stage frames, then initializes the selected
+segment at step zero. Typical travel takes a few seconds. Defeat the encounter,
+enter the secret, or recruit the character yourself. There is no auto-kill,
+unlock-all, trophy injection or progress-bit writer.
+
+34 destinations are enabled: 24 main boss segments, 8 secret-search segments
+and 2 recruitment encounters. The exact tribute entrances in Reformatory and
+Deep Storage are not mapped: their rows show N/A. Secret-search segments may
+still need exploration/combat before the entrance is reached; this does not
+place the player inside a secret room or immediately award room entry.
+
+Original save/config/achievement files remain separate. Existing recruitment,
+secret or throne flags in the test save are not cleared by travel. Use a fresh
+in-game save slot for new flag-edge tests. Local notices remain once-only; a
+real re-earned rule can resend its diagnostic SDK event after another teleport.
+
+Every travel boundary resets the achievement observer, route history and
+minimum observed difficulty for the new trial. Therefore arbitrary jumps do
+not test complete route sequences or difficulty across a whole campaign. Sax
+survival needs the encounter AND the subsequent stage clear within the same
+trial: another jump clears that observation. Spinal/thrones and natural Arena/
+Rondo still need their game-side prerequisites; these flags are never forged.
+All travel sessions stay Casual and qa_teleport is reported to the SDK.
+
+Source tests cover gating, stage/scene order, invalid targets, loader waiting,
+actor-health/progress preservation and SDK behavior. Isolated headless probes
+of the production travel module loaded all 34 enabled destinations without a
+fatal halt, in normalized Original fixtures. These probes are not live human
+campaign tests and do not prove each secret entrance or unlock works.

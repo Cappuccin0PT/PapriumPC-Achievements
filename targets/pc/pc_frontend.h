@@ -11,6 +11,8 @@ int pc_frontend_enabled(void);
 int pc_frontend_active(void);
 int pc_frontend_started(void);
 int pc_frontend_assisted_test(void);
+int pc_frontend_take_qa_jump(unsigned *difficulty);
+void pc_frontend_qa_status(const char *text);
 void pc_frontend_toggle(void);
 void pc_frontend_resume(void);
 void pc_frontend_bind(PcAchievements *profile);

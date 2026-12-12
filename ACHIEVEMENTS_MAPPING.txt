@@ -145,3 +145,14 @@ Loaded/unlocked flags are baselined. No retrospective award. Both new events
 can occur after the first result sample; they are outside the once-clear gate.
 Tests cover fresh/old/wrong throne, fresh Arena, old save, other ending, Arcade.
 Static evidence + synthetic tests only; live end-to-end unlocks remain untested.
+
+
+OPTIONAL ISOLATED QA TRAVEL - ALPHA 7.4
+The normal achievement observer remains read-only. pc_qa.c is a separate,
+explicit assisted-test feature: it writes transient stage/section/difficulty,
+state 17, scene pointer, scene step and temporary boss-slot references in RAM.
+It does NOT write world/recruit/Arena/throne flags, actor health or achievements.
+It is called only with the isolated test profile active and a live Original
+player. The normal profile cannot enable it. Observer/path baselines reset at
+both travel boundaries; the SDK reports qa_teleport as Casual. Mappings are
+interface facts, not copied ROM instruction sequences. See docs/TESTING.md.

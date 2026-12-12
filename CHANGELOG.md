@@ -1,5 +1,12 @@
 # Changelog
 
+## ALPHA 7.4
+
+- Add F10 > Teleports in the isolated assisted-test profile: primary boss encounters, mapped secret-search segments and recruitment encounters, with selectable difficulty.
+- Reload the destination stage through the game's normal loader before initializing the selected segment at step zero. Require a live Original Mode player; no menu/demo conversion, automatic kills or award/progress-bit injection.
+- Reset the observer at each travel boundary, so route history and prior difficulty do not leak into a new isolated trial. Report qa_teleport as Casual and allow real events to be re-earned for diagnostic delivery.
+- Keep normal saves/progress intact and show unsupported entrance mappings as N/A. Full routes, sax survival, thrones and natural Arena prerequisites still need normal progression within a trial.
+
 ## ALPHA 7.3
 
 - Add opt-in assisted QA gameplay with health/pills/lives cheats, separate save/config/achievement progress and a visible test label. RecompLauncher setting defaults Off. SDK events remain Casual and assistance is reported; personal draft test must be enabled in the launcher because the SDK cannot query it.

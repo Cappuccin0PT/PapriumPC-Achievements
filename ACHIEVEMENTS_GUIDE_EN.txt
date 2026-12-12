@@ -1,5 +1,5 @@
 PAPRIUM PC - LOCAL ACHIEVEMENTS GUIDE (ENGLISH)
-ALPHA 7.3 - 51 experimental objectives
+ALPHA 7.4 - 51 experimental objectives
 WARNING: achievement conditions have not yet been validated through real gameplay.
 Synthetic code tests are not a completed campaign playtest. Unlocks may be missing or incorrect.
 PT/EN interface selector. Launcher and achievements by Cappuccin0PT.
@@ -203,3 +203,16 @@ For testing Spinal, following the route on Very Hard or Paprium is recommended.
 ALPHA 7.3: Intercom/MTS main boss detection corrected from a missed-unlock log.
 Alternate boss scenes remain unconfirmed. Repeat the fight in a clean session;
 previous clears are not imported retrospectively. See docs/TESTING.md.
+
+
+ALPHA 7.4 - TELEPORT TEST MENU
+Enable Assisted achievement test in RecompLauncher Settings > Testing, with
+personal draft test active. F10 > Teleports offers Bosses, Secrets and Recruits.
+Choose difficulty (F1 Easy / F2 Hard / F3 Very Hard / F4 Paprium), then a target.
+Choose Original Mode and a character; the queued jump activates in live play.
+Use punches/kicks with the health cheat. Play the condition after arriving.
+Tab changes target group; arrows browse/select; Enter or 1..8 loads a row.
+Travel resets the current trial's route/difficulty/sax observations. Full-route,
+throne and natural Arena prerequisites are not manufactured by this tool.
+34 targets load in isolated probes; real unlock verification remains pending.
+Reformatory/Deep Storage tribute-entrance targets are N/A until mapped.
