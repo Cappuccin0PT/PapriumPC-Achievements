@@ -31,8 +31,9 @@ with tempfile.TemporaryDirectory(prefix='paprium-recomp-') as scratch:
     print('SDK reconnect: '+result.stdout.decode().strip())
     manifest=json.loads((root/'recomplauncher.json').read_text(encoding='utf-8'))
     draft=json.loads((root/'achievements/recomp-draft.json').read_text(encoding='utf-8'))
-    assert manifest['start']['program']==manifest['prepare']['program']==['pc_port.exe']
-    assert '--play' in manifest['start']['args'] and '--prepare-content' in manifest['prepare']['args']
+    assert manifest['start']['program']==manifest['prepare']['program']==['Paprium.exe']
+    assert '--frontend' in manifest['start']['args'] and '--play' not in manifest['start']['args']
+    assert '--prepare-content' in manifest['prepare']['args']
     assert manifest['prepare']['keeps_copy'] is True
     assert '--frontend-select-rom={input:game}' in manifest['prepare']['args']
     assert not any(a=='{input:game}' for a in manifest['prepare']['args'])

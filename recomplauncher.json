@@ -23,7 +23,7 @@
   ],
   "prepare": {
     "program": [
-      "pc_port.exe"
+      "Paprium.exe"
     ],
     "args": [
       "--prepare-content",
@@ -41,11 +41,10 @@
   },
   "start": {
     "program": [
-      "pc_port.exe"
+      "Paprium.exe"
     ],
     "args": [
       "--frontend",
-      "--play",
       "--frontend-data",
       "{data}"
     ]
