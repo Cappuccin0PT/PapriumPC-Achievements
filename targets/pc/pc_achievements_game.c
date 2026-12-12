@@ -51,6 +51,10 @@ const PcAchievementDef *pc_achievements_definitions(size_t *n)
     return definitions;
 }
 const char *pc_achievement_category(size_t i) { return i < 24 ? "Bosses" : i < 30 ? "Routes" : i < 34 ? "Difficulties" : i < 38 || i >= 49 ? "Milestones" : i < 48 ? "Secrets" : "Challenges"; }
+int pc_achievement_assistance_blocks(unsigned scripted, unsigned cheats, unsigned forced_stage, int isolated_test)
+{
+    return scripted || forced_stage || (cheats && !isolated_test);
+}
 
 void pc_achievements_game_init(PcAchievementGame *g, PcAchievements *a)
 {
@@ -76,6 +80,33 @@ static int suffix(const PcAchievementGame *g, const unsigned *path, unsigned n)
     return g->path_count >= n && !memcmp(g->path + g->path_count - n, path, n * sizeof(*path));
 }
 
+/* Main stage-ending scene and its successful-results step in the supported
+ * 8 MiB image. These addresses/step numbers are observed interface facts, not
+ * ROM code. Each listed terminal case calls the game's results routine.
+ * A live earlier step must also be observed: a loaded results screen, secret
+ * exit, recruitment passage or the old provisional world-flag bit is not proof
+ * of defeating this stage's final encounter. Alternate scenes stay excluded
+ * until separately mapped. Complete campaign playtesting is still required. */
+static int main_boss_scene(const PcAchievementSample *s, int results)
+{
+    static const struct { uint32_t scene; unsigned terminal; } stages[] = {
+        {0x03a28c,10}, {0x03c4a0,7}, {0x0408ac,6}, {0x04447c,10},
+        {0x0464b0,14}, {0x049e96,20}, {0x04bea6,8}, {0x04e222,10},
+        {0x051622,9}, {0x053bd6,14}, {0x056e00,8}, {0x0596e6,9},
+        {0x05c9c0,17}, {0x05e2de,12}, {0x060240,26}, {0x062ae0,8},
+        {0x063fb8,8}, {0x066792,11}, {0x0686fe,21}, {0x06b5c4,10},
+        {0x06d620,11}, {0x06fa64,18}, {0x07388a,7}, {0x0762a4,15}
+    };
+    unsigned terminal;
+    if (!s->stage || s->stage > sizeof(stages)/sizeof(*stages) ||
+        s->scene != stages[s->stage-1].scene) return 0;
+    terminal = stages[s->stage-1].terminal;
+    /* The Solarium's alternate ending shares the same results case. */
+    if (results) return s->scene_step == terminal || (s->stage == 24 && s->scene_step == 18);
+    if (s->stage == 1) return s->scene_step >= 8 && s->scene_step <= terminal;
+    return s->scene_step < terminal;
+}
+
 void pc_achievements_game_frame(PcAchievementGame *g, const PcAchievementSample *s, uint64_t timestamp)
 {
     static const char *const difficulty_events[] = {"finish_easy", "finish_hard", "finish_very_hard", "finish_paprium"};
@@ -89,8 +120,6 @@ void pc_achievements_game_frame(PcAchievementGame *g, const PcAchievementSample 
         {19,0x400u,"secret_juvenium"}, {21,0x800u,"secret_ktv"},
         {8,0x20000u,"secret_reformatory"}, {14,0x10000u,"secret_storage"}
     };
-    unsigned boss = s->stage == 1 ? s->scene == 0x03a28cu && s->scene_step >= 8 && s->scene_step <= 10
-                                 : (s->flags & 0x01000000u) != 0;
     int results = s->state == 18 || s->state == 20;
     if (!g->profile || !g->profile->open) return;
     g->pending_count = 0;
@@ -121,7 +150,6 @@ void pc_achievements_game_frame(PcAchievementGame *g, const PcAchievementSample 
             g->stage = s->stage;
             g->frames = g->input_seen = g->armed = g->cleared = g->boss_seen = 0;
             g->sax_seen = g->sax_failed = 0;
-            g->boss_was_set = boss;
             g->flags_before = flags;
             g->world_flags_before = s->flags;
             g->thrones_before = s->thrones;
@@ -142,7 +170,7 @@ void pc_achievements_game_frame(PcAchievementGame *g, const PcAchievementSample 
         }
     }
     if (g->armed && s->stage == g->stage) {
-        if (boss && (s->stage != 1 || s->state == 6) && (!g->boss_was_set || s->stage == 1)) g->boss_seen = 1;
+        if (s->state == 6 && main_boss_scene(s, 0)) g->boss_seen = 1;
         if (s->state == 6) {
             size_t i;
             for (i = 0; i < sizeof(secrets)/sizeof(*secrets); ++i)
@@ -167,7 +195,7 @@ void pc_achievements_game_frame(PcAchievementGame *g, const PcAchievementSample 
             if (!g->cleared) {
                 if (s->stage == 1) emit(g, "block_888", timestamp);
                 if (s->stage == 10 && g->sax_seen && !g->sax_failed) emit(g, "sax_pacifist", timestamp);
-                if (g->boss_seen) {
+                if (g->boss_seen && main_boss_scene(s, 1)) {
                     char event[20];
                     snprintf(event, sizeof(event), "boss_%02u", s->stage);
                     emit(g, event, timestamp);
@@ -195,7 +223,6 @@ void pc_achievements_game_frame(PcAchievementGame *g, const PcAchievementSample 
     g->thrones_before = s->thrones;
     g->low_thrones_before = s->low_thrones;
     g->arena_before = s->arena_unlocked;
-    g->boss_was_set = boss;
     if (g->pending_count) {
         const char *events[16];
         unsigned i;

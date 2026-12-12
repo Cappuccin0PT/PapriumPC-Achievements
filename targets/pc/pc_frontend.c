@@ -35,6 +35,8 @@ typedef struct Text { char value[700]; int size, wrap, w, h; SDL_Texture *textur
 static int enabled, active, started, ready, model_ready, lang, page, chosen;
 static int width=1280, height=720, ach_page, option_menu=-1, option_scroll, stack[16], depth;
 static int option_cursor, option_column;
+static int assisted_test;
+int pc_frontend_assisted_test(void) {return assisted_test;}
 static unsigned pending_actions;
 static Hit hits[96]; static int nhits, hover;
 static Text texts[TEXTS]; static unsigned next_text;
@@ -151,7 +153,7 @@ static void save_preferences(void)
 {
  wchar_t temporary[PATHN];_snwprintf(temporary,PATHN-1,L"%ls.tmp",ui_file);
  FILE *f=_wfopen(temporary,L"wb");if(!f)return;
- fprintf(f,"language=%s\nside_overlay=%s\n",lang?"en":"pt",side_overlay?"on":"off");fclose(f);MoveFileExW(temporary,ui_file,MOVEFILE_REPLACE_EXISTING|MOVEFILE_WRITE_THROUGH);
+ fprintf(f,"language=%s\nside_overlay=%s\nachievement_test=%s\n",lang?"en":"pt",side_overlay?"on":"off",assisted_test?"on":"off");fclose(f);MoveFileExW(temporary,ui_file,MOVEFILE_REPLACE_EXISTING|MOVEFILE_WRITE_THROUGH);
 }
 int pc_frontend_side_overlay(void) {return side_overlay;}
 void pc_frontend_toggle_side_overlay(void)
@@ -292,6 +294,7 @@ void pc_frontend_draw(void *renderer,const PcPicture *picture,int w,int h)
  owner=(SDL_Renderer*)renderer;width=w;height=h;nhits=0;
  SDL_SetRenderDrawBlendMode(owner,SDL_BLENDMODE_BLEND);
  if(!active) {
+  if(assisted_test) {fill(12,1032,535,38,0x101018,220);label(24,1038,"ASSISTED QA TEST - SEPARATE PROGRESS",18,PINK,520);}
   if(SDL_GetTicks64()<notice_until&&notice_index<definition_count) {
    size_t n=notice_index;
    if(!icons[n][1]) {wchar_t id[120];wide(definitions[n].id,id,120);_snwprintf(file,PATHN,L"%ls\\ui\\icons\\unlocked\\%ls.png",program,id);icons[n][1]=load_image(file);}
@@ -326,6 +329,9 @@ void pc_frontend_draw(void *renderer,const PcPicture *picture,int w,int h)
  label(1600,55,"PT",27,lang?MUTED:WHITE,0);hit(1578,40,75,64,HIT_PT);
  label(1692,55,"EN",27,lang?WHITE:MUTED,0);hit(1675,40,85,64,HIT_EN);
  fill(lang?1687:1595,96,44,3,PINK,255);
+ if(assisted_test) {
+  label(680,1008,words("TESTE ASSISTIDO · Ativa o teste pessoal do rascunho no RecompLauncher.","ASSISTED TEST · Enable your personal draft test in RecompLauncher."),21,PINK,1160);
+ }
  const char *play=ready?started?words("Continuar","Continue"):words("Jogar","Play"):words("Selecionar ROM","Select ROM");
  if(page==HOME) {
   button(HIT_PLAY,68,424,play,chosen==0,preparing);
@@ -349,7 +355,7 @@ void pc_frontend_draw(void *renderer,const PcPicture *picture,int w,int h)
   for(size_t i=0;i<definition_count;i++) {const PcAchievementRecord *r=profile?pc_achievements_find(profile,definitions[i].id):NULL;if(r&&r->unlocked_at)unlocked++;}
   label(675,120,words("Conquistas","Achievements"),58,WHITE,0);
   snprintf(text,sizeof(text),"%u / %u %s",unlocked,(unsigned)definition_count,words("desbloqueadas","unlocked"));label(680,201,text,30,MUTED,0);
-  label(1120,208,words("ALPHA 7.2 · Conquistas por testar em jogo","ALPHA 7.2 · Achievements unverified in real play"),22,PINK,680);
+  label(1120,208,words("ALPHA 7.3 · Conquistas por testar em jogo","ALPHA 7.3 · Achievements unverified in real play"),22,PINK,680);
   fill(680,251,1110,4,0x413b46,255);if(definition_count)fill(680,251,(int)(1110*unlocked/definition_count),4,PINK,255);
   for(int slot=0;slot<6;slot++) {
    size_t n=(size_t)ach_page*6+slot;if(n>=definition_count)break;
@@ -392,7 +398,7 @@ void pc_frontend_draw(void *renderer,const PcPicture *picture,int w,int h)
  }
  if(page==ABOUT) {
   label(675,135,words("Sobre este projeto","About this project"),58,WHITE,0);
-  label(680,220,words("ALPHA 7.2 · Conquistas ainda por testar em jogo","ALPHA 7.2 · Achievements unverified in real play"),24,PINK,1100);
+  label(680,220,words("ALPHA 7.3 · Conquistas ainda por testar em jogo","ALPHA 7.3 · Achievements unverified in real play"),24,PINK,1100);
   label(680,270,"Made by Marsupial Solutions LLC:",35,WHITE,1000);
   label(680,332,"bJam, Freya, Isa, Spec and Koalakoa.",34,WHITE,1000);
   label(680,438,"Copyright (C) 2026 Marsupial Solutions LLC.",28,MUTED,1050);
@@ -563,6 +569,7 @@ int pc_frontend_bootstrap(int *argc,char ***argv)
   if(!strcmp(a,"--frontend"))continue;
   if(!strcmp(a,"--prepare-content")) {prepare_only=1;continue;}
   if(!strcmp(a,"--play")) {direct_play=1;continue;}
+  if(!strcmp(a,"--achievement-test")) {assisted_test=1;continue;}
   if(!strcmp(a,"--frontend-data")&&i+1<*argc) {data_arg=(*argv)[++i];continue;}
   if(!strcmp(a,"--frontend-language")&&i+1<*argc) {language_arg=(*argv)[++i];continue;}
   if(!strcmp(a,"--frontend-preview")&&i+1<*argc) {preview_shot=(*argv)[++i];preview=1;continue;}
@@ -577,7 +584,27 @@ int pc_frontend_bootstrap(int *argc,char ***argv)
   wide(data_arg,given,PATHN);DWORD length=GetFullPathNameW(given,PATHN,data_folder,NULL);
   if(!length||length>=PATHN) {fprintf(stderr,"Cannot resolve the data folder path.\n");return 2;}
  } else {GetEnvironmentVariableW(L"LOCALAPPDATA",base,PATHN);path(data_folder,base,L"Paprium PC Local");}
- CreateDirectoryW(data_folder,NULL);path(cache_folder,data_folder,L"cache");CreateDirectoryW(cache_folder,NULL);path(work_folder,cache_folder,L"Paprium PC");
+ CreateDirectoryW(data_folder,NULL);
+ /* Preparation always owns the original retained cache, even in a QA run.
+    The QA profile/config/save/logs are separate and never imported back. */
+ path(cache_folder,data_folder,L"cache");CreateDirectoryW(cache_folder,NULL);path(work_folder,cache_folder,L"Paprium PC");
+ if(!prepare_only) {
+  path(given,data_folder,L"frontend_ui.cfg");FILE *prefs=_wfopen(given,L"rb");
+  if(prefs) {char line[200];while(fgets(line,sizeof(line),prefs)) {line[strcspn(line,"\r\n")]=0;if(!strcmp(line,"achievement_test=on"))assisted_test=1;}fclose(prefs);}
+  if(assisted_test) {
+   wcscpy(base,data_folder);path(data_folder,base,L"achievement-test");
+   if(!CreateDirectoryW(data_folder,NULL)&&GetLastError()!=ERROR_ALREADY_EXISTS) {fprintf(stderr,"Cannot create separate achievement test data.\n");return 2;}
+   const wchar_t *names[]={L"paprium.sav",L"paprium_pc.cfg",L"frontend_ui.cfg"};
+   for(unsigned n=0;n<3;n++) {
+    wchar_t source[PATHN],destination[PATHN];path(source,base,names[n]);path(destination,data_folder,names[n]);
+    if(exists(source)&&!exists(destination)&&!CopyFileW(source,destination,TRUE)) {fprintf(stderr,"Cannot copy test data; normal files were not changed.\n");return 2;}
+   }
+   path(given,data_folder,L"paprium_pc.cfg");FILE *cfg=_wfopen(given,L"ab");
+   if(!cfg) {fprintf(stderr,"Cannot write isolated test configuration.\n");return 2;}
+   fputs("\nsave=paprium.sav\narcade_mode=off\narcade_stage=off\n",cfg);fclose(cfg);
+   printf("ASSISTED QA TEST: separate save and achievements; health/pills/lives enabled.\nUse personal draft test in RecompLauncher; SDK has no draft-mode query.\n");
+  }
+ }
  path(rom_file,work_folder,L"paprium.bin");path(dll_file,work_folder,L"pc_game.dll");path(config_file,data_folder,L"paprium_pc.cfg");
  path(achievement_file,data_folder,L"conquistas.dat");path(ui_file,data_folder,L"frontend_ui.cfg");
  if(prepare_only) {
@@ -602,7 +629,7 @@ int pc_frontend_bootstrap(int *argc,char ***argv)
    return 2;
   }
   FILE *done=_wfopen(marker,L"wb");if(!done)return 2;
-  int written=fputs("PapriumPC-Achievements ALPHA 7.2\n",done)>=0;
+  int written=fputs("PapriumPC-Achievements ALPHA 7.3\n",done)>=0;
   if(fclose(done)||!written) {DeleteFileW(marker);return 2;}
   int unchanged=recorded&&GetFileAttributesExW(record,GetFileExInfoStandard,&after)&&
    before.nFileSizeHigh==after.nFileSizeHigh&&before.nFileSizeLow==after.nFileSizeLow&&
@@ -654,6 +681,7 @@ int pc_frontend_bootstrap(int *argc,char ***argv)
 prepared:
  utf8(rom_file,paths[0],sizeof(paths[0]));utf8(dll_file,paths[1],sizeof(paths[1]));utf8(achievement_file,paths[3],sizeof(paths[3]));
  args[count++]="--rom";args[count++]=paths[0];args[count++]="--game-dll";args[count++]=paths[1];args[count++]="--config";args[count++]=paths[2];args[count++]="--local-achievements";args[count++]=paths[3];
+ if(assisted_test) {args[count++]="--cheats";args[count++]="health,pills,lives";args[count++]="--arcade-mode";args[count++]="off";args[count++]="--arcade-stage";args[count++]="off";}
  args[count]=NULL;*argc=count;*argv=args;
  path(given,data_folder,L"session.log");utf8(given,paths[4],sizeof(paths[4]));
  args[count++]="--stall-log";args[count++]=paths[4];

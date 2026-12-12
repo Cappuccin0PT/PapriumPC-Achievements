@@ -18,7 +18,7 @@ typedef struct PcAchievementSample {
 
 typedef struct PcAchievementGame {
     PcAchievements *profile;
-    unsigned stage, frames, input_seen, armed, cleared, boss_seen, boss_was_set;
+    unsigned stage, frames, input_seen, armed, cleared, boss_seen;
     unsigned min_difficulty, flags_before, thrones_before, baseline;
     uint32_t world_flags_before;
     unsigned sax_seen, sax_failed;
@@ -31,6 +31,7 @@ typedef struct PcAchievementGame {
 
 const PcAchievementDef *pc_achievements_definitions(size_t *count);
 const char *pc_achievement_category(size_t index);
+int pc_achievement_assistance_blocks(unsigned scripted, unsigned cheats, unsigned forced_stage, int isolated_test);
 void pc_achievements_game_init(PcAchievementGame *, PcAchievements *);
 void pc_achievements_game_reset(PcAchievementGame *);
 void pc_achievements_game_frame(PcAchievementGame *, const PcAchievementSample *, uint64_t);

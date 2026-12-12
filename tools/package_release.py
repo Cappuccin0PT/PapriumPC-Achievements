@@ -43,7 +43,7 @@ if a.menu_media:
 write(dest/'ui/README.txt','Original symbolic badge geometry: CC0-1.0.\n'+media_note+'\n')
 vendor=root/'third_party/recomp-achievements'
 for src,name in [(vendor/'LICENSE','RECOMP_ACHIEVEMENTS_LICENSE.txt'),(vendor/'sdk/third_party/rcheevos/LICENSE','RCHEEVOS_LICENSE.txt'),(vendor/'sdk/third_party/cjson/LICENSE','CJSON_LICENSE.txt')]:shutil.copy2(src,dest/'licences'/name)
-write(dest/'NOTICES.txt','''PapriumPC-Achievements — ALPHA 7.2
+write(dest/'NOTICES.txt','''PapriumPC-Achievements — ALPHA 7.3
 
 Made by Marsupial Solutions LLC: bJam, Freya, Isa, Spec and Koalakoa.
 Copyright (C) 2026 Marsupial Solutions LLC. GPL-3.0-or-later.
@@ -68,7 +68,7 @@ Keep the complete folder and the executable filename. Supply your own supported 
 files=subprocess.check_output(['git','ls-files','-z'],cwd=root).decode('utf-8').split('\0')
 with zipfile.ZipFile(dest/'source.zip','w',zipfile.ZIP_DEFLATED,compresslevel=7) as z:
     if a.icon:z.write(a.icon,'branding/paprium.ico')
-    z.writestr('BUILD_SOURCE.txt','''Corresponding source for PapriumPC-Achievements ALPHA 7.2.
+    z.writestr('BUILD_SOURCE.txt','''Corresponding source for PapriumPC-Achievements ALPHA 7.3.
 pc-source/: modified GPL port, SDK and documentation.
 firmware/: original paprium-pocket v0.3.0 firmware sources and licence notices.
 sdl-dev/: SDL2 2.30.9 Windows x64 headers/libraries and notices.
@@ -102,7 +102,7 @@ for f in dest.rglob('*'):
         assert rel.startswith('ui/icons/') or (a.menu_media and rel in {'ui/'+name for name in selected}),f
 manifest={f.relative_to(dest).as_posix():sha(f) for f in dest.rglob('*') if f.is_file()}
 write(dest/'FILES_SHA256.json',json.dumps(manifest,indent=2)+'\n')
-archive=dest.parent/'PapriumPC-Achievements-ALPHA-7.2-Windows-x64.zip'
+archive=dest.parent/'PapriumPC-Achievements-ALPHA-7.3-Windows-x64.zip'
 assert not archive.exists(),archive
 with zipfile.ZipFile(archive,'w',zipfile.ZIP_DEFLATED,compresslevel=7) as z:
     for f in dest.rglob('*'):

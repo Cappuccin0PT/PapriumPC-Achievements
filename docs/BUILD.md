@@ -1,4 +1,4 @@
-# Build ALPHA 7.2
+# Build ALPHA 7.3
 
 This builds the native Windows launcher/player, not a ROM or translated game DLL.
 Keep `pc_port.exe` as the executable filename: generated game DLLs import runtime symbols from that name.
@@ -50,7 +50,7 @@ User files go under `%LOCALAPPDATA%\Paprium PC Local`. The ROM and generated DLL
 The modified launcher uses a separate nested cache for the builder. Do not publish that cache or user data.
 
 When distributing a modified executable, preserve the original notices and supply its matching GPL source,
-including required firmware/dependency sources/notices. The `alpha-7.2` Git tag identifies this compatible release.
+including required firmware/dependency sources/notices. The `alpha-7.3` Git tag identifies this compatible release.
 Game media and third-party audio do not inherit the source-code licence.
 
 ## Source tests
@@ -84,7 +84,7 @@ For full schema validation, install `fastjsonschema`, download the current offic
 `docs/recomplauncher.schema.json`, and run:
 
 ```powershell
-python tools/check_recomp_release.py out/release/PapriumPC-Achievements-ALPHA-7.2-Windows-x64.zip --manifest recomplauncher.json --schema path/to/recomplauncher.schema.json
+python tools/check_recomp_release.py out/release/PapriumPC-Achievements-ALPHA-7.3-Windows-x64.zip --manifest recomplauncher.json --schema path/to/recomplauncher.schema.json
 ```
 
 Optional integration checks use your own ROM and a temporary private installation:

@@ -1,5 +1,14 @@
 # Changelog
 
+## ALPHA 7.3
+
+- Add opt-in assisted QA gameplay with health/pills/lives cheats, separate save/config/achievement progress and a visible test label. RecompLauncher setting defaults Off. SDK events remain Casual and assistance is reported; personal draft test must be enabled in the launcher because the SDK cannot query it.
+
+- Fix missed Intercom and MTS boss unlocks: replace the invalid provisional high-byte flag with observed main-ending scenes and terminal results steps. The user's unassisted trace reproduces both misses and now passes offline replay.
+- Map all 24 main stage-ending scenes. Require live scene evidence and matching terminal results; reject unconfirmed alternate exits, loaded results, incomplete scenes and the old marker alone. Alternate boss scenes still need mapping and campaign playtesting.
+- Add an offline log replay diagnostic using disposable profiles and no SDK. Its assisted replay keeps unlocks blocked. Synthetic replay does not validate live gameplay or website delivery.
+- Keep achievement IDs, credits, save locations and existing progress. No retrospective awards or profile migration.
+
 ## ALPHA 7.2
 
 - Paprium.exe is the branded entry point, using the user-supplied character icon; pc_port.exe keeps its internal runtime name for generated DLL compatibility.

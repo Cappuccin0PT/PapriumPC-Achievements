@@ -34,11 +34,21 @@ static PcAchievementSample play(unsigned stage, unsigned difficulty)
 }
 static void clear(PcAchievementSample *s)
 {
+    static const uint32_t scenes[] = {
+        0x03a28c,0x03c4a0,0x0408ac,0x04447c,0x0464b0,0x049e96,
+        0x04bea6,0x04e222,0x051622,0x053bd6,0x056e00,0x0596e6,
+        0x05c9c0,0x05e2de,0x060240,0x062ae0,0x063fb8,0x066792,
+        0x0686fe,0x06b5c4,0x06d620,0x06fa64,0x07388a,0x0762a4
+    };
+    static const unsigned terminal[] = {10,7,6,10,14,20,8,10,9,14,8,9,17,12,26,8,8,11,21,10,11,18,7,15};
+    s->scene = scenes[s->stage-1];
+    s->scene_step = terminal[s->stage-1]-1;
+    if (s->state == 6) pc_achievements_game_frame(&game, s, ++clock_tick);
     if (s->stage == 1) {
         s->scene = 0x03a28cu; s->scene_step = 8;
         pc_achievements_game_frame(&game, s, ++clock_tick);
     }
-    else s->flags |= 0x01000000u;
+    s->scene_step = terminal[s->stage-1];
     s->state = 20;
     pc_achievements_game_frame(&game, s, ++clock_tick);
     assert(!game.error);
@@ -50,6 +60,12 @@ int main(int argc, char **argv)
     unsigned d, k;
     const char *names[] = {"finish_easy", "finish_hard", "finish_very_hard", "finish_paprium"};
     assert(argc == 2);
+    assert(!pc_achievement_assistance_blocks(0,0,0,0));
+    assert(pc_achievement_assistance_blocks(0,7,0,0));
+    assert(!pc_achievement_assistance_blocks(0,7,0,1));
+    assert(pc_achievement_assistance_blocks(1,7,0,1));
+    assert(pc_achievement_assistance_blocks(0,7,2,1));
+    assert(pc_achievement_assistance_blocks(1,0,0,1));
     open_profile(argv[1], "spinal_new_low_throne"); s = play(13, 1);
     s.state = 20; pc_achievements_game_frame(&game, &s, ++clock_tick);
     assert(!unlocked("recruit_spinal"));
@@ -117,7 +133,7 @@ int main(int argc, char **argv)
     open_profile(argv[1], "block_boss_sequence"); s = play(1, 0);
     s.scene = 0x03a28cu; s.scene_step = 8;
     pc_achievements_game_frame(&game, &s, ++clock_tick);
-    s.state = 18; pc_achievements_game_frame(&game, &s, ++clock_tick);
+    s.scene_step = 10; s.state = 18; pc_achievements_game_frame(&game, &s, ++clock_tick);
     assert(unlocked("block_888") && unlocked("boss_01") && !unlocked("secret_block"));
     pc_achievements_close(&profile);
 
@@ -126,6 +142,42 @@ int main(int argc, char **argv)
     pc_achievements_game_frame(&game,&s,++clock_tick);
     assert(unlocked("block_888") && !unlocked("boss_01"));
     pc_achievements_close(&profile);
+
+    /* Real user trace: both successful results had flags 00000100/00000108,
+       never the provisional 01000000 bit. Replay in disposable profiles only. */
+    open_profile(argv[1], "intercom_user_trace"); s = play(2, 0);
+    s.flags=0x100; s.substage=1; s.scene=0x03c4a0; s.scene_step=5;
+    pc_achievements_game_frame(&game,&s,++clock_tick);
+    s.scene_step=6; pc_achievements_game_frame(&game,&s,++clock_tick);
+    s.scene_step=7; pc_achievements_game_frame(&game,&s,++clock_tick);
+    assert(!unlocked("boss_02"));
+    s.state=18; pc_achievements_game_frame(&game,&s,++clock_tick);
+    assert(unlocked("boss_02"));
+    s=play(3,0); s.flags=0x108; s.substage=2; s.scene=0x0408ac;
+    s.scene_step=4; pc_achievements_game_frame(&game,&s,++clock_tick);
+    s.scene_step=5; pc_achievements_game_frame(&game,&s,++clock_tick);
+    s.scene_step=6; pc_achievements_game_frame(&game,&s,++clock_tick);
+    assert(!unlocked("boss_03"));
+    s.state=18; pc_achievements_game_frame(&game,&s,++clock_tick);
+    assert(unlocked("boss_03")); pc_achievements_close(&profile);
+
+    open_profile(argv[1], "intercom_shortcut_not_boss"); s=play(2,0);
+    s.scene=0x03c4a0; s.scene_step=3;
+    pc_achievements_game_frame(&game,&s,++clock_tick);
+    s.scene=0x03cade; s.scene_step=17; s.state=18;
+    pc_achievements_game_frame(&game,&s,++clock_tick);
+    assert(!unlocked("boss_02")); pc_achievements_close(&profile);
+
+    open_profile(argv[1], "intercom_marker_not_boss"); s=play(2,0);
+    s.flags=0x01000000; s.state=18;
+    pc_achievements_game_frame(&game,&s,++clock_tick);
+    assert(!unlocked("boss_02")); pc_achievements_close(&profile);
+
+    open_profile(argv[1], "intercom_incomplete_scene"); s=play(2,0);
+    s.scene=0x03c4a0; s.scene_step=4;
+    pc_achievements_game_frame(&game,&s,++clock_tick);
+    s.state=18; pc_achievements_game_frame(&game,&s,++clock_tick);
+    assert(!unlocked("boss_02")); pc_achievements_close(&profile);
 
     open_profile(argv[1], "block_wrong_marker"); s = play(1, 0);
     s.flags = 0x01000000u; s.state = 18;

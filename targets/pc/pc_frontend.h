@@ -10,6 +10,7 @@ int pc_frontend_bootstrap(int *argc, char ***argv);
 int pc_frontend_enabled(void);
 int pc_frontend_active(void);
 int pc_frontend_started(void);
+int pc_frontend_assisted_test(void);
 void pc_frontend_toggle(void);
 void pc_frontend_resume(void);
 void pc_frontend_bind(PcAchievements *profile);

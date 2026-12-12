@@ -1,5 +1,5 @@
 PAPRIUM PC LOCAL ACHIEVEMENTS - TECHNICAL MAPPING / TEST LIMITS
-2026-12-09 - r3 experimental, read-only observer - 49 objectives
+2026-12-12 - ALPHA 7.3 experimental, read-only observer - 51 objectives
 
 SUPPORTED INPUT
 8 MiB ROM SHA-256:
@@ -19,7 +19,7 @@ FF98ED byte: selected difficulty 1 Easy, 2 Hard, 3 Very Hard, 4 Paprium.
 FF9985 is adaptive enemy difficulty: intentionally NOT used.
 FF98E6 long: flag block, two r16 reads in console order.
   0x00000100: BLOCK 888 secret-room entry, NOT a defeated-boss bit.
-  0x01000000: provisional marker for other stages; not a universal boss signal.
+  0x01000000: obsolete provisional marker; no longer used for any boss.
   r1 used the wrong high-byte marker for stage 1; r2 mistook its secret bit
   for boss evidence. r3 separates entry flags from boss-scene completion.
   0x00000001: L.Ektra obtained during results at stage 17, section 5.
@@ -36,16 +36,26 @@ Cheats, forced stage selection and scripted test input disable awards for that
 process. Switching cheats off does not restore eligibility; restart cleanly.
 Failure state 19, title/menu states below 6, state 21, invalid stage/difficulty
 or another mode reset the attempt/path. Console Reset resets observer too.
-Each boss slot needs a new stage-specific flag and successful results in the same
-armed stage. A shortcut clear alone does not award a boss.
+Each boss slot needs its mapped main ending scene observed live, then matching
+terminal successful results in the same armed stage. A shortcut alone is insufficient.
 Each clear is handled once; recruitment/throne bits can arrive later in results.
 A boss slot covers a stage, not every named boss variant.
 
 RULES
-boss_01: observe live scene 03A28C in boss steps 8..10, then successful results.
+boss_01: observe live scene 03A28C in boss steps 8..10, then results at step 10.
   That scene waits for its boss health records to reach zero before results.
   A secret bit plus a clear is explicitly rejected as boss evidence.
-boss_02..boss_24: stage slots using a provisional high-byte marker, unverified.
+boss_02..boss_24: main ending scene observed live before its terminal step,
+then matching terminal results. Facts: stage / scene / terminal step:
+01 03A28C 10; 02 03C4A0 7; 03 0408AC 6; 04 04447C 10;
+05 0464B0 14; 06 049E96 20; 07 04BEA6 8; 08 04E222 10;
+09 051622 9; 10 053BD6 14; 11 056E00 8; 12 0596E6 9;
+13 05C9C0 17; 14 05E2DE 12; 15 060240 26; 16 062AE0 8;
+17 063FB8 8; 18 066792 11; 19 0686FE 21; 20 06B5C4 10;
+21 06D620 11; 22 06FA64 18; 23 07388A 7; 24 0762A4 15/18.
+Each terminal case calls the supported image's successful-results helper.
+Alternate scene addresses, recruitment passages and throne-only scenes are
+excluded until separately confirmed; alternate boss variants may be missed.
 block_888: stage 1 successful clear; does not itself need a boss marker.
 route_mid: stage 6 boss/results; route_low: stage 13 boss/results;
 route_underground: stage 18 boss/results; route_skyline: stage 24 boss/results.
@@ -70,7 +80,8 @@ Exclusive delete-on-close .lock, temporary write, FlushFileBuffers, MoveFileEx.
 Multiple frame events persisted together. Failure restores in-memory state,
 emits no unlock callback and stops achievement processing with an error notice.
 Callback queues notices, 3.5 seconds each, so difficulty cascades remain visible.
-Profile independent of cartridge save RAM; no network calls.
+Local profile is independent of cartridge save RAM. The optional SDK sink sends
+eligible events in RecompLauncher sessions; offline trace replay links no SDK.
 .events.log records state transitions and unlock IDs for diagnosing misses.
 
 EVIDENCE / LIMITS
@@ -80,9 +91,12 @@ they do not prove the ROM reaches every sample.
 The unassisted r1 trace had flags 0 -> 0x100 and state 18. Static room-script
 investigation in r3 establishes that this bit meant secret-room entry; the trace
 alone could not identify the boss encounter. The r3 boss-scene rule is statically
-mapped and unit-tested, but still needs a new complete live fight trace.
-The other boss slots still have synthetic tests only, not live boss captures.
-Their provisional high-byte flag may require stage-specific mapping as well.
+mapped and unit-tested. A later unassisted player trace records boss_01 and
+successful Intercom/MTS results without their awards. Those two misses reproduce
+the invalid high-byte assumption in ALPHA 7.2. ALPHA 7.3 offline replay of that
+trace produces boss_02/boss_03; this is a regression check, not a fresh live test.
+Other main terminal scenes are statically mapped and exercised synthetically,
+not verified by complete live boss fights. Alternate scenes remain excluded.
 Some phases, variants or result timings may need detector refinement.
 Excluded: mission bosses, Arcade/Arena awards, good/bad ending variants,
 no-damage/no-death/score challenges and historical import.

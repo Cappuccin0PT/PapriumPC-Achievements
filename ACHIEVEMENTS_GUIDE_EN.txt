@@ -1,11 +1,11 @@
 PAPRIUM PC - LOCAL ACHIEVEMENTS GUIDE (ENGLISH)
-ALPHA 7.1 - 51 experimental objectives
+ALPHA 7.3 - 51 experimental objectives
 WARNING: achievement conditions have not yet been validated through real gameplay.
 Synthetic code tests are not a completed campaign playtest. Unlocks may be missing or incorrect.
 PT/EN interface selector. Launcher and achievements by Cappuccin0PT.
 
 GETTING STARTED
-1. Open pc_port.exe, select your ROM on the first launch, then press Play.
+1. Open Paprium.exe, select your ROM on the first launch, then press Play.
    See LAUNCHER_READ_ME_EN.txt for the launcher and data locations.
 2. Choose Original Mode and play normally, with cheats and forced stage selection
    disabled. Use a free save slot when testing new character recruitment.
@@ -20,8 +20,9 @@ It does not replace the original program. Settings, save and achievements use
 %LOCALAPPDATA%\Paprium PC Local. Existing original and r4 files are untouched.
 The original builder prepares your selected ROM locally. No ROM or generated
 game DLL is included. The video preview cannot award achievements or save.
-There is no achievement account, networking or RecompLauncher/RetroAchievements
-synchronization in this build. Select EN for English menus and notices.
+RecompLauncher sessions can send experimental Casual SDK events while its
+personal draft test is active. RetroAchievements is not integrated. Select EN
+for English menus and notices.
 
 GENERAL RULES
 - Only Original Mode counts in this pilot. Arcade, Arena and special mission
@@ -198,3 +199,7 @@ Four boss portraits remain unconfirmed: Bion Mart, Roof-Top, Reformatory,
 Deep Storage. Their original stage symbols remain. Some combat crops depict
 one member of a final wave, not a unique named boss. See ART_SOURCES.json.
 For testing Spinal, following the route on Very Hard or Paprium is recommended.
+
+ALPHA 7.3: Intercom/MTS main boss detection corrected from a missed-unlock log.
+Alternate boss scenes remain unconfirmed. Repeat the fight in a clean session;
+previous clears are not imported retrospectively. See docs/TESTING.md.

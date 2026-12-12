@@ -37,3 +37,62 @@ Public issues should not contain ROMs, game DLLs, saves, achievement profiles or
 The older `ACHIEVEMENTS_PLAN.txt` is a historical r3 design note; the current version is ALPHA 7.
 `ACHIEVEMENTS_MAPPING.txt` retains historical technical details and later additions. Treat it as investigation,
 not confirmation of live unlock behavior.
+
+
+## ALPHA 7.3 Intercom / MTS regression
+
+The unassisted player log reached Intercom results at scene 03C4A0 step 7
+and MTS results at scene 0408AC step 6 with flags 00000100 / 00000108.
+The old 01000000 boss marker never appeared. Main scene/terminal-step rules
+replace it; unconfirmed alternate scenes are excluded.
+
+Offline diagnostics (requires MinGW GCC; temporary profiles only, no SDK):
+
+```powershell
+python tools/replay_achievement_log.py "path/to/conquistas.dat.events.log"
+python tools/replay_achievement_log.py "path/to/conquistas.dat.events.log" --assisted
+```
+
+Only the last complete SESSION is replayed. Logged armed samples are expanded
+to synthetic frames, so this is not frame-accurate or real-game certification.
+Do not upload the input log without checking its contents. No user save/profile
+is modified, and replay events never reach RecompLauncher.
+
+In the new build, replay Intercom normally in Original Mode with cheats off,
+wait for results, check boss_02 locally and the personal website test counter.
+Repeat MTS for boss_03. Also test alternate exits and unsuccessful results.
+All 24 primary scene mappings and route/difficulty dependencies still require
+complete live testing; alternate boss scenes may need additional mappings.
+
+
+## Assisted gameplay QA (ALPHA 7.3)
+
+Activate your personal List Builder draft test first. In RecompLauncher game
+Settings > Testing, set Assisted achievement test to On, then close/relaunch.
+Alternatively start `Paprium.exe --frontend --achievement-test` for local QA.
+Health, pills and lives cheats start enabled. Play Original Mode and defeat
+bosses normally; no awards are injected and there is no unlock-all button.
+Health cheat also makes player throws harmless to enemies: use punches/kicks.
+Cheats require the translated game DLL; the interpreter does not support them.
+
+The retained ROM/DLL cache is reused. The first QA run copies the normal cart
+save/config into `achievement-test/` under the data directory. Achievements
+start independently there. Subsequent QA runs keep that copy; original saves,
+settings and achievements are never written back. Existing recruitment/throne
+flags in the copied save still need a free slot for fresh-event tests.
+
+A permanent ASSISTED QA TEST label identifies this mode. This permits only the
+built-in health/pills/lives switches through the local observer; forced Arcade
+stages, scripted input and memory patches remain blocked. Other eligibility
+rules, Original Mode and terminal boss results still apply.
+
+All SDK sessions remain Casual and cheats are reported as `cheats_or_debug`.
+The pinned SDK does NOT expose the launcher's personal draft-test state, so the
+runtime cannot automatically verify that it is active. The launcher controls
+where those events go: use this feature only with your personal draft test on.
+Without RecompLauncher this is local-only. These assisted tests diagnose rule
+and delivery behavior and are not an unassisted campaign playtest.
+
+To return to normal progress: turn the setting Off and relaunch, or omit the
+CLI flag for a standalone session. Leave the isolated test folder in place if
+it is needed for diagnosing a failure. No original progress needs resetting.

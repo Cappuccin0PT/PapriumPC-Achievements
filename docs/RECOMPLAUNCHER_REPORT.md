@@ -1,11 +1,11 @@
-# RecompLauncher support report — ALPHA 7.2
+# RecompLauncher support report — ALPHA 7.3
 
-## ALPHA 7.2 update
+## ALPHA 7.3 update
 
 - Public entry point: `Paprium.exe`, with the user-supplied executable icon. It forwards arguments, output and the SDK environment to the internal `pc_port.exe`, whose filename generated DLLs require. It waits for the runtime/reset descendants and closes their process tree on cancellation.
 - Original, unmodified preparation tools now live under `tools/builder`, which RecompLauncher's executable discovery treats as tools. Both manifest actions name `Paprium.exe`; preparation stays headless and Play opens the integrated menu.
 - Normal installation and Easy Setup open the same native launcher menu. The requested logo, ROM-selection background and silent preview loop retain their respective media owners' rights, including WaterMelon; they are not GPL code or CC0 badges.
-- Save paths, their four mappings/order, profile formats, retained ROM behavior and all 51 event IDs remain unchanged. No progress is reset. SDK client version: `0.7.2-alpha`; sessions remain Casual.
+- Save paths, their four mappings/order, profile formats, retained ROM behavior and all 51 event IDs remain unchanged. No progress is reset. SDK client version: `0.7.3-alpha`; sessions remain Casual.
 - Catalog/SDK ID is confirmed as `papriumpc-achievements`. The List Builder draft contains 51 English definitions and all 51 symbolic icons, with personal test mode enabled. These UI checks do not validate gameplay detectors or approve live points.
 - Native checks use an isolated temporary installation and private ROM. The actual ZIP checker also rejects the old ambiguous helper layout. Matching source includes the supplied ICO as a branding build input, with original media/software credits and licences.
 - Full campaign validation, live account unlock synchronization, physical controller/audio checks and other platforms remain pending. Only Windows x64 is shipped; no Linux, Proton, Steam Deck or macOS claim is made.
@@ -133,3 +133,22 @@ pre-release/beta availability. Catalog/list approval is separate from GitHub pub
 Made by Marsupial Solutions LLC: bJam, Freya, Isa, Spec and Koalakoa.
 Copyright (C) 2026 Marsupial Solutions LLC. GPL-3.0-or-later.
 Launcher and achievements by Cappuccin0PT.
+
+
+## ALPHA 7.3 detector correction and assisted QA
+
+- Intercom/MTS misses were reproduced from an unassisted player log: their
+  successful results never set the old provisional high-byte boss marker.
+  Offline replay now recognizes those two main-ending scenes. All 24 primary
+  terminal mappings have synthetic coverage; alternate scenes remain unconfirmed.
+- Optional Settings > Testing > Assisted achievement test defaults Off. On uses
+  a copied cart save and separate config/profile/logs under achievement-test/,
+  reuses the retained content cache and enables health/pills/lives. Visible QA
+  labels identify the run. Forced stages and scripted input remain excluded.
+- The SDK cannot query personal draft-test activation. The user must enable it
+  in RecompLauncher first. Assistance is reported as cheats_or_debug and every
+  session remains Casual; this is not a Ranked eligibility workaround.
+- Source/SDK tests passed. Isolated native checks passed for CLI and setting
+  activation, a 120-frame game boot, original profile preservation, copied save,
+  returning to normal mode, and unchanged real user files. Full assisted fights,
+  online draft delivery and all-route campaign behavior remain to be tested.

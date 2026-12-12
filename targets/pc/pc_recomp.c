@@ -29,7 +29,7 @@ void pc_recomp_start(PcAchievements *p, int loaded_save)
     profile = p;
     assisted = 0;
     memset(live, 0, sizeof(live));
-    rl_ach_set_info("papriumpc-achievements", "0.7.2-alpha");
+    rl_ach_set_info("papriumpc-achievements", "0.7.3-alpha");
     rl_ach_init("", NULL, NULL);
     rl_ach_casual("experimental_detectors");
     if (loaded_save) rl_ach_save_loaded();

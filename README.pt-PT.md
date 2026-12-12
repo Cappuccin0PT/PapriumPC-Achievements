@@ -1,4 +1,4 @@
-> **ALPHA 7.2:** ZIP portátil para testes com RecompLauncher. Easy Setup, o mesmo menu de arranque,
+> **ALPHA 7.3:** ZIP portátil para testes com RecompLauncher. Easy Setup, o mesmo menu de arranque,
 > dados em `recompdata` e SDK de conquistas integrado. As 51 regras continuam **por testar em jogo**;
 > esta versão envia apenas resultados Casual. A entrada no catálogo foi aceite; a lista online ainda
 > precisa de testes e aprovação. Ver [guia de integração](docs/RECOMPLAUNCHER.md).
@@ -8,7 +8,7 @@
 
 <a href="https://recomplauncher.com/game/papriumpc-achievements"><picture><source media="(prefers-color-scheme: dark)" srcset="https://recomplauncher.com/assets/press/launcher/badge-light.svg"><img alt="Get it on RecompLauncher" src="https://recomplauncher.com/assets/press/launcher/badge-dark.svg" height="48"></picture></a>
 
-**Versão: ALPHA 7.2 — experimental e incompleta.**
+**Versão: ALPHA 7.3 — experimental e incompleta.**
 
 > **As conquistas ainda não foram validadas em jogo.**
 > Podem não desbloquear ou desbloquear incorretamente.
@@ -18,7 +18,9 @@
 
 Launcher Windows e extensão de conquistas locais não oficial, baseada no
 [Paprium on PC de Marsupial Solutions LLC](https://github.com/thekoalakoa/paprium-pc).
-O nome é **PapriumPC-Achievements**. **ALPHA 7.2 é apenas a versão.**
+O nome é **PapriumPC-Achievements**. **ALPHA 7.3 é apenas a versão.**
+
+A ALPHA 7.3 corrige as falhas de Intercom/MTS reproduzidas a partir de um registo de jogo. As cenas finais principais substituem o sinal de boss incorreto; cenas alternativas continuam por confirmar. A reprodução isolada passou, mas falta repetir os testes no jogo e confirmar o envio pelo SDK.
 
 ## Como jogar
 
@@ -26,7 +28,7 @@ O nome é **PapriumPC-Achievements**. **ALPHA 7.2 é apenas a versão.**
 2. Abre `Paprium.exe` e seleciona a tua própria ROM suportada (`.bin`, `.md`, `.gen` ou `.smd`). Não precisa de ficar na raiz.
 3. Carrega em Jogar; F10 abre Continuar, Opções e Conquistas. No RecompLauncher, a instalação normal e a configuração fácil abrem este mesmo menu.
 
-A ALPHA 7.2 reutiliza a cópia guardada após atualizações, mesmo sem a ROM externa.
+A ALPHA 7.3 reutiliza a cópia guardada após atualizações, mesmo sem a ROM externa.
 Só Windows nativo foi testado. Linux, Proton, Steam Deck e macOS continuam por testar.
 O projeto está no catálogo RecompLauncher; a lista de 51 conquistas continua em rascunho de teste.
 Ver o [relatório de conformidade](docs/RECOMPLAUNCHER_REPORT.md).
@@ -60,7 +62,7 @@ O SDK RecompLauncher está integrado para testes Casual; a lista online precisa 
 
 ## Estado das conquistas
 
-**Nesta ALPHA 7.2, todas as condições de conquista devem ser consideradas por validar em jogo.**
+**Nesta ALPHA 7.3, todas as condições de conquista devem ser consideradas por validar em jogo.**
 Os testes sintéticos de regras/persistência e as verificações de interface/áudio não substituem uma campanha real.
 Vários marcadores de chefes são provisórios. Rotas, finais, dificuldades, Spinal, Rondo/Arena e o desafio do
 saxofonista precisam de validação completa. A versão distribuída usa ícones simbólicos para as conquistas.
@@ -77,3 +79,5 @@ Num pacote local completo, abre `Paprium.exe`, seleciona a tua ROM e carrega em 
 A ROM não precisa de ficar na raiz. Mantém o nome `pc_port.exe`.
 
 [Guia em português](GUIA_CONQUISTAS_PT.txt) · [English guide](ACHIEVEMENTS_GUIDE_EN.txt)
+
+O teste assistido está nas **Definições → Testing** do jogo no RecompLauncher. Ativa primeiro o teste pessoal do rascunho. Este modo usa progresso separado e ajudas de vida, comprimidos e vidas. Vê [Testing](docs/TESTING.md#assisted-gameplay-qa-alpha-73).

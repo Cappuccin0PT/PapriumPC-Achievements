@@ -212,8 +212,12 @@ static void achievement_frame(void)
     s.thrones = mask;
     for (i = 1; i <= 3; ++i) s.player_active |= pt_mem_r16(pt_ram, 0x8610 + i * 256) != 0;
     s.human_input = use_window && (input_pad[0] || input_pad[1] || input_pad[2]);
-    s.assisted = local_achievements_unsafe || pc_scum_cheats() || pc_scum_stage_served();
-    if (s.assisted) pc_recomp_assisted();
+    if (local_achievements_unsafe || pc_scum_cheats() || pc_scum_stage_served()) pc_recomp_assisted();
+    /* Explicit assisted QA permits only the port's health/pills/lives switches.
+       Forced stages, input scripts and data patches remain excluded. The QA
+       frontend selected separate saves/profile before the observer opened. */
+    s.assisted = pc_achievement_assistance_blocks(local_achievements_unsafe,
+        pc_scum_cheats(), pc_scum_stage_served(), pc_frontend_assisted_test());
     if (achievement_log) {
         static PcAchievementSample previous;
         if (previous.state != s.state || previous.stage != s.stage || previous.substage != s.substage || previous.mode != s.mode ||
@@ -663,7 +667,7 @@ static void title_update(void)
 {
     char text[300];
     /* The title says square pixels in small letters, as it always has. */
-    snprintf(text, sizeof(text), "Paprium%s - sprites: %s - %s - %s - filter %s%s%s", local_achievement_path ? " [ALPHA 7.2 - local achievements]" : "", render_options.limits == PR_LIMITS_CART ? "cart limits" : "no limit",
+    snprintf(text, sizeof(text), "Paprium%s - sprites: %s - %s - %s - filter %s%s%s", local_achievement_path ? " [ALPHA 7.3 - local achievements]" : "", render_options.limits == PR_LIMITS_CART ? "cart limits" : "no limit",
              pc_window_shape() == PC_SHAPE_SQUARE ? "square pixels" : shape_titles[pc_window_shape()], pc_window_renderer(), pc_window_filter_label(),
              paused ? " - PAUSED" : "", pc_window_vsync_dropped() ? " - vsync off" : "");
     pc_window_set_title(text);
