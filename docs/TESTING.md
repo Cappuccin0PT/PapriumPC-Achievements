@@ -296,3 +296,37 @@ all game RAM. Native hidden F10 trials reached the Hard Solarium boss for all
 three entries, recorded the expected route prefixes and showed the simulation
 label. Scripted-fixture awards stayed blocked; normal/user files were unchanged.
 These are development checks, not a human final-boss or online delivery test.
+
+
+## ALPHA 7.9 Bion Mart direct boss arena
+
+Bion Mart's intro enables a special actor projection, cleared by its normal
+intro exit. The old QA shortcut interrupted that intro before cleanup. Physics
+coordinates appeared valid, but the retained projection displaced sprites as
+the player walked forward. Comparison renders with the byte retained/cleared
+confirmed the cause. Every stage-4 QA destination now restores normal actor
+projection before initializing its room. Synthetic coverage includes all seven
+character IDs and the interior/storefront destinations. This does not claim a
+general widescreen repair; added-margin sprite artifacts remain possible.
+
+The isolated Bion Mart boss shortcut instead prepares both scenery transitions
+and lands inside the final arena with a live boss. It retires approach waves,
+places actual player slots toward the game's camera endpoints, allowing normal
+tracking to stream the map before arrival. Identity, HP, progress/ending flags and achievement rules are preserved.
+The final script loads its resources and spawns the boss normally. Arrival
+requires a live boss actor; the shortcut never writes boss damage, a stage
+clear, a winning result or an award. Its timeout is 3600 frames; other jumps
+retain 1800. Arrival camera and player coordinates are logged for diagnosis.
+
+Use F10 > Teleports > Bosses > Bion Mart in the assisted test profile. Wait for
+preparation, play the live final fight and wait for successful results. This
+shortcut does not test the approach waves or a complete natural stage.
+
+Development checks: the production QA module reached a live final boss in
+all four difficulties with 4:3 and 16:9 presentation (eight private engine
+runs). Each continued for 1800 frames, including 1500 frames of continuous
+Right followed by Left, with the player remaining in the arena. No post-arrival
+game memory was changed in those movement probes. A separate private combat
+fixture lowered enemy HP to one, used real attack inputs and observed the
+game's own subsequent results and next stage. That fixture diagnoses the
+shortcut/result path, not unassisted combat or online award delivery.

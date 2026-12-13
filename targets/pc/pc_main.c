@@ -376,7 +376,20 @@ static void pads_for_frame(int frame)
                 pc_recomp_simulated_prerequisites();
                 if(achievement_log)fprintf(achievement_log,"QA_SIMULATED_PREREQUISITES trial=%u destination=%u route_prefix=%u\n",trial,qa_travel.destination,local_game.path_count);
             }
-            if(achievement_log) {fprintf(achievement_log,"QAJUMP phase=%d destination=%u difficulty=%u\n",changed,qa_travel.destination,qa_travel.difficulty);fflush(achievement_log);}
+            if(achievement_log) {
+                fprintf(achievement_log,"QAJUMP phase=%d destination=%u difficulty=%u\n",changed,qa_travel.destination,qa_travel.difficulty);
+                if(changed==2 && qa_travel.destination==3){
+                    fprintf(achievement_log,"QA_MART_ARRIVAL camera=%d,%d",
+                        (int16_t)pt_mem_r16(pt_ram,0x9932),(int16_t)pt_mem_r16(pt_ram,0x9934));
+                    for(unsigned k=1;k<=3;k++){
+                        unsigned a=0x8610+k*256;
+                        fprintf(achievement_log," p%u=%u:%d,%d",k,pt_mem_r16(pt_ram,a),
+                            (int16_t)pt_mem_r16(pt_ram,a+30),(int16_t)pt_mem_r16(pt_ram,a+32));
+                    }
+                    fputc('\n',achievement_log);
+                }
+                fflush(achievement_log);
+            }
         }
         pc_frontend_qa_status(qa_travel.status);
     }
@@ -692,7 +705,7 @@ static void title_update(void)
 {
     char text[300];
     /* The title says square pixels in small letters, as it always has. */
-    snprintf(text, sizeof(text), "Paprium%s - sprites: %s - %s - %s - filter %s%s%s", local_achievement_path ? " [ALPHA 7.8 - local achievements]" : "", render_options.limits == PR_LIMITS_CART ? "cart limits" : "no limit",
+    snprintf(text, sizeof(text), "Paprium%s - sprites: %s - %s - %s - filter %s%s%s", local_achievement_path ? " [ALPHA 7.9 - local achievements]" : "", render_options.limits == PR_LIMITS_CART ? "cart limits" : "no limit",
              pc_window_shape() == PC_SHAPE_SQUARE ? "square pixels" : shape_titles[pc_window_shape()], pc_window_renderer(), pc_window_filter_label(),
              paused ? " - PAUSED" : "", pc_window_vsync_dropped() ? " - vsync off" : "");
     pc_window_set_title(text);

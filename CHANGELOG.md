@@ -1,5 +1,12 @@
 # Changelog
 
+## ALPHA 7.9
+
+- Change the isolated Bion Mart boss shortcut to prepare both scenery transitions and land directly in the final arena, bypassing the approach where walking forward was reported to move the player off-screen.
+- Place actual player slots inside the arena, preserve their identity/HP and wait for a live boss. The game loads its resources and runs its own encounter/result code; the shortcut never damages the boss or awards progress.
+- Allow a longer preparation timeout for this multi-step shortcut and log its arrival camera/player positions for diagnosis. Other destinations, all achievement IDs, normal progress and author credits remain unchanged.
+- Restore normal actor projection for every Mart QA destination. Skipping its intro previously retained the intro projection and displaced sprites while walking forward. Let camera tracking stream the final arena normally; do not jump the camera past unprepared map columns. Scene-specific 16:9 defects remain possible.
+
 ## ALPHA 7.8
 
 - Add isolated Final trials for Rondo, Royale A and Funiculus: simulated earlier prerequisites/history, followed by a live Solarium final encounter. Hard minimum; no automatic kill, results or award.

@@ -269,3 +269,14 @@ SDK sessions remain Casual;
 the game cannot verify that your personal website draft test is enabled.
 Another teleport/reset discards simulated route history. Rondo's prepared
 QA save can persist in achievement-test; it is never copied to normal progress.
+
+
+ALPHA 7.9 - BION MART DIRECT BOSS TRIAL
+Enable Assisted achievement test and your personal RecompLauncher draft test.
+Open F10 > Teleports > Bosses > Bion Mart and select the difficulty.
+Start Original Mode and choose your character if the jump is queued.
+Wait for the arena preparation to finish. This shortcut skips approach waves
+and places the current players inside the final arena with a live boss.
+Defeat the boss and remaining enemies, then wait for successful stage results.
+The preparation never kills the boss or unlocks an achievement automatically.
+Normal saves/progress are not changed. This does not validate the full stage.

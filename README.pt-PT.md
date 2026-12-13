@@ -1,4 +1,4 @@
-> **ALPHA 7.8:** ZIP portátil para testes com RecompLauncher. Easy Setup, o mesmo menu de arranque,
+> **ALPHA 7.9:** ZIP portátil para testes com RecompLauncher. Easy Setup, o mesmo menu de arranque,
 > dados em `recompdata` e SDK de conquistas integrado. As 51 regras continuam **por testar em jogo**;
 > esta versão envia apenas resultados Casual. A entrada no catálogo foi aceite; a lista online ainda
 > precisa de testes e aprovação. Ver [guia de integração](docs/RECOMPLAUNCHER.md).
@@ -8,7 +8,7 @@
 
 <a href="https://recomplauncher.com/game/papriumpc-achievements"><picture><source media="(prefers-color-scheme: dark)" srcset="https://recomplauncher.com/assets/press/launcher/badge-light.svg"><img alt="Get it on RecompLauncher" src="https://recomplauncher.com/assets/press/launcher/badge-dark.svg" height="48"></picture></a>
 
-**Versão: ALPHA 7.8 — experimental e incompleta.**
+**Versão: ALPHA 7.9 — experimental e incompleta.**
 
 > **As conquistas ainda não foram validadas em jogo.**
 > Podem não desbloquear ou desbloquear incorretamente.
@@ -18,11 +18,13 @@
 
 Launcher Windows e extensão de conquistas locais não oficial, baseada no
 [Paprium on PC de Marsupial Solutions LLC](https://github.com/thekoalakoa/paprium-pc).
-O nome é **PapriumPC-Achievements**. **ALPHA 7.8 é apenas a versão.**
+O nome é **PapriumPC-Achievements**. **ALPHA 7.9 é apenas a versão.**
+
+A ALPHA 7.9 altera o teleporte assistido de **Bion Mart** para chegar diretamente à arena final, depois de carregar o cenário e aparecer um boss vivo. Salta as vagas de aproximação apenas neste atalho de teste; ainda tens de vencer o combate e esperar pelos resultados. Corrige também a projeção especial da introdução que o teleporte deixava ativa: era isso que deslocava a imagem da personagem ao andar para a frente. A reposição aplica-se a todos os destinos de teste de Bion Mart. Não é uma correção geral do modo 16:9.
 
 A ALPHA 7.8 acrescenta **F10 → Teleports → Final trials** no perfil assistido: Rondo, Royale A e Funiculus. Simula os pré-requisitos ou o histórico anterior, mas ainda tens de terminar o segmento final de Solarium. Estes testes usam Hard ou superior e não validam um percurso completo. Para Rondo, apenas a cópia de teste recebe os tronos/missões preparados e a Arena é reposta como bloqueada; o próprio jogo tem de calcular o final e desbloqueá-la. Ativa o teste pessoal do rascunho no RecompLauncher. A deteção também passa a reconhecer a Arena gravada depois dos resultados.
 
-Mantém a correção do teleporte de Bion Mart: executa a transição que carrega os recursos do cenário antes de entrar no segmento final. Ainda é necessário derrotar as vagas e o boss. Ativa também Streets of Nostalgia e Forgotten Desert em F10 → Teleports → Secrets, no perfil de teste assistido. Move a personagem depois de chegar e usa um slot novo se a descoberta já estiver gravada. Os desbloqueios e o envio pelo SDK continuam a precisar de teste em jogo.
+O teleporte de Bion Mart executa as duas transições de recursos e entra na arena com o boss ainda por derrotar. Ativa também Streets of Nostalgia e Forgotten Desert em F10 → Teleports → Secrets, no perfil de teste assistido. Move a personagem depois de chegar e usa um slot novo se a descoberta já estiver gravada. Os desbloqueios e o envio pelo SDK continuam a precisar de teste em jogo.
 
 ## Como jogar
 

@@ -2,7 +2,7 @@
 
 <a href="https://recomplauncher.com/game/papriumpc-achievements"><picture><source media="(prefers-color-scheme: dark)" srcset="https://recomplauncher.com/assets/press/launcher/badge-light.svg"><img alt="Get it on RecompLauncher" src="https://recomplauncher.com/assets/press/launcher/badge-dark.svg" height="48"></picture></a>
 
-**Version: ALPHA 7.8 — experimental, unfinished.**
+**Version: ALPHA 7.9 — experimental, unfinished.**
 
 > **Achievements have not yet been validated through real gameplay.**
 > They may fail to unlock or unlock incorrectly. Automated code tests do **not**
@@ -12,13 +12,15 @@
 
 An unofficial Windows launcher and local-achievement extension of
 [Paprium on PC by Marsupial Solutions LLC](https://github.com/thekoalakoa/paprium-pc).
-The project name is **PapriumPC-Achievements**. **ALPHA 7.8 is the version**, not the project name.
+The project name is **PapriumPC-Achievements**. **ALPHA 7.9 is the version**, not the project name.
+
+ALPHA 7.9 changes the assisted **Bion Mart boss teleport** to land directly inside the final arena, after its map and resources have loaded and a live boss has spawned. Earlier approach waves are skipped in this isolated QA shortcut; the final fight and successful results are still required. It also clears the intro-only actor projection that QA previously left active. That projection displaced sprites as the player walked forward; the normal intro exit would have cleared it. The repair applies to all Mart QA destinations. This is not a general widescreen repair.
 
 ALPHA 7.8 adds **F10 → Teleports → Final trials** in the isolated assisted profile: Rondo, Royale A and Funiculus. These explicitly simulate earlier prerequisites/history; you still play the Solarium final segment. Hard is the minimum difficulty for these trials. Rondo prepares only the QA copy of throne/mission records and clears its Arena flag; the game must compute the ending and unlock Arena. Route trials seed only the observer's earlier path. Use your personal RecompLauncher draft test; these trials are not proof of a complete route or natural prerequisite progression.
 
 Rondo's detector also retains an observed winning Solarium context for the Arena commit after results. Existing saves do not grant retrospective awards.
 
-The Bion Mart correction and Streets of Nostalgia / Forgotten Desert interiors remain available. In the isolated test profile, open F10 → Teleports → Secrets and select either area. Move after arrival; use a fresh in-game slot if its discovery was already saved. Bion Mart waits for its required scenery transition, then loads the final segment with waves and boss still to defeat.
+The Bion Mart correction and Streets of Nostalgia / Forgotten Desert interiors remain available. In the isolated test profile, open F10 → Teleports → Secrets and select either area. Move after arrival; use a fresh in-game slot if its discovery was already saved. Bion Mart now waits for both scenery transitions and lands at the live boss arena.
 
 The optional 16:9 renderer retains the map-based panorama. It reads the cartridge's complete foreground map for newly visible areas, preserves live foreground edits in the original viewport and projects world sprites into the wider view. The HUD stays centered. No game memory, collision, camera logic, spawns or achievement rules are modified by this renderer.
 

@@ -1,4 +1,4 @@
-# RecompLauncher support report — ALPHA 7.8
+# RecompLauncher support report — ALPHA 7.9
 
 ## ALPHA 7.3 update
 
@@ -188,3 +188,19 @@ website draft-test state: activate that test before using these trials.
 All 51 event IDs remain stable; the local draft accepts 0.7.8-alpha. No website
 list/review state was changed. Fixture completions diagnose final-condition
 and delivery behavior, not complete route or natural prerequisite progression.
+
+
+## ALPHA 7.9 isolated Bion Mart shortcut
+
+The boss shortcut now prepares both scenery transitions, skips approach waves
+and places the actual players inside the final arena. Arrival requires a live
+Bion Mart boss reference. The game still performs combat and successful results;
+QA does not damage the boss, set a clear or grant an award. Normal files stay
+separate. Stable event IDs and Casual/draft exclusions remain unchanged.
+The local draft accepts 0.7.9-alpha; no website review state was changed.
+
+The stage-4 QA loader also clears the intro-only actor projection before room
+initialization, matching the cleanup the skipped natural intro exit performs.
+Without that cleanup, actor physics positions were valid but their rendered
+positions diverged while moving forward. All Mart QA destinations receive the
+repair; normal gameplay and other stage loaders are unchanged.

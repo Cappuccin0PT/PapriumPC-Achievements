@@ -9,7 +9,7 @@
 #define B(n,name,scene) {name,"Defeat the encounter, then wait for successful results.",PC_QA_BOSSES,n,n-1,scene}
 static const PcQaDestination destinations[]={
  B(1,"Block 888",0x03a28c),B(2,"Intercom",0x03c4a0),B(3,"MTS",0x0408ac),
- {"Bion Mart","Wait for the scenery transition, then defeat the final segment's waves and boss.",PC_QA_BOSSES,4,3,0x04447c},B(5,"Roof-Top",0x0464b0),B(6,"Police HQ",0x049e96),
+ {"Bion Mart","Wait for the arena preparation, then defeat the live boss. No walking through the earlier segment is needed.",PC_QA_BOSSES,4,3,0x04447c},B(5,"Roof-Top",0x0464b0),B(6,"Police HQ",0x049e96),
  B(7,"Ice Factory",0x04bea6),B(8,"Reformatory",0x04e222),B(9,"Sanophix PU",0x051622),
  B(10,"Central Park",0x053bd6),B(11,"Green Cross",0x056e00),B(12,"The Docks",0x0596e6),
  B(13,"Golden Of Seas / Pang",0x05c9c0),B(14,"Deep Storage",0x05e2de),B(15,"Aquaworld",0x060240),
@@ -88,6 +88,26 @@ static void retire_room(uint8_t *ram)
     ww(ram,0x9994,0);wb(ram,0x9b32,0);wb(ram,0x9b33,0);
     for(unsigned a=0x7b02;a<=0x7b36;a+=2)ww(ram,a,0);
 }
+/* Only the isolated Mart boss shortcut uses these two intermediate landings.
+   The game still loads each map/resource and runs the final encounter script.
+   Do not copy a player state, HP, boss damage or completion flags. */
+static void place_mart_players(uint8_t *ram,unsigned x,unsigned y)
+{
+    unsigned first=rb(ram,0x9903);if(first<2||first>4)first=4;
+    for(unsigned k=1;k<first;k++){
+        unsigned a=0x8610+k*256,id=rw(ram,a);
+        if(id>=1 && id<=7){ww(ram,a+30,(x+16*(k-1))*8);ww(ram,a+32,y*8);}
+    }
+}
+static int mart_boss_ready(const uint8_t *ram)
+{
+    for(unsigned ref=0x7b34;ref<=0x7b36;ref+=2){
+        unsigned slot=rw(ram,ref);if(slot<1||slot>15)continue;
+        unsigned a=0x8610+slot*256,id=rw(ram,a);
+        if((id==81||id==82) && (int16_t)rw(ram,a+136)>0)return 1;
+    }
+    return 0;
+}
 static int finish(PcQa *q,const PcQaDestination *d)
 {
     unsigned trial=pc_qa_trial(q->destination);
@@ -126,7 +146,7 @@ int pc_qa_frame(PcQa *q,uint8_t ram[65536],int isolated)
         wb(ram,0x98dc,17);q->phase=1;q->frames=0;
         snprintf(q->status,sizeof(q->status),"Loading stage: %s...",d->name);return 1;
     }
-    if(++q->age>1800){q->active=0;snprintf(q->status,sizeof(q->status),"Travel timed out. Resume normal play or choose another target.");return 0;}
+    if(++q->age>(q->destination==3?3600u:1800u)){q->active=0;snprintf(q->status,sizeof(q->status),"Travel timed out. Resume normal play or choose another target.");return 0;}
     if(state!=6 || stage!=d->stage || mode!=0 || !player)return 0;
     scene=(rw(ram,0x9a24)<<16)|rw(ram,0x9a26);
     /* The final Mart scene only replaces part of the map. Its preceding
@@ -154,18 +174,41 @@ int pc_qa_frame(PcQa *q,uint8_t ram[65536],int isolated)
         return 0;
     }
     if(q->phase==4){
-        if(scene==d->scene && rb(ram,0x9b02)==3)return finish(q,d);
+        if(scene==d->scene && rb(ram,0x9b02)==3){
+            /* Skip approach waves; let normal tracking stream the camera/map. */
+            retire_room(ram);
+            place_mart_players(ram,1280,240);
+            q->phase=5;return 3;
+        }
+        return 0;
+    }
+    if(q->phase==5){
+        if(scene==d->scene && rb(ram,0x9b02)==4){
+            /* The game has installed the arena bounds. Reposition the real
+               players inside them, then let its resource/cutscene steps run. */
+            retire_room(ram);
+            place_mart_players(ram,1792,320);
+            q->phase=6;return 3;
+        }
+        return 0;
+    }
+    if(q->phase==6){
+        if(scene==d->scene && rb(ram,0x9b02)==7 && mart_boss_ready(ram))return finish(q,d);
         return 0;
     }
     static const uint32_t entries[]={0x39588,0x3b05c,0x3ec06,0x4328c,0x45552,0x47e1c,0x4b1f8,0x4d51c,0x4f3f6,0x5248a,0x561dc,0x579f4,0x5aff2,0x5d74a,0x5f324,0x61858,0x633e6,0x64e92,0x6765a,0x69800,0x6c0c2,0x6e224,0x71c40,0x73f28,0x76a00};
     if(scene>=entries[d->stage-1] && scene<entries[d->stage] && ++q->frames>=60){
         retire_room(ram);
+        /* Stage 4 starts with an isometric intro projection. Its normal intro
+           exit clears this byte; QA skips that exit. Every Mart destination
+           must restore normal actor projection before its room initializes. */
+        if(d->stage==4)wb(ram,0x9989,0);
         uint32_t target=q->destination==3?0x043db2:d->scene;
         ww(ram,0x98e4,d->section);ww(ram,0x9a24,target>>16);ww(ram,0x9a26,target);
         wb(ram,0x9b02,0);ww(ram,0x7b34,0);ww(ram,0x7b36,0);
         if(q->destination==3){
             q->phase=2;
-            snprintf(q->status,sizeof(q->status),"Bion Mart: preparing the scenery transition...");return 3;
+            snprintf(q->status,sizeof(q->status),"Bion Mart: preparing the boss arena...");return 3;
         }
         if(pc_qa_trial(q->destination) && !pc_qa_prepare_trial(ram,pc_qa_trial(q->destination),1)){
             q->active=0;snprintf(q->status,sizeof(q->status),"Trial prerequisites could not be prepared. Choose a valid Original save slot.");return 0;
