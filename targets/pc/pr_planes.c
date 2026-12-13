@@ -38,16 +38,78 @@ static inline void draw_tile(uint8_t *dst, const uint8_t *vram, unsigned entry, 
     }
 }
 
-/* Outside the console viewport only: sample already resident map cells.
-   No game camera, object spawn, window/HUD or collision state is changed.
-   The game may leave stale cells here; this is intentionally experimental. */
-uint8_t pr_plane_outside(const PcVdpState *s,int line,int x,int plane)
+/* Side scenery uses the source maps before the console's smaller VRAM ring
+   drops columns/rows outside its viewport. Keep world Y for the 64-row source
+   ring; the hardware name table normally wraps after only 32 rows. */
+static int guard_column(const PcVdpState *s,const PrWideMap *map,int column)
 {
-    unsigned w=plane_cells[s->regs[16]&3u],h=plane_cells[(s->regs[16]>>4)&3u];
-    unsigned sx=(unsigned)(x-(int)pr_h_scroll(s,line,plane));
-    unsigned sy=(unsigned)line+s->vsram[plane];
+    unsigned top=(unsigned)map->camera_y>>3;
+    unsigned entry=map->world[(unsigned)column*64+(top&63u)];
+    for(unsigned y=1;y<29;y++)if(map->world[(unsigned)column*64+((top+y)&63u)]!=entry)return 0;
+    const uint8_t *tile=s->vram+(entry&2047u)*32;
+    unsigned nibble=tile[0]&15u;
+    if(!nibble)return 0;
+    for(unsigned i=0;i<32;i++)if(tile[i]!=(nibble*17u))return 0;
+    /* Uniform opaque black padding is outside the illustrated room. A sky or
+       transparent foreground column is not an art boundary. */
+    return s->cram[((entry>>13)&3u)*16+nibble]==0;
+}
+int pr_world_layout(const PcVdpState *s,const PrWideMap *map,int *shift)
+{
+    int left=map->scene_left,right=map->scene_right,first=map->camera_x/8,last=(map->camera_x+319)/8;
+    if(first<0 || last>=256)return 0;
+    for(int col=first-1;col>=left/8;col--)if(guard_column(s,map,col)){left=(col+1)*8;break;}
+    for(int col=last+1;col<(right+7)/8;col++)if(guard_column(s,map,col)){right=col*8;break;}
+    if(right-left<(int)PC_WIDE_W)return 0;
+    int origin=map->camera_x-(int)PC_WIDE_MARGIN;
+    if(origin<left)origin=left;
+    if(origin>right-(int)PC_WIDE_W)origin=right-(int)PC_WIDE_W;
+    *shift=map->camera_x-origin;
+    return *shift>=0 && *shift<=106;
+}
+uint8_t pr_plane_world(const PcVdpState *s,const PrWideMap *map,int line,int x,int plane,int shift)
+{
     unsigned base=plane?((s->regs[4]&7u)<<13):((s->regs[2]&0x38u)<<10);
-    unsigned entry=pr_word(s->vram,base+(((sy>>3)&(h-1))*w+((sx>>3)&(w-1)))*2);
+    int foreground=base==map->foreground_base;
+    int scroll=(int)pr_h_scroll(s,line,plane);
+    int source;
+    if(foreground) source=x-shift-scroll;
+    else {
+        /* Fit the ORIGINAL valid distant backdrop across the panorama, using
+           the same scale on both axes. The vertical excess is cropped, not
+           stretched. Never sample uninitialized background columns. Foreground
+           geometry and world sprites use their original pixel scale. */
+        source=x*320/(int)PC_WIDE_W-scroll;
+    }
+    unsigned sx=(unsigned)source;
+    unsigned sy=(unsigned)line+s->vsram[plane];
+    if(!foreground)sy=(unsigned)((line*320+(224*((int)PC_WIDE_W-320)/2))/(int)PC_WIDE_W)+s->vsram[plane];
+    unsigned w=plane_cells[s->regs[16]&3u],h=plane_cells[(s->regs[16]>>4)&3u];
+    if(foreground) {
+        /* H/V scroll keep only the hardware ring's coordinate bits. Restore
+           the source Y half from the actual camera, including vertical rooms. */
+        int vy=(int)(s->vsram[plane]&255u);
+        int camera=map->camera_y;
+        int delta=(vy-(camera&255)+128)&255;delta-=128;
+        sy=(unsigned)(line+camera+delta);
+    }
+    unsigned cx=(sx>>3)&(w-1u),cy=(sy>>3)&(foreground?63u:(h-1u));
+    unsigned entry;
+    if(foreground) {
+        int game_x=x-shift;
+        int vx=(-scroll)&511;
+        int camera_delta=(vx-(map->camera_x&511)+256)&511;camera_delta-=256;
+        int world_x=map->camera_x+camera_delta+game_x;
+        /* Visible cells can include dynamic doors or other live map edits.
+           Only the original viewport's source cache is known to be current;
+           beyond it use the complete cartridge map, not stale ring columns. */
+        if(game_x>=0 && game_x<320) {
+            unsigned hardware_y=(unsigned)line+s->vsram[plane];
+            entry=pr_word(s->vram,base+(((hardware_y>>3)&(h-1u))*w+cx)*2u);
+        }
+        else if(world_x>=0 && world_x<2048)entry=map->world[((unsigned)world_x>>3)*64u+cy];
+        else entry=0;
+    } else entry=map->background[cy*64u+cx];
     uint8_t pixels[8];draw_tile(pixels,s->vram,entry,sy&7u);
     return pixels[sx&7u];
 }

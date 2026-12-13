@@ -186,8 +186,20 @@ typedef enum PrLimits {
 typedef struct PrOptions {
     PrLimits limits;
     int      want_layer;    /* 1: also fill PcPicture.sprite_layer, for tests */
-    int      wide_background; /* experimental VRAM-only scenery extension */
+    int      wide_background; /* opt-in map-based panorama */
+    const struct PrWideMap *wide_map; /* read-only source maps for panorama rendering */
 } PrOptions;
+
+typedef struct PrWideMap {
+    unsigned foreground_base;
+    int camera_x, camera_y;
+    int sprite_shift; /* initial projection hint; renderer also respects map padding */
+    unsigned hud_first, hud_last; /* reserved HUD tile interval, supplied by adapter */
+    int scene_left, scene_right; /* currently prepared camera envelope, in pixels */
+    uint16_t foreground[64*64]; /* source ring: column first, 64 rows */
+    uint16_t background[64*64]; /* source map: row first */
+    uint16_t world[256*64]; /* cartridge's complete 2048x512 foreground map */
+} PrWideMap;
 
 #define PC_WIDE_W 426u
 #define PC_WIDE_MARGIN 53u

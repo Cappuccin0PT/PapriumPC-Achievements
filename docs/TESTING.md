@@ -180,3 +180,46 @@ widescreen gameplay patch. Disable it for normal rendering/comparison.
 Synthetic renderer tests check an identical center, resident side tiles, untouched
 input state and the 256-pixel exclusion. Native F10 travel with 16:9 also boots,
 loads Intercom, preserves user data and blocks scripted-fixture unlocks.
+
+## ALPHA 7.6 map-based panorama
+
+The 7.5 side-buffer stitch is replaced. A read-only adapter snapshots the
+cartridge's complete 256-column foreground map and the current backdrop. The
+original viewport uses its canonical VDP foreground cells, preserving dynamic
+edits and fetch timing; newly exposed cells use the complete source map with
+unwrapped camera coordinates. World sprites follow that projection and can
+continue beyond the old clip. The image adapter supplies the reserved HUD tile
+interval; those sprites keep the 53-pixel centered inset. Cart limits and the
+no-limit setting are covered by synthetic tests.
+
+The distant backdrop uses only its original valid viewport, uniformly enlarged
+on both axes with vertical crop. It is not horizontally stretched, but its
+framing changes. Foreground/sprite pixel scale stays unchanged. Camera envelopes
+and opaque black map-padding columns bound the panorama. A fixed/narrow room
+with less than 426 prepared pixels keeps the original view, as do 256-pixel,
+per-column-scroll or active hardware-window modes. This prevents exposing known
+unprepared cells; it does not certify every scene/effect as defect-free.
+The setting remains optional, experimental, visibly labeled and Off by default.
+
+Source checks cover stale-column replacement, unprepared backdrop exclusion,
+canonical foreground edits, offscreen sprite continuation, HUD anchoring, no-limit
+sprites, original output/state preservation and narrow/unsupported fallback.
+The original renderer regression suite also remains applicable.
+
+Developer diagnostics: --widescreen enables the panorama in standalone/headless
+runs. --dump-wide FILE with --dump-range N-N stores one read-only PrWideMap
+snapshot for this exact build. It contains game-derived data and MUST stay private.
+Existing shot_*.ppm and frame hashes remain canonical; shot_*_wide.ppm is added
+when the panorama is active. No ROM/save/profile is included in public artifacts.
+
+Validation for this build: all 42 QA destinations completed isolated headless
+load probes. At their final checkpoints 17 used the panorama and 25 retained
+the original view; these are sampled checkpoints, not a promise of a fixed
+aspect ratio throughout each stage. In six control runs (Block 888, Intercom,
+Bion approach, Green Cross, Labs and Block's secret) all 16,095 frame records
+had identical RAM hashes, canonical picture hashes and console clocks with
+panorama On/Off. Source tests and the original renderer regression suite passed.
+Native hidden-window Intercom travel passed with Sharp and CRT, preserving
+original user files and keeping scripted-fixture unlocks blocked. Screenshots
+were inspected for Intercom, Green Cross, Labs and the Block secret fallback.
+This does not certify every animation, transition, shader or campaign scene.

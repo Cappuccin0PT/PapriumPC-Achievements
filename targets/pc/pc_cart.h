@@ -35,6 +35,7 @@ void pc_cart_console_reset(uint64_t t);
 int pc_cart_console_reset_pending(void);
 int pc_cart_holding(void);                  /* the firmware holds the console: the 68000, the video chip, the I/O chip and the Z80 are off */
 const uint8_t *pc_cart_low(uint32_t *ram_bytes);    /* the cart RAM as 16-bit host words */
+const uint8_t *pc_cart_workspace(uint32_t *bytes); /* read-only host-word stream workspace; no bus access */
 
 /* A word of the page the 68000 fetches from at boot: the cart RAM after the firmware's work, zero over the register page, then the file. */
 void pc_cart_copy_boot_page(uint8_t *low_page, uint32_t bytes);

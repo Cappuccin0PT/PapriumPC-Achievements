@@ -1,5 +1,5 @@
 PAPRIUM PC - LOCAL ACHIEVEMENTS GUIDE (ENGLISH)
-ALPHA 7.5 - 51 experimental objectives
+ALPHA 7.6 - 51 experimental objectives
 WARNING: achievement conditions have not yet been validated through real gameplay.
 Synthetic code tests are not a completed campaign playtest. Unlocks may be missing or incorrect.
 PT/EN interface selector. Launcher and achievements by Cappuccin0PT.
@@ -205,7 +205,7 @@ Alternate boss scenes remain unconfirmed. Repeat the fight in a clean session;
 previous clears are not imported retrospectively. See docs/TESTING.md.
 
 
-ALPHA 7.5 - TELEPORT TEST MENU
+ALPHA 7.6 - TELEPORT TEST MENU
 Enable Assisted achievement test in RecompLauncher Settings > Testing, with
 personal draft test active. F10 > Teleports offers Bosses, Secrets and Recruits.
 Choose difficulty (F1 Easy / F2 Hard / F3 Very Hard / F4 Paprium), then a target.
@@ -217,7 +217,7 @@ throne and natural Arena prerequisites are not manufactured by this tool.
 42 targets load in isolated probes; real unlock verification remains pending.
 Reformatory/Deep Storage tribute-entrance targets are N/A until mapped.
 
-ALPHA 7.5 CORRECTIONS
+ALPHA 7.6 CORRECTIONS
 The First Throne is detected when accepting it after results. The Low Levels
 throne also satisfies the existing Spinal objective. Loaded historical flags
 are not imported. Let the Sax Play now supports any Original Mode stage:
@@ -231,8 +231,11 @@ Bion Mart's boss row loads a safe approach: finish it to reach the boss, because
 the direct arena still has graphics/spawn defects. Green Cross/Labs movement
 was checked in isolated probes. Full gameplay unlock tests remain pending.
 
-OPTIONAL EXPERIMENTAL 16:9
-F10 > Options > Video > 16:9 scenery. OFF by default. May have visual defects:
-side scenery can repeat, pop, be stale or incomplete. HUD, sprites and original
-viewport stay centered. This reads resident tiles only; it does not widen game
-movement, collision or spawn bounds. Disable it to return to the original view.
+OPTIONAL EXPERIMENTAL 16:9 - ALPHA 7.6
+F10 > Options > Video > 16:9 scenery. OFF by default. The foreground panorama
+uses the complete map and extends world sprites; HUD remains centered. The
+finite distant background is zoomed proportionally and cropped vertically,
+so its framing changes without stretching. Narrow/fixed rooms and incompatible
+effects retain the original view automatically. Scene-specific defects remain
+possible. This does not widen game camera logic, movement, collision or spawns.
+Disable it to restore original rendering. Saves/progress are preserved.

@@ -235,7 +235,7 @@ static int find_record(FILE *fs, uint32_t count, uint32_t number)
 /* The time a picture takes, over a whole file. */
 static int speed_test(FILE *fs, uint32_t count, int repeats, int have_swap)
 {
-    PrOptions cart = {PR_LIMITS_CART, 0, 0}, none = {PR_LIMITS_NONE, 0, 0};
+    PrOptions cart = {PR_LIMITS_CART, 0, 0, NULL}, none = {PR_LIMITS_NONE, 0, 0, NULL};
     double total[2] = { 0, 0 }, worst[2] = { 0, 0 };
     uint32_t i;
     for (i = 0; i < count; i++) {
@@ -267,7 +267,7 @@ int main(int argc, char **argv)
     uint32_t head[3];
     int a, have_swap = 0, failed = 0, skip_swap = 0, is_frames = 0, compared = 0, speed = 0;
     Tally t_cart, t_free, t_rcart, t_rfree;
-    PrOptions opt_cart = {PR_LIMITS_CART, 1, 0}, opt_free = {PR_LIMITS_NONE, 1, 0};
+    PrOptions opt_cart = {PR_LIMITS_CART, 1, 0, NULL}, opt_free = {PR_LIMITS_NONE, 1, 0, NULL};
     double render_clock = 0;
     uint64_t renders = 0, lines_over = 0;
 

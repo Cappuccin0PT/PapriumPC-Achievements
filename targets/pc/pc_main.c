@@ -100,6 +100,7 @@
 #include "pc_achievements_game.h"
 #include "pc_recomp.h"
 #include "pc_qa.h"
+#include "pc_wide.h"
 #include "pc_frontend.h"
 #include "pc_brain.h"
 #include "pc_cart.h"
@@ -152,6 +153,9 @@ static uint32_t input_pad[3];
 static PcAchievements local_achievements;
 static PcAchievementGame local_game;
 static PcQa qa_travel;
+static PrWideMap wide_map;
+static const char *wide_dump_path;
+static int wide_requested_cli;
 static const char *local_achievement_path;
 static int local_achievements_on, local_achievements_unsafe;
 static unsigned achievement_queue[128], achievement_read, achievement_write;
@@ -460,8 +464,9 @@ static void write_shot(uint32_t frame)
     char path[1200];
     snprintf(path, sizeof(path), "%s/shot_%06u.ppm", run_dir, (unsigned)frame);
     write_ppm(path, &picture->rgb[0][0], PC_PICTURE_W, picture->width, picture->height);
+    if(picture->wide_background){snprintf(path,sizeof(path),"%s/shot_%06u_wide.ppm",run_dir,(unsigned)frame);write_ppm(path,&picture->wide_rgb[0][0],PC_WIDE_W,PC_WIDE_W,picture->height);}
     if (shot_free) {
-        static const PrOptions none = {PR_LIMITS_NONE, 0, 0};
+        static const PrOptions none = {PR_LIMITS_NONE, 0, 0, NULL};
         pr_render(frame_rec, &none, picture_free);
         snprintf(path, sizeof(path), "%s/shot_%06u_free.ppm", run_dir, (unsigned)frame);
         write_ppm(path, &picture_free->rgb[0][0], PC_PICTURE_W, picture_free->width, picture_free->height);
@@ -681,7 +686,7 @@ static void title_update(void)
 {
     char text[300];
     /* The title says square pixels in small letters, as it always has. */
-    snprintf(text, sizeof(text), "Paprium%s - sprites: %s - %s - %s - filter %s%s%s", local_achievement_path ? " [ALPHA 7.5 - local achievements]" : "", render_options.limits == PR_LIMITS_CART ? "cart limits" : "no limit",
+    snprintf(text, sizeof(text), "Paprium%s - sprites: %s - %s - %s - filter %s%s%s", local_achievement_path ? " [ALPHA 7.6 - local achievements]" : "", render_options.limits == PR_LIMITS_CART ? "cart limits" : "no limit",
              pc_window_shape() == PC_SHAPE_SQUARE ? "square pixels" : shape_titles[pc_window_shape()], pc_window_renderer(), pc_window_filter_label(),
              paused ? " - PAUSED" : "", pc_window_vsync_dropped() ? " - vsync off" : "");
     pc_window_set_title(text);
@@ -1665,7 +1670,10 @@ void pc_machine_frame_end(uint32_t frame)
             title_update();
     }
     if (render_all || want_shot || use_window) {
-        render_options.wide_background=pc_frontend_widescreen() && pc_frontend_started() && pt_mem_r8(pt_ram,0x98dc)==6;
+        render_options.wide_background=(wide_requested_cli||pc_frontend_widescreen()) && pc_frontend_started() && pt_mem_r8(pt_ram,0x98dc)==6;
+        uint32_t workspace_size;const uint8_t *workspace=pc_cart_workspace(&workspace_size);
+        render_options.wide_map=render_options.wide_background && pc_wide_prepare(&wide_map,pt_ram,workspace,workspace_size)?&wide_map:NULL;
+        if(wide_dump_path && render_options.wide_map && (int)frame>=dump_first && (int)frame<=dump_last){FILE *wf=fopen(wide_dump_path,"wb");if(wf){fwrite(&wide_map,sizeof(wide_map),1,wf);fclose(wf);}wide_dump_path=NULL;}
         pr_render_kept(frame_rec, &render_options, &render_memory, picture);
         drew = 1;
         stat_add(&stat_render, pc_fiber_host_time() - host0);
@@ -2493,10 +2501,12 @@ int main(int argc, char **argv)
         else if (!strcmp(argv[i], "--fw-step")) cart.step = (uint32_t)atoi(argv[++i]);
         else if (!strcmp(argv[i], "--fw-no-bank")) cart.no_bank = 1;
         else if (!strcmp(argv[i], "--three-button")) { int port = atoi(argv[++i]); if (port >= 0 && port <= 2) three_button_arg[port] = 1; }
+        else if (!strcmp(argv[i], "--dump-wide")) {if(i+1>=argc)return 2;wide_dump_path = argv[++i];}
         else if (!strcmp(argv[i], "--dump-frames")) dump_path = argv[++i];
         else if (!strcmp(argv[i], "--dump-range")) { if (sscanf(argv[++i], "%d-%d", &dump_first, &dump_last) != 2) return 2; }
         else if (!strcmp(argv[i], "--shot")) { if (shots_n < 256) shots[shots_n++] = atoi(argv[++i]); else i++; }
         else if (!strcmp(argv[i], "--render")) render_all = 1;
+        else if (!strcmp(argv[i], "--widescreen")) wide_requested_cli=1;
         else if (!strcmp(argv[i], "--fallback-log")) pt_fallback_log_path = argv[++i];
         else if (!strcmp(argv[i], "--test-restart")) test_restart_frame = atoi(argv[++i]);
         else if (!strcmp(argv[i], "--data-patch") && data_patches_n < 16) data_patches[data_patches_n++] = argv[++i];

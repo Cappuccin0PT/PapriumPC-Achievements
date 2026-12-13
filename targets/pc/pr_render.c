@@ -327,11 +327,12 @@ void pr_render_kept(const PcFrame *frame, const PrOptions *options, PrMemory *me
     uint32_t *order = sort_writes(frame);
     uint8_t buffer_1[PR_BUFFER_W], buffer_2[PR_BUFFER_W], plane_a[PR_BUFFER_W], plane_b[PR_BUFFER_W], line_index[PC_PICTURE_W];
     uint8_t *sprite_now = buffer_1, *sprite_next = buffer_2;
+    uint8_t wide_sprite[PC_WIDE_W]={0},wide_index[PC_WIDE_W];
     PrLanding landings[PR_MOST_LANDINGS];
     uint8_t priority[64];
     const PrLimits limits = options ? options->limits : PR_LIMITS_CART;
     const int want_layer = options && options->want_layer;
-    int line;
+    int line,wide_shift=0;
 
     memcpy(&c.state, &frame->start, sizeof(c.state));
     c.writes = frame->writes;
@@ -354,7 +355,7 @@ void pr_render_kept(const PcFrame *frame, const PrOptions *options, PrMemory *me
     out->lines_over = 0;
     out->width = (c.state.regs[12] & 1u) ? 320 : 256;
     out->height = 224;
-    out->wide_background = options && options->wide_background && out->width==320;
+    out->wide_background = options && options->wide_background && options->wide_map && out->width==320 && !(c.state.regs[11]&4u) && !c.state.regs[17] && !c.state.regs[18] && pr_world_layout(&c.state,options->wide_map,&wide_shift);
     if (want_layer)
         memset(out->sprite_layer, 0, sizeof(out->sprite_layer));
 
@@ -364,6 +365,7 @@ void pr_render_kept(const PcFrame *frame, const PrOptions *options, PrMemory *me
         pr_sprites_fetch(&c.state, &walk, 0, limits, NULL, 0);
         if (pr_sprites_draw(&c.state, &walk, 0, limits, sprite_now))
             out->lines_over++;
+        if(out->wide_background)pr_sprites_wide(&c.state,&walk,0,wide_shift,options->wide_map,limits,wide_sprite);
     }
 
     /* What lands from the V scroll read of a line up to that of the next is handled as one list. There is nothing in it on most lines. The last pass reads the sprites of
@@ -373,7 +375,7 @@ void pr_render_kept(const PcFrame *frame, const PrOptions *options, PrMemory *me
         const uint32_t end = pr_time((unsigned)line + 1u, PR_TIME_V_SCROLL);
         uint16_t scroll_a[PR_COLUMNS], scroll_b[PR_COLUMNS];
         uint32_t *rgb = out->rgb[line];
-        unsigned h40, width, n = 0, i = 0, x = 0;
+        unsigned h40, width, n = 0, i = 0, x = 0, wide_x=0;
         uint32_t fetch;
         uint8_t *swap;
 
@@ -411,6 +413,16 @@ void pr_render_kept(const PcFrame *frame, const PrOptions *options, PrMemory *me
         if (want_layer)
             memcpy(out->sprite_layer[line], sprite_now, width);
 
+        if(out->wide_background) {
+            for(unsigned wx=0;wx<PC_WIDE_W;wx++){
+                uint8_t a=0,b=0,sprite=wide_sprite[wx];
+                if(c.state.regs[1]&0x40u){a=pr_plane_world(&c.state,options->wide_map,line,(int)wx,0,wide_shift);b=pr_plane_world(&c.state,options->wide_map,line,(int)wx,1,wide_shift);}
+                else sprite=0;
+                if(c.state.regs[12]&8u)compose_shaded(priority,&sprite,&a,&b,c.state.regs[7]&0x3fu,1,&wide_index[wx]);
+                else compose_plain(priority,&sprite,&a,&b,c.state.regs[7]&0x3fu,1,&wide_index[wx]);
+            }
+        }
+
         /* The rest of the list: a colour reaches the output at its pixel */
         for (; i < n; i++) {
             if (landings[i].kind == PC_WRITE_CRAM) {
@@ -418,6 +430,11 @@ void pr_render_kept(const PcFrame *frame, const PrOptions *options, PrMemory *me
                 uint32_t at = landings[i].time <= first || PR_PLANT(25) ? 0 : (landings[i].time - first) / (h40 ? 8u : 10u);
                 if (at > width)
                     at = width;
+                if(out->wide_background){
+                    unsigned wat=at+(unsigned)wide_shift;
+                    if(wat>PC_WIDE_W)wat=PC_WIDE_W;
+                    if(wat>wide_x){paint(&c,wide_index,out->wide_rgb[line],wide_x,wat);wide_x=wat;}
+                }
                 if (at > x) {
                     paint(&c, line_index, rgb, x, at);
                     x = at;
@@ -426,16 +443,7 @@ void pr_render_kept(const PcFrame *frame, const PrOptions *options, PrMemory *me
             apply_landing(&c, &landings[i]);
         }
         paint(&c, line_index, rgb, x, width);
-        if(out->wide_background) {
-            memcpy(out->wide_rgb[line]+PC_WIDE_MARGIN,rgb,320*sizeof(*rgb));
-            for(unsigned wx=0;wx<PC_WIDE_W;wx++) if(wx<PC_WIDE_MARGIN || wx>=PC_WIDE_MARGIN+320) {
-                uint8_t a=0,b=0,s=0,index;
-                if(c.state.regs[1]&0x40u){a=pr_plane_outside(&c.state,line,(int)wx-PC_WIDE_MARGIN,0);b=pr_plane_outside(&c.state,line,(int)wx-PC_WIDE_MARGIN,1);}
-                if(c.state.regs[12]&8u) compose_shaded(priority,&s,&a,&b,c.state.regs[7]&0x3fu,1,&index);
-                else compose_plain(priority,&s,&a,&b,c.state.regs[7]&0x3fu,1,&index);
-                out->wide_rgb[line][wx]=c.palette[index];
-            }
-        }
+        if(out->wide_background)paint(&c,wide_index,out->wide_rgb[line],wide_x,PC_WIDE_W);
         if (width < PC_PICTURE_W)
             memset(rgb + width, 0, (PC_PICTURE_W - width) * sizeof(uint32_t));
 
@@ -446,6 +454,10 @@ void pr_render_kept(const PcFrame *frame, const PrOptions *options, PrMemory *me
         memset(sprite_now, 0, PR_BUFFER_W);
         if ((c.state.regs[1] & 0x40u) && pr_sprites_draw(&c.state, &walk, line + 1, limits, sprite_now) && line < 223)
             out->lines_over++;
+        if(out->wide_background){
+            if(c.state.regs[1]&0x40u)pr_sprites_wide(&c.state,&walk,line+1,wide_shift,options->wide_map,limits,wide_sprite);
+            else memset(wide_sprite,0,sizeof(wide_sprite));
+        }
     }
     memset(out->rgb[224], 0, sizeof(out->rgb) - 224u * sizeof(out->rgb[0]));
     free(order);

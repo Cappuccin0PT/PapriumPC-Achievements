@@ -97,6 +97,7 @@ typedef struct PrWalk {
 void pr_sprites_fetch(const PcVdpState *s, PrWalk *w, int line, PrLimits limits, const PrLanding *landings, unsigned n_landings);
 /* Draws the sprite line buffer from what was read. Returns 1 when the chip's rules cut something on the line. */
 int  pr_sprites_draw(const PcVdpState *s, PrWalk *w, int line, PrLimits limits, uint8_t *buffer);
+void pr_sprites_wide(const PcVdpState *s,const PrWalk *w,int line,int shift,const PrWideMap *map,PrLimits limits,uint8_t *out);
 
 /* ---- planes */
 
@@ -110,6 +111,7 @@ void pr_scroll_columns(const PcVdpState *s, int plane, uint16_t *scroll_columns)
 /* Draws one plane's line buffer. */
 void pr_plane_a_line(const PcVdpState *s, int line, unsigned scroll, const uint16_t *scroll_columns, uint8_t *buffer);
 void pr_plane_b_line(const PcVdpState *s, int line, unsigned scroll, const uint16_t *scroll_columns, uint8_t *buffer);
-uint8_t pr_plane_outside(const PcVdpState *s,int line,int x,int plane);
+int pr_world_layout(const PcVdpState *s,const PrWideMap *map,int *shift);
+uint8_t pr_plane_world(const PcVdpState *s,const PrWideMap *map,int line,int x,int plane,int shift);
 
 #endif /* PR_LOCAL_H */

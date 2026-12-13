@@ -228,7 +228,7 @@ static void export_scene(void)
 
 static void render(PrLimits limits)
 {
-    PrOptions o;
+    PrOptions o={0};
     o.limits = limits;
     o.want_layer = 1;
     if (limits == PR_LIMITS_CART)
@@ -896,7 +896,7 @@ static void test_h32(void)
     want_colour(42, 200, 0, "the 17th sprite");
     want_colour(62, 200, 0, "past 32 cells");
     {
-        PrOptions o = {PR_LIMITS_NONE, 0, 0};
+        PrOptions o = {PR_LIMITS_NONE, 0, 0, NULL};
         pr_render(&frame, &o, &picture2);
         n_checks++;
         if (memcmp(picture.rgb, picture2.rgb, sizeof(picture.rgb)))
@@ -1084,7 +1084,7 @@ static void test_memory(void)
 {
     static const uint8_t rows[8] = { 1, 2, 3, 4, 5, 6, 7, 8 };
     static PrMemory memory;
-    PrOptions cart = {PR_LIMITS_CART, 0, 0};
+    PrOptions cart = {PR_LIMITS_CART, 0, 0, NULL};
     unsigned i, n = 1;
     memset(&memory, 0, sizeof(memory));
     scene_start("memory_first");
@@ -1121,7 +1121,7 @@ static void test_memory(void)
 static void test_pure(void)
 {
     static PcVdpState copy;
-    PrOptions cart = {PR_LIMITS_CART, 1, 0}, none = {PR_LIMITS_NONE, 1, 0};
+    PrOptions cart = {PR_LIMITS_CART, 1, 0, NULL}, none = {PR_LIMITS_NONE, 1, 0, NULL};
     scene_start("pure");
     tile_solid(1, 1);
     sprite(0, 10, 0, 1, 1, 1, 100);

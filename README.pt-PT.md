@@ -1,4 +1,4 @@
-> **ALPHA 7.5:** ZIP portátil para testes com RecompLauncher. Easy Setup, o mesmo menu de arranque,
+> **ALPHA 7.6:** ZIP portátil para testes com RecompLauncher. Easy Setup, o mesmo menu de arranque,
 > dados em `recompdata` e SDK de conquistas integrado. As 51 regras continuam **por testar em jogo**;
 > esta versão envia apenas resultados Casual. A entrada no catálogo foi aceite; a lista online ainda
 > precisa de testes e aprovação. Ver [guia de integração](docs/RECOMPLAUNCHER.md).
@@ -8,7 +8,7 @@
 
 <a href="https://recomplauncher.com/game/papriumpc-achievements"><picture><source media="(prefers-color-scheme: dark)" srcset="https://recomplauncher.com/assets/press/launcher/badge-light.svg"><img alt="Get it on RecompLauncher" src="https://recomplauncher.com/assets/press/launcher/badge-dark.svg" height="48"></picture></a>
 
-**Versão: ALPHA 7.5 — experimental e incompleta.**
+**Versão: ALPHA 7.6 — experimental e incompleta.**
 
 > **As conquistas ainda não foram validadas em jogo.**
 > Podem não desbloquear ou desbloquear incorretamente.
@@ -18,9 +18,9 @@
 
 Launcher Windows e extensão de conquistas locais não oficial, baseada no
 [Paprium on PC de Marsupial Solutions LLC](https://github.com/thekoalakoa/paprium-pc).
-O nome é **PapriumPC-Achievements**. **ALPHA 7.5 é apenas a versão.**
+O nome é **PapriumPC-Achievements**. **ALPHA 7.6 é apenas a versão.**
 
-A ALPHA 7.5 corrige as falhas de Intercom/MTS reproduzidas a partir de um registo de jogo. As cenas finais principais substituem o sinal de boss incorreto; cenas alternativas continuam por confirmar. A reprodução isolada passou, mas falta repetir os testes no jogo e confirmar o envio pelo SDK.
+A ALPHA 7.6 corrige as falhas de Intercom/MTS reproduzidas a partir de um registo de jogo. As cenas finais principais substituem o sinal de boss incorreto; cenas alternativas continuam por confirmar. A reprodução isolada passou, mas falta repetir os testes no jogo e confirmar o envio pelo SDK.
 
 ## Como jogar
 
@@ -28,7 +28,7 @@ A ALPHA 7.5 corrige as falhas de Intercom/MTS reproduzidas a partir de um regist
 2. Abre `Paprium.exe` e seleciona a tua própria ROM suportada (`.bin`, `.md`, `.gen` ou `.smd`). Não precisa de ficar na raiz.
 3. Carrega em Jogar; F10 abre Continuar, Opções e Conquistas. No RecompLauncher, a instalação normal e a configuração fácil abrem este mesmo menu.
 
-A ALPHA 7.5 reutiliza a cópia guardada após atualizações, mesmo sem a ROM externa.
+A ALPHA 7.6 reutiliza a cópia guardada após atualizações, mesmo sem a ROM externa.
 Só Windows nativo foi testado. Linux, Proton, Steam Deck e macOS continuam por testar.
 O projeto está no catálogo RecompLauncher; a lista de 51 conquistas continua em rascunho de teste.
 Ver o [relatório de conformidade](docs/RECOMPLAUNCHER_REPORT.md).
@@ -62,7 +62,7 @@ O SDK RecompLauncher está integrado para testes Casual; a lista online precisa 
 
 ## Estado das conquistas
 
-**Nesta ALPHA 7.5, todas as condições de conquista devem ser consideradas por validar em jogo.**
+**Nesta ALPHA 7.6, todas as condições de conquista devem ser consideradas por validar em jogo.**
 Os testes sintéticos de regras/persistência e as verificações de interface/áudio não substituem uma campanha real.
 Vários marcadores de chefes são provisórios. Rotas, finais, dificuldades, Spinal, Rondo/Arena e o desafio do
 saxofonista precisam de validação completa. A versão distribuída usa ícones simbólicos para as conquistas.
@@ -83,10 +83,10 @@ A ROM não precisa de ficar na raiz. Mantém o nome `pc_port.exe`.
 O teste assistido está nas **Definições → Testing** do jogo no RecompLauncher. Ativa primeiro o teste pessoal do rascunho. Este modo usa progresso separado e ajudas de vida, comprimidos e vidas. Vê [Testing](docs/TESTING.md#assisted-gameplay-qa-alpha-73).
 
 
-## Alterações ALPHA 7.5
+## Alterações ALPHA 7.6
 
-Correções do trono/Spinal após os resultados e da sobrevivência do saxofonista em qualquer fase de Original Mode. Os registos reportados passam na repetição offline; falta confirmar os desbloqueios na nova build em jogo real.
+O panorama passa a ler o mapa completo do primeiro plano e a desenhar as partes dos sprites que ultrapassam a antiga borda. O HUD mantém-se centrado. O fundo distante recebe um zoom proporcional com corte vertical: não é esticado, mas o seu enquadramento muda. A geometria do primeiro plano e as personagens mantêm a escala original.
 
-Os teleportes de teste incluem 8 salas interiores e 8 zonas de entrada. Green Cross e Sanophix Labs deixam de conservar NPCs da zona anterior. Bion Mart usa uma aproximação jogável: o salto direto para a arena ainda apresenta defeitos. Estão disponíveis 42 destinos e duas entradas de homenagem continuam N/A.
+**O 16:9 continua experimental e desligado por defeito.** Ativa em F10 → Opções → Video. Respeita a área preparada da cena; salas estreitas/fixas e efeitos incompatíveis regressam automaticamente a 4:3. Ainda podem existir defeitos específicos de algumas cenas: não é uma garantia de widescreen perfeito em todo o jogo.
 
-**Cenário 16:9 experimental — pode apresentar defeitos visuais.** Ativa em F10 → Opções → Video. Mantém HUD, sprites e área original centrados e mostra nas laterais os tiles já presentes em memória. Podem aparecer partes repetidas, incompletas ou antigas. Não alarga os limites de movimento, colisão ou aparecimento de inimigos. Desligado por defeito; menus e resultados conservam a proporção original.
+As correções de conquistas e os teleportes da 7.5 continuam disponíveis. O renderer não escreve na memória do jogo, nos saves ou no progresso de conquistas.

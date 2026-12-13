@@ -311,7 +311,7 @@ void pc_frontend_draw(void *renderer,const PcPicture *picture,int w,int h)
  SDL_SetRenderDrawBlendMode(owner,SDL_BLENDMODE_BLEND);
  if(!active) {
   if(assisted_test) {fill(12,1032,535,38,0x101018,220);label(24,1038,"ASSISTED QA TEST - SEPARATE PROGRESS",18,PINK,520);}
-  if(wide_background){fill(12,945,1550,33,0x101018,200);label(24,951,words("16:9 EXPERIMENTAL - pode apresentar defeitos visuais","EXPERIMENTAL 16:9 - visual defects may occur"),17,MUTED,1500);}
+  if(wide_background){fill(12,945,1550,33,0x101018,200);label(24,951,words("16:9 EXPERIMENTAL - algumas salas usam 4:3; podem ocorrer defeitos","EXPERIMENTAL 16:9 - some rooms use 4:3; visual defects may occur"),17,MUTED,1500);}
   if(assisted_test&&qa_status[0]) {fill(12,989,1230,39,0x101018,220);label(24,995,qa_status,19,WHITE,1200);}
   if(SDL_GetTicks64()<notice_until&&notice_index<definition_count) {
    size_t n=notice_index;
@@ -375,7 +375,7 @@ void pc_frontend_draw(void *renderer,const PcPicture *picture,int w,int h)
   for(size_t i=0;i<definition_count;i++) {const PcAchievementRecord *r=profile?pc_achievements_find(profile,definitions[i].id):NULL;if(r&&r->unlocked_at)unlocked++;}
   label(675,120,words("Conquistas","Achievements"),58,WHITE,0);
   snprintf(text,sizeof(text),"%u / %u %s",unlocked,(unsigned)definition_count,words("desbloqueadas","unlocked"));label(680,201,text,30,MUTED,0);
-  label(1120,208,words("ALPHA 7.5 · Conquistas por testar em jogo","ALPHA 7.5 · Achievements unverified in real play"),22,PINK,680);
+  label(1120,208,words("ALPHA 7.6 · Conquistas por testar em jogo","ALPHA 7.6 · Achievements unverified in real play"),22,PINK,680);
   fill(680,251,1110,4,0x413b46,255);if(definition_count)fill(680,251,(int)(1110*unlocked/definition_count),4,PINK,255);
   for(int slot=0;slot<6;slot++) {
    size_t n=(size_t)ach_page*6+slot;if(n>=definition_count)break;
@@ -440,7 +440,7 @@ void pc_frontend_draw(void *renderer,const PcPicture *picture,int w,int h)
  }
  if(page==ABOUT) {
   label(675,135,words("Sobre este projeto","About this project"),58,WHITE,0);
-  label(680,220,words("ALPHA 7.5 · Conquistas ainda por testar em jogo","ALPHA 7.5 · Achievements unverified in real play"),24,PINK,1100);
+  label(680,220,words("ALPHA 7.6 · Conquistas ainda por testar em jogo","ALPHA 7.6 · Achievements unverified in real play"),24,PINK,1100);
   label(680,270,"Made by Marsupial Solutions LLC:",35,WHITE,1000);
   label(680,332,"bJam, Freya, Isa, Spec and Koalakoa.",34,WHITE,1000);
   label(680,438,"Copyright (C) 2026 Marsupial Solutions LLC.",28,MUTED,1050);
@@ -691,7 +691,7 @@ int pc_frontend_bootstrap(int *argc,char ***argv)
    return 2;
   }
   FILE *done=_wfopen(marker,L"wb");if(!done)return 2;
-  int written=fputs("PapriumPC-Achievements ALPHA 7.5\n",done)>=0;
+  int written=fputs("PapriumPC-Achievements ALPHA 7.6\n",done)>=0;
   if(fclose(done)||!written) {DeleteFileW(marker);return 2;}
   int unchanged=recorded&&GetFileAttributesExW(record,GetFileExInfoStandard,&after)&&
    before.nFileSizeHigh==after.nFileSizeHigh&&before.nFileSizeLow==after.nFileSizeLow&&

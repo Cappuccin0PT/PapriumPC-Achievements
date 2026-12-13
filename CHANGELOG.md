@@ -1,5 +1,14 @@
 # Changelog
 
+## ALPHA 7.6
+
+- Replace VRAM side stitching with a read-only source-map panorama. Read complete foreground cells from the cartridge workspace outside the old viewport; retain canonical VDP cells inside it for live edits.
+- Reproject world sprites and extend their clip; keep the supported image's reserved HUD tiles centered. Preserve cart/no-limit presentation options and original renderer output.
+- Reframe finite distant backgrounds with uniform zoom and vertical crop, avoiding unprepared side cells without aspect stretching. This changes backdrop framing.
+- Respect scene camera envelopes and opaque map padding. Keep narrow/fixed rooms and unsupported column-scroll/window/256px modes in their original view. Experimental notice and Off default remain.
+- Add standalone --widescreen and diagnostic --dump-wide snapshots. Canonical screenshots/hashes stay unchanged; separate *_wide.ppm shots expose the panorama.
+- Preserve game state, saves, credits and achievement IDs/rules. No universal defect-free or complete campaign validation is claimed.
+
 ## ALPHA 7.5
 
 - Preserve observed successful route context through loader/title throne commits, fixing first_throne and Low Levels Spinal. Baseline loaded progress as before.

@@ -277,6 +277,11 @@ const uint8_t *pc_cart_low(uint32_t *ram_bytes)
         *ram_bytes = BUS_RAM_END;
     return (const uint8_t *)hb.ram;
 }
+const uint8_t *pc_cart_workspace(uint32_t *bytes)
+{
+    if(bytes)*bytes=BRD_WORKSPACE_BYTES;
+    return hb.workspace;
+}
 
 static inline void fw_run_to(uint64_t t)
 {

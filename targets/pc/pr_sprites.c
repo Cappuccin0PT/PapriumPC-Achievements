@@ -404,3 +404,33 @@ int pr_sprites_draw(const PcVdpState *s, PrWalk *w, int line, PrLimits limits, u
         draw_cart(s, w, buffer);
     return w->over;
 }
+
+/* A presentation-only projection of fetched records. It never advances the
+   hardware walk or changes its memory. Keep the supported game's reserved HUD
+   tile block centered while world sprites follow the same projection as the
+   foreground, including portions outside the old 320-pixel clip. */
+void pr_sprites_wide(const PcVdpState *s,const PrWalk *w,int line,int shift,const PrWideMap *map,PrLimits limits,uint8_t *out)
+{
+    PrRecord free_records[128];unsigned count=w->found;
+    const PrRecord *records=w->fetched;
+    if(limits==PR_LIMITS_NONE){
+        unsigned base=(s->regs[5]&126u)<<9,link=0;uint32_t visited[4]={1,0,0,0};count=0;
+        for(unsigned k=0;k<128;k++){
+            const uint8_t *e=&s->vram[base+link*8u];unsigned y=((unsigned)e[0]<<8|e[1])&511u;
+            unsigned size=e[2]&15u,next=e[3]&127u,offset=((unsigned)line+128u-y)&511u;
+            if(offset<((size&3u)+1u)*8u)fill_record(&free_records[count++],(unsigned)e[4]<<8|e[5],(unsigned)e[6]<<8|e[7],size,offset);
+            if(!next || (visited[next>>5]>>(next&31u)&1u))break;
+            visited[next>>5]|=1u<<(next&31u);link=next;
+        }
+        records=free_records;
+    }
+    unsigned cells=limits==PR_LIMITS_NONE?512u:40u;int masked=0,seen=0;
+    memset(out,0,PC_WIDE_W);
+    for(unsigned i=0;i<count;i++) {
+        PrRecord r=records[i];
+        if(!r.x){if(seen)masked=1;}else seen=1;
+        unsigned inset=(r.tile>=map->hud_first && r.tile<map->hud_last)?PC_WIDE_MARGIN:(unsigned)shift;
+        r.x=(uint16_t)((r.x+inset)&511u);
+        draw_record(s->vram,&r,&cells,masked,out,PC_WIDE_W);
+    }
+}
