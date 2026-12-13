@@ -138,3 +138,45 @@ actor-health/progress preservation and SDK behavior. Isolated headless probes
 of the production travel module loaded all 34 enabled destinations without a
 fatal halt, in normalized Original fixtures. These probes are not live human
 campaign tests and do not prove each secret entrance or unlock works.
+
+## ALPHA 7.5 corrections and experimental 16:9
+
+The reported Mid/Low throne traces commit occupancy in state 1, AFTER state 20
+results and state 17 loading, with the terminal scene retained and section N.
+The observer now keeps the observed winning route context for that transition.
+It does not award loaded throne bits without an observed eligible result.
+Offline replay of the user's Mid/Low samples recognizes first_throne and the
+Low Levels Spinal objective. The Sky Spa trace recognizes sax_pacifist: any
+Original stage with a live sax encounter and no observed death is supported.
+An old actor from a prior stage's retained callback cannot start this challenge.
+These are offline regressions; new live unlock/delivery tests remain pending.
+
+Travel now waits for a callback belonging to the DESTINATION stage, then 60
+live frames. It retires stale NPC IDs, collision/sprite links and temporary
+room references before the room initializer runs. It preserves actual player
+slots (using the game's first-NPC index), HP and save/world progress flags.
+Green Cross and Sanophix Labs passed isolated movement-input probes. Bion Mart
+still has broken direct-arena graphics/spawns, so the boss target deliberately
+loads its safe approach (043DB2); complete that segment to reach the encounter.
+
+There are 42 enabled destinations: 23 direct boss arenas, the Bion Mart approach,
+8 secret INTERIORS, their 8 outside search segments and 2 recruitment encounters.
+Two tribute entrances are still N/A. Interior initializers set entry flags via
+the game itself; fresh observed entry edges wait for the real-input gate instead
+of being lost during the first second. Move after arriving. Existing flag bits
+stay historical: use a fresh in-game slot for an unused secret/recruit trial.
+All 42 targets loaded without fatal halts in isolated normalized-Original probes;
+movement was additionally checked for Bion approach, Green Cross, Labs and two
+interiors. This does not certify every fight, secret exit or online unlock.
+
+Enable optional 16:9 under F10 > Options > Video, or RecompLauncher Video settings.
+It is OFF by default and explicitly labeled experimental: VISUAL DEFECTS MAY OCCUR.
+It extends only resident plane tiles into the sides. The canonical 320-pixel
+picture (HUD, sprites and game image) remains centered and unchanged. Menus,
+results and 256-pixel scenes keep their viewport. No game camera, collision,
+object-spawn or movement limit is widened. Resident maps can repeat, pop or show
+stale/incomplete tiles outside the game viewport. This is not a full native
+widescreen gameplay patch. Disable it for normal rendering/comparison.
+Synthetic renderer tests check an identical center, resident side tiles, untouched
+input state and the 256-pixel exclusion. Native F10 travel with 16:9 also boots,
+loads Intercom, preserves user data and blocks scripted-fixture unlocks.

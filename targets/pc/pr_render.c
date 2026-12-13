@@ -354,6 +354,7 @@ void pr_render_kept(const PcFrame *frame, const PrOptions *options, PrMemory *me
     out->lines_over = 0;
     out->width = (c.state.regs[12] & 1u) ? 320 : 256;
     out->height = 224;
+    out->wide_background = options && options->wide_background && out->width==320;
     if (want_layer)
         memset(out->sprite_layer, 0, sizeof(out->sprite_layer));
 
@@ -425,6 +426,16 @@ void pr_render_kept(const PcFrame *frame, const PrOptions *options, PrMemory *me
             apply_landing(&c, &landings[i]);
         }
         paint(&c, line_index, rgb, x, width);
+        if(out->wide_background) {
+            memcpy(out->wide_rgb[line]+PC_WIDE_MARGIN,rgb,320*sizeof(*rgb));
+            for(unsigned wx=0;wx<PC_WIDE_W;wx++) if(wx<PC_WIDE_MARGIN || wx>=PC_WIDE_MARGIN+320) {
+                uint8_t a=0,b=0,s=0,index;
+                if(c.state.regs[1]&0x40u){a=pr_plane_outside(&c.state,line,(int)wx-PC_WIDE_MARGIN,0);b=pr_plane_outside(&c.state,line,(int)wx-PC_WIDE_MARGIN,1);}
+                if(c.state.regs[12]&8u) compose_shaded(priority,&s,&a,&b,c.state.regs[7]&0x3fu,1,&index);
+                else compose_plain(priority,&s,&a,&b,c.state.regs[7]&0x3fu,1,&index);
+                out->wide_rgb[line][wx]=c.palette[index];
+            }
+        }
         if (width < PC_PICTURE_W)
             memset(rgb + width, 0, (PC_PICTURE_W - width) * sizeof(uint32_t));
 

@@ -21,8 +21,11 @@ typedef struct PcAchievementGame {
     unsigned stage, frames, input_seen, armed, cleared, boss_seen;
     unsigned min_difficulty, flags_before, thrones_before, baseline;
     uint32_t world_flags_before;
+    uint32_t secret_edges;
     unsigned sax_seen, sax_failed;
     unsigned low_thrones_before, arena_before;
+    unsigned throne_result_stage, throne_result_mask, throne_result_low;
+    uint32_t throne_result_scene;
     unsigned path[40], path_count;
     char pending[16][PC_ACH_ID_MAX + 1];
     unsigned pending_count;

@@ -1,4 +1,4 @@
-# RecompLauncher support report — ALPHA 7.4
+# RecompLauncher support report — ALPHA 7.5
 
 ## ALPHA 7.3 update
 
@@ -153,6 +153,8 @@ Launcher and achievements by Cappuccin0PT.
   returning to normal mode, and unchanged real user files. Full assisted fights,
   online draft delivery and all-route campaign behavior remain to be tested.
 
-## ALPHA 7.4 travel
+## ALPHA 7.5 travel
 
-Optional isolated F10 teleports are reported as qa_teleport/Casual. No SDK events are fired by travel itself. Only a later observed rule can emit an event. The normal profile, manifests/save mappings and all 51 event IDs remain unchanged. See docs/TESTING.md for native probe coverage and limits.
+Optional isolated F10 teleports are reported as qa_teleport/Casual. No SDK events are fired by travel itself. Only a later observed rule can emit an event. The normal profile, save mappings and all 51 event IDs remain unchanged. See docs/TESTING.md for native probe coverage and limits.
+
+ALPHA 7.5 adds an Off-by-default experimental 16:9 scenery setting to the manifest. The draft keeps all stable IDs and accepts 0.7.5-alpha; its sax description now matches any Original stage. The website draft is a separate submission and has not been edited by these source changes.

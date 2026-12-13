@@ -26,6 +26,7 @@
 
 #include "pc_config.h"
 #include "pc_filter.h"
+#include "pc_frame.h"
 
 /* The shaders folder's files, made into C text by pc_build.py at build time. */
 extern const char *const pc_shader_files[];
@@ -170,7 +171,7 @@ typedef struct Program {
 static Program programs[PC_LOOKS];
 static GLuint picture_texture, vertex_buffer, preset_texture, preset_framebuffer;
 static int picture_w, picture_h, preset_w, preset_h;
-static uint32_t picture_rgba[240 * 320];
+static uint32_t picture_rgba[240 * PC_WIDE_W];
 
 int pc_filter_gl_start(char *why, size_t size)
 {
@@ -936,7 +937,7 @@ int pc_filter_gl_draw(int look, const uint32_t *rgb, int stride, int pw, int ph,
         snprintf(why, size, "OpenGL is not ready");
         return -1;
     }
-    if (pw < 1 || ph < 1 || pw > 320 || ph > 240 || w < 1 || h < 1) {
+    if (pw < 1 || ph < 1 || pw > (int)PC_WIDE_W || ph > 240 || w < 1 || h < 1) {
         snprintf(why, size, "a picture or place of a size the looks do not take");
         return -1;
     }

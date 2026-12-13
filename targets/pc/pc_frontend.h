@@ -19,6 +19,8 @@ void pc_frontend_bind(PcAchievements *profile);
 void pc_frontend_model_ready(void);
 void pc_frontend_notice(unsigned index);
 int pc_frontend_side_overlay(void);
+int pc_frontend_widescreen(void);
+void pc_frontend_toggle_widescreen(void);
 void pc_frontend_toggle_side_overlay(void);
 void pc_frontend_draw_sides(void *renderer, int width, int height, int game_x, int game_width, int top);
 int pc_frontend_event(const void *event, int menu_key);

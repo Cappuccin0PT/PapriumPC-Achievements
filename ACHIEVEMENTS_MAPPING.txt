@@ -120,10 +120,10 @@ Intercom, Bion Mart, Ice Factory, Central Park, Green Cross, Blue Bar and Sky Sp
 An isolated SCRIPTED test run on Central Park actually spawned ID 74 with
 positive health (40 then 30). It did not use the player's save/profile for writes
 and could not earn achievements. This confirms identity/health, not full survival.
-sax_pacifist targets Central Park only, matching the user's supplied screenshot.
+ALPHA 7.5: sax_pacifist supports any observed Original stage with a sax encounter.
 Observe ID 74 alive during the attempt; reject any observed zero/negative health;
-award at stage-10 successful results. All co-op actors are scanned. No encounter,
-failure, another stage, cheats or scripted input cannot grant the challenge.
+award at the same stage's successful results. All co-op actors are scanned. No encounter,
+failure, stale prior-stage actors, cheats or scripted input cannot grant the challenge.
 Frame sampling assumes the death state is observable; extremely short transitions
 still need real-play confirmation. Natural off-screen disappearance alone is not
 treated as death. Completing a short alternate route still follows stage results.
@@ -156,3 +156,11 @@ It is called only with the isolated test profile active and a live Original
 player. The normal profile cannot enable it. Observer/path baselines reset at
 both travel boundaries; the SDK reports qa_teleport as Casual. Mappings are
 interface facts, not copied ROM instruction sequences. See docs/TESTING.md.
+
+ALPHA 7.5: Throne occupancy can commit after results in state 1, following state
+17. Retain the winning stage/scene and prior masks only from an armed observed
+main route result (6/13/18); match its terminal scene and next section N before
+accepting the later edge. A fresh Low throne after stage 13 also earns Spinal.
+QA travel additionally retires old-room NPC metadata before initialization;
+player slots and all HP/save flags are preserved. Fresh secret-entry edges are
+retained until live input eligibility opens; loaded flags are still historical.

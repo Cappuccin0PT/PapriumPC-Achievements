@@ -38,6 +38,20 @@ static inline void draw_tile(uint8_t *dst, const uint8_t *vram, unsigned entry, 
     }
 }
 
+/* Outside the console viewport only: sample already resident map cells.
+   No game camera, object spawn, window/HUD or collision state is changed.
+   The game may leave stale cells here; this is intentionally experimental. */
+uint8_t pr_plane_outside(const PcVdpState *s,int line,int x,int plane)
+{
+    unsigned w=plane_cells[s->regs[16]&3u],h=plane_cells[(s->regs[16]>>4)&3u];
+    unsigned sx=(unsigned)(x-(int)pr_h_scroll(s,line,plane));
+    unsigned sy=(unsigned)line+s->vsram[plane];
+    unsigned base=plane?((s->regs[4]&7u)<<13):((s->regs[2]&0x38u)<<10);
+    unsigned entry=pr_word(s->vram,base+(((sy>>3)&(h-1))*w+((sx>>3)&(w-1)))*2);
+    uint8_t pixels[8];draw_tile(pixels,s->vram,entry,sy&7u);
+    return pixels[sx&7u];
+}
+
 unsigned pr_h_scroll(const PcVdpState *s, int line, int plane)
 {
     /* By register 11: one word for the whole plane; the first eight lines' words repeating; a word per cell; a word per line */

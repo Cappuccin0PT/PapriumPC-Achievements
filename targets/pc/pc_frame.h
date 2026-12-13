@@ -186,7 +186,11 @@ typedef enum PrLimits {
 typedef struct PrOptions {
     PrLimits limits;
     int      want_layer;    /* 1: also fill PcPicture.sprite_layer, for tests */
+    int      wide_background; /* experimental VRAM-only scenery extension */
 } PrOptions;
+
+#define PC_WIDE_W 426u
+#define PC_WIDE_MARGIN 53u
 
 typedef struct PcPicture {
     uint16_t width;         /* 320 or 256 */
@@ -194,6 +198,8 @@ typedef struct PcPicture {
     uint32_t rgb[PC_PICTURE_H][PC_PICTURE_W];   /* 0x00RRGGBB, the levels of the chip's colour output on the Pocket core */
     uint8_t  sprite_layer[PC_PICTURE_H][PC_PICTURE_W];  /* priority, palette and colour bits of the sprite line buffer: pppcccc, 0 where none */
     uint32_t lines_over;    /* lines where the chip's rules cut something; counted in both modes */
+    int wide_background;
+    uint32_t wide_rgb[PC_PICTURE_H][PC_WIDE_W];
 } PcPicture;
 
 /* Draws one picture. frame is not changed. */

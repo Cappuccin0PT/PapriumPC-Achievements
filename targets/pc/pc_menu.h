@@ -52,7 +52,8 @@ enum {
     PC_MENU_DO_ATTRACT,         /* flipped */
     PC_MENU_DO_THREE_PLAYERS,   /* flipped */
     PC_MENU_DO_ACHIEVEMENTS,    /* local achievements page: category in arg */
-    PC_MENU_DO_SIDE_OVERLAY     /* frontend's optional side artwork */
+      PC_MENU_DO_SIDE_OVERLAY,    /* frontend's optional side artwork */
+      PC_MENU_DO_WIDESCREEN
 };
 
 /* An item's look. */

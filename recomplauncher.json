@@ -352,6 +352,29 @@
           }
         }
       ]
+    },
+    {
+      "id": "widescreen",
+      "label": "16:9 scenery (experimental - may have visual defects)",
+      "group": "Video",
+      "in": "ui",
+      "defaults": {
+        "widescreen": "off"
+      },
+      "choices": [
+        {
+          "label": "Off - original viewport",
+          "set": {
+            "widescreen": "off"
+          }
+        },
+        {
+          "label": "On - experimental scenery sides; HUD centered",
+          "set": {
+            "widescreen": "on"
+          }
+        }
+      ]
     }
   ],
   "saves": [

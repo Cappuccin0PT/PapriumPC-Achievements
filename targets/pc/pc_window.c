@@ -44,6 +44,11 @@ static int small_w, large_w, large_h;
 static int shape, hidden, fullscreen, wants_readback;
 #define SQUARE (shape == PC_SHAPE_SQUARE)
 static const PcPicture *last_picture;
+static int view_width(const PcPicture *p){return p->wide_background?PC_WIDE_W:p->width;}
+static const uint32_t *view_pixels(const PcPicture *p){return p->wide_background?&p->wide_rgb[0][0]:&p->rgb[0][0];}
+static int view_stride(const PcPicture *p){return p->wide_background?PC_WIDE_W:PC_PICTURE_W;}
+static void wide_place(int out_w,int out_h,SDL_Rect *r){r->w=out_w;r->h=out_w*9/16;if(r->h>out_h){r->h=out_h;r->w=out_h*16/9;}r->x=(out_w-r->w)/2;r->y=(out_h-r->h)/2;}
+
 static int vsync_on, vsync_dropped;
 static int vsync_refused;             /* a test: the renderer refuses to switch vsync */
 static int vsync_slow;                /* a test: each switch of vsync takes 300 ms in the renderer */
@@ -310,6 +315,7 @@ static int large_for(int w, int h)
 /* The largest height that is a whole multiple of the lines and fits, with its width for the shape. A window smaller than one multiple gets a plain fit, whatever it costs. */
 static void place(int picture_w, int out_w, int out_h, SDL_Rect *r)
 {
+    if(picture_w==PC_WIDE_W){wide_place(out_w,out_h,r);return;}
     int k = out_h / LINES;
     if (shape == PC_SHAPE_CORRECTED || shape == PC_SHAPE_ORIGINAL) {
         /* The Pocket core's shapes. The frame that must fit is the 320 pixel line's: square pixels for corrected, 64:49 for original, whose width at k
@@ -345,6 +351,7 @@ static void place(int picture_w, int out_w, int out_h, SDL_Rect *r)
    the middle of that width, as place does. */
 static void fill_place(int picture_w, int out_w, int out_h, SDL_Rect *r)
 {
+    if(picture_w==PC_WIDE_W){wide_place(out_w,out_h,r);return;}
     int frame_w;
     if (shape == PC_SHAPE_CORRECTED || shape == PC_SHAPE_ORIGINAL) {
         /* The Pocket core's shapes, as place gives them: the 320 pixel line's frame fills the height, or the width when that is the narrower. */
@@ -382,11 +389,11 @@ static int draw_look(const PcPicture *p, int out_w, int out_h, int top)
 {
     SDL_Rect r;
     char why[400], text[700];
-    fill_place(p->width, out_w, out_h - top, &r);
+    fill_place(view_width(p), out_w, out_h - top, &r);
     r.y += top;
     if (look == PC_LOOK_SHARP) {
-        int across = (r.w + p->width - 1) / p->width, down = (r.h + LINES - 1) / LINES;
-        if (large_for(p->width * across, LINES * down) != 0)
+        int across = (r.w + view_width(p) - 1) / view_width(p), down = (r.h + LINES - 1) / LINES;
+        if (large_for(view_width(p) * across, LINES * down) != 0)
             return -1;
         SDL_SetRenderTarget(renderer, large_texture);
         SDL_RenderCopy(renderer, small_texture, NULL, NULL);
@@ -401,7 +408,7 @@ static int draw_look(const PcPicture *p, int out_w, int out_h, int top)
     SDL_SetRenderTarget(renderer, draw_target);
     SDL_RenderClear(renderer);
     SDL_RenderFlush(renderer);
-    if (pc_filter_gl_draw(look, &p->rgb[0][0], PC_PICTURE_W, p->width, LINES, r.x, r.y, r.w, r.h, out_h, draw_target != NULL, frames_drawn, why, sizeof(why)) == 0)
+    if (pc_filter_gl_draw(look, view_pixels(p), view_stride(p), view_width(p), LINES, r.x, r.y, r.w, r.h, out_h, draw_target != NULL, frames_drawn, why, sizeof(why)) == 0)
         return 0;
     snprintf(text, sizeof(text), "The filter %s stopped working (%s), so the picture is drawn as with off.", pc_window_filter_label(), why);
     set_note(text);
@@ -417,24 +424,24 @@ static void draw(const PcPicture *p, int out_w, int out_h, int top)
     /* UI and notification drawing change SDL's draw colour. Every game clear
        must explicitly restore opaque black, including intermediate targets. */
     SDL_SetRenderDrawColor(renderer, 0, 0, 0, 255);
-    if (small_for(p->width))
+    if (small_for(view_width(p)))
         return;
-    SDL_UpdateTexture(small_texture, NULL, p->rgb, (int)sizeof(p->rgb[0]));
+    SDL_UpdateTexture(small_texture, NULL, view_pixels(p), view_stride(p)*4);
     last_used_large = 0;
     if (look != PC_LOOK_OFF && draw_look(p, out_w, out_h, top) == 0)
         return;
-    place(p->width, out_w, out_h - top, &place_rect);
+    place(view_width(p), out_w, out_h - top, &place_rect);
     place_rect.y += top;
-    if (place_rect.w % p->width == 0 && place_rect.h % LINES == 0) {
+    if (place_rect.w % view_width(p) == 0 && place_rect.h % LINES == 0) {
         SDL_SetRenderTarget(renderer, draw_target);
         SDL_RenderClear(renderer);
         SDL_RenderCopy(renderer, small_texture, NULL, &place_rect);
         return;
     }
     {
-        int kw = (place_rect.w + p->width - 1) / p->width;
+        int kw = (place_rect.w + view_width(p) - 1) / view_width(p);
         int kh = (place_rect.h + LINES - 1) / LINES;
-        if (large_for(p->width * kw, LINES * kh) == 0) {
+        if (large_for(view_width(p) * kw, LINES * kh) == 0) {
             SDL_SetRenderTarget(renderer, large_texture);
             SDL_RenderCopy(renderer, small_texture, NULL, NULL);
             SDL_SetRenderTarget(renderer, draw_target);

@@ -5,6 +5,8 @@ int pc_frontend_enabled(void){return 0;}
 int pc_frontend_active(void){return 0;}
 int pc_frontend_started(void){return 1;}
 int pc_frontend_assisted_test(void){return 0;}
+int pc_frontend_widescreen(void){return 0;}
+void pc_frontend_toggle_widescreen(void){}
 int pc_frontend_take_qa_jump(unsigned *d){(void)d;return -1;}
 void pc_frontend_qa_status(const char *s){(void)s;}
 void pc_frontend_toggle(void){}

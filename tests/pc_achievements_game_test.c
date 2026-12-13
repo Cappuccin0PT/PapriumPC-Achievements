@@ -28,7 +28,8 @@ static PcAchievementSample play(unsigned stage, unsigned difficulty)
     unsigned n;
     memset(&s, 0, sizeof(s));
     s.stage = stage; s.difficulty = difficulty; s.state = 6;
-    s.player_active = s.human_input = 1;
+    static const uint32_t entry[]={0x39588,0x3b05c,0x3ec06,0x4328c,0x45552,0x47e1c,0x4b1f8,0x4d51c,0x4f3f6,0x5248a,0x561dc,0x579f4,0x5aff2,0x5d74a,0x5f324,0x61858,0x633e6,0x64e92,0x6765a,0x69800,0x6c0c2,0x6e224,0x71c40,0x73f28};
+    s.scene=entry[stage-1];s.player_active = s.human_input = 1;
     for (n = 0; n < 60; ++n) pc_achievements_game_frame(&game, &s, ++clock_tick);
     return s;
 }
@@ -271,6 +272,25 @@ int main(int argc, char **argv)
         pc_achievements_game_frame(&game,&s,++clock_tick); assert(!unlocked("secret_block"));
         pc_achievements_close(&profile);
     }
+    open_profile(argv[1], "delayed_mid_throne");s=play(6,0);clear(&s);
+    s.state=17;s.substage=6;pc_achievements_game_frame(&game,&s,++clock_tick);
+    s.state=1;s.stage=1;s.thrones=8;pc_achievements_game_frame(&game,&s,++clock_tick);
+    assert(unlocked("first_throne")&&!unlocked("recruit_spinal"));pc_achievements_close(&profile);
+    open_profile(argv[1], "delayed_low_throne");s=play(13,0);clear(&s);
+    s.state=17;s.substage=13;pc_achievements_game_frame(&game,&s,++clock_tick);
+    s.state=1;s.stage=1;s.thrones=s.low_thrones=8;pc_achievements_game_frame(&game,&s,++clock_tick);
+    assert(unlocked("first_throne")&&unlocked("recruit_spinal"));pc_achievements_close(&profile);
+    open_profile(argv[1], "loaded_throne_no_result");s=play(6,0);
+    s.state=1;s.stage=1;s.substage=6;s.thrones=8;s.scene=0x49e96;
+    pc_achievements_game_frame(&game,&s,++clock_tick);assert(!unlocked("first_throne"));pc_achievements_close(&profile);
+    open_profile(argv[1], "room_entry_before_input_gate");s=play(1,0);pc_achievements_game_reset(&game);
+    s.scene=0x3aa64;s.flags=0;s.human_input=0;pc_achievements_game_frame(&game,&s,++clock_tick);
+    s.flags=0x100;pc_achievements_game_frame(&game,&s,++clock_tick);assert(!unlocked("secret_block"));
+    s.human_input=1;for(k=0;k<60;k++)pc_achievements_game_frame(&game,&s,++clock_tick);
+    assert(unlocked("secret_block"));pc_achievements_close(&profile);
+    for(unsigned stage=16;stage<=20;stage+=4){char id[40];snprintf(id,sizeof(id),"sax_survival_stage_%u",stage);
+        open_profile(argv[1],id);s=play(stage,2);s.sax_alive=1;pc_achievements_game_frame(&game,&s,++clock_tick);
+        clear(&s);assert(unlocked("sax_pacifist"));pc_achievements_close(&profile);}
     open_profile(argv[1], "sax_survives"); s=play(10,2); s.sax_alive=1;
     pc_achievements_game_frame(&game,&s,++clock_tick);
     s.sax_alive=0; s.state=18; pc_achievements_game_frame(&game,&s,++clock_tick);

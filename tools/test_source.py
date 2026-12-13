@@ -22,6 +22,7 @@ run([sys.executable, root / 'tests/test_recomp.py'])
 with tempfile.TemporaryDirectory(prefix='paprium-source-checks-') as scratch:
     folder = Path(scratch)
     for name, sources in [
+        ('widescreen', ['tests/pc_widescreen_test.c','targets/pc/pr_render.c','targets/pc/pr_planes.c','targets/pc/pr_sprites.c']),
         ('qa', ['targets/pc/pc_qa.c', 'tests/pc_qa_test.c']),
         ('audio', ['tests/pc_audio_test.c']),
         ('menu', ['tests/pc_menu_test.c', 'targets/pc/pc_menu.c', 'targets/pc/pc_font.c']),

@@ -9,21 +9,27 @@ static unsigned r(unsigned a){return ram[a^1];}
 int main(void)
 {
  PcQa q;size_t n;const PcQaDestination *d=pc_qa_destinations(&n);
- assert(n==36);pc_qa_init(&q);memcpy(before,ram,sizeof(ram));
+ assert(n==44);pc_qa_init(&q);memcpy(before,ram,sizeof(ram));
  assert(!pc_qa_request(&q,1,0,0));assert(!pc_qa_request(&q,999,0,1));
  assert(!pc_qa_request(&q,1,4,1));assert(!pc_qa_request(&q,32,0,1));
  assert(pc_qa_request(&q,1,2,1));assert(!pc_qa_frame(&q,ram,1));
  assert(!memcmp(before,ram,sizeof(ram))); /* no menu/demo mutation */
- b(0x98dc,6);b(0x98e2,1);b(0x98ec,1);b(0x8711,1);
+ b(0x9903,2);b(0x98dc,6);b(0x98e2,1);b(0x98ec,1);b(0x8711,1);
  memcpy(before,ram,sizeof(ram));assert(!pc_qa_frame(&q,ram,1));assert(!memcmp(before,ram,sizeof(ram)));
  b(0x98ec,0);b(0x98e8,0x12);b(0x98e9,0x34);b(0x8109,0x40);b(0x8798,0x12);b(0x8799,0x34);
  assert(pc_qa_frame(&q,ram,1)==1);assert(r(0x98dc)==17&&r(0x98e2)==2&&r(0x98ed)==3);
  assert(r(0x98e8)==0x12&&r(0x98e9)==0x34&&r(0x8109)==0x40); /* progress untouched */
- b(0x98dc,6);b(0x9a24,0);b(0x9a25,3);b(0x9a26,0x95);b(0x9a27,0x88);
+ b(0x98dc,6);b(0x9a24,0);b(0x9a25,3);b(0x9a26,0xb0);b(0x9a27,0x5c);
+ b(0x9a26,0x95);b(0x9a27,0x88);
+ for(unsigned i=0;i<180;i++)assert(!pc_qa_frame(&q,ram,1));
+ assert(q.frames==0);
+ b(0x9a26,0xb0);b(0x9a27,0x5c);
+ b(0x9903,4);b(0x8811,2);b(0x8911,3);b(0x8a11,74);b(0x8a99,40);
  b(0x98dc,17);for(unsigned i=0;i<30;i++)assert(!pc_qa_frame(&q,ram,1));assert(q.frames==0);b(0x98dc,6);
- for(unsigned i=0;i<179;i++)assert(!pc_qa_frame(&q,ram,1));
+ for(unsigned i=0;i<59;i++)assert(!pc_qa_frame(&q,ram,1));
  assert(pc_qa_frame(&q,ram,1)==2);assert(r(0x9a25)==3&&r(0x9a26)==0xc4&&r(0x9a27)==0xa0&&r(0x9b02)==0);
  assert(r(0x8798)==0x12&&r(0x8799)==0x34&&r(0x98e8)==0x12&&r(0x98e9)==0x34);
+ assert(r(0x8811)==2&&r(0x8911)==3&&r(0x8a11)==0&&r(0x8a99)==40);
  assert(!q.active&&strstr(q.status,"Intercom"));
  assert(pc_qa_request(&q,2,0,1));memcpy(before,ram,sizeof(ram));assert(!pc_qa_frame(&q,ram,0));
  assert(!q.active&&!memcmp(before,ram,sizeof(ram)));

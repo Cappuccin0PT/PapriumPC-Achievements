@@ -2,7 +2,7 @@
   "format": 1,
   "game": "papriumpc-achievements",
   "source": "events",
-  "versions": "0.7.0-alpha.7.rl1, 0.7.1-alpha, 0.7.2-alpha, 0.7.3-alpha, 0.7.4-alpha",
+  "versions": "0.7.0-alpha.7.rl1, 0.7.1-alpha, 0.7.2-alpha, 0.7.3-alpha, 0.7.4-alpha, 0.7.5-alpha",
   "achievements": [
     {
       "id": 1,
@@ -349,7 +349,7 @@
       "id": 49,
       "event": "sax_pacifist",
       "title": "Let the Sax Play",
-      "description": "Clear Central Park after meeting the saxophonist, without killing him.",
+      "description": "Clear an Original Mode stage after meeting the saxophonist, without killing him.",
       "points": 5,
       "type": "missable",
       "bonus": true

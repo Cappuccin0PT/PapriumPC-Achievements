@@ -461,7 +461,7 @@ static void write_shot(uint32_t frame)
     snprintf(path, sizeof(path), "%s/shot_%06u.ppm", run_dir, (unsigned)frame);
     write_ppm(path, &picture->rgb[0][0], PC_PICTURE_W, picture->width, picture->height);
     if (shot_free) {
-        static const PrOptions none = {PR_LIMITS_NONE, 0};
+        static const PrOptions none = {PR_LIMITS_NONE, 0, 0};
         pr_render(frame_rec, &none, picture_free);
         snprintf(path, sizeof(path), "%s/shot_%06u_free.ppm", run_dir, (unsigned)frame);
         write_ppm(path, &picture_free->rgb[0][0], PC_PICTURE_W, picture_free->width, picture_free->height);
@@ -681,7 +681,7 @@ static void title_update(void)
 {
     char text[300];
     /* The title says square pixels in small letters, as it always has. */
-    snprintf(text, sizeof(text), "Paprium%s - sprites: %s - %s - %s - filter %s%s%s", local_achievement_path ? " [ALPHA 7.4 - local achievements]" : "", render_options.limits == PR_LIMITS_CART ? "cart limits" : "no limit",
+    snprintf(text, sizeof(text), "Paprium%s - sprites: %s - %s - %s - filter %s%s%s", local_achievement_path ? " [ALPHA 7.5 - local achievements]" : "", render_options.limits == PR_LIMITS_CART ? "cart limits" : "no limit",
              pc_window_shape() == PC_SHAPE_SQUARE ? "square pixels" : shape_titles[pc_window_shape()], pc_window_renderer(), pc_window_filter_label(),
              paused ? " - PAUSED" : "", pc_window_vsync_dropped() ? " - vsync off" : "");
     pc_window_set_title(text);
@@ -782,6 +782,8 @@ static void menu_refresh(void)
     pc_menu_add_item(m, "Quit", key_of(PC_PORT_QUIT), PC_MENU_DO_ACTION, PC_ACTION_QUIT, PC_MENU_LINE);
 
     m = pc_menu_add_menu("Video", 1);
+    if (pc_frontend_enabled())
+        pc_menu_add_item(m, "16:9 scenery (experimental - may have visual defects)", "", PC_MENU_DO_WIDESCREEN, 0, pc_frontend_widescreen() ? PC_MENU_TICK : 0);
     if (pc_frontend_enabled())
         pc_menu_add_item(m, "Enable side overlay", "", PC_MENU_DO_SIDE_OVERLAY, 0, pc_frontend_side_overlay() ? PC_MENU_TICK : 0);
     for (k = 0; k < PC_LOOKS; k++) {
@@ -1070,6 +1072,9 @@ static void menu_command(int command, int arg)
     char text[2000], value[64], later[100];
     int saved;
     switch (command) {
+    case PC_MENU_DO_WIDESCREEN:
+        pc_frontend_toggle_widescreen();
+        break;
     case PC_MENU_DO_SIDE_OVERLAY:
         pc_frontend_toggle_side_overlay();
         break;
@@ -1660,6 +1665,7 @@ void pc_machine_frame_end(uint32_t frame)
             title_update();
     }
     if (render_all || want_shot || use_window) {
+        render_options.wide_background=pc_frontend_widescreen() && pc_frontend_started() && pt_mem_r8(pt_ram,0x98dc)==6;
         pr_render_kept(frame_rec, &render_options, &render_memory, picture);
         drew = 1;
         stat_add(&stat_render, pc_fiber_host_time() - host0);

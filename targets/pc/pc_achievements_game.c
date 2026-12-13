@@ -80,6 +80,19 @@ static int suffix(const PcAchievementGame *g, const unsigned *path, unsigned n)
     return g->path_count >= n && !memcmp(g->path + g->path_count - n, path, n * sizeof(*path));
 }
 
+static void flush_events(PcAchievementGame *g, uint64_t timestamp)
+{
+    const char *events[16];
+    for (unsigned i=0;i<g->pending_count;i++) events[i]=g->pending[i];
+    if (g->pending_count && pc_achievements_events(g->profile,events,g->pending_count,0,timestamp)<0) g->error=1;
+}
+
+static int live_stage_scene(const PcAchievementSample *s)
+{
+    static const uint32_t starts[]={0x39588,0x3b05c,0x3ec06,0x4328c,0x45552,0x47e1c,0x4b1f8,0x4d51c,0x4f3f6,0x5248a,0x561dc,0x579f4,0x5aff2,0x5d74a,0x5f324,0x61858,0x633e6,0x64e92,0x6765a,0x69800,0x6c0c2,0x6e224,0x71c40,0x73f28,0x76a00};
+    return s->stage>=1 && s->stage<=24 && s->scene>=starts[s->stage-1] && s->scene<starts[s->stage];
+}
+
 /* Main stage-ending scene and its successful-results step in the supported
  * 8 MiB image. These addresses/step numbers are observed interface facts, not
  * ROM code. Each listed terminal case calls the game's results routine.
@@ -124,6 +137,17 @@ void pc_achievements_game_frame(PcAchievementGame *g, const PcAchievementSample 
     if (!g->profile || !g->profile->open) return;
     g->pending_count = 0;
     if (s->assisted) pc_achievements_assisted(g->profile);
+    /* Accepting a route throne commits AFTER results, in loader/title state,
+       with stage already reset to 1. Keep only the observed winning context.
+       The user's Mid/Low traces retain the terminal scene and section N. */
+    if (g->throne_result_stage && s->mode==0 &&
+        (s->state==17 || s->state==1) && s->scene==g->throne_result_scene &&
+        s->substage==g->throne_result_stage) {
+        if (s->thrones & ~g->throne_result_mask) emit(g,"first_throne",timestamp);
+        if (g->throne_result_stage==13 && (s->low_thrones & ~g->throne_result_low)) emit(g,"recruit_spinal",timestamp);
+        flush_events(g,timestamp);
+        g->pending_count=0;
+    }
     /* A menu, another game mode or reset breaks the observed attempt. Never infer
        an award from a save's bits, another mode's results or a demo. */
     if (s->mode != 0 || s->difficulty > 3 || !s->stage || s->stage > 24 ||
@@ -150,6 +174,7 @@ void pc_achievements_game_frame(PcAchievementGame *g, const PcAchievementSample 
             g->stage = s->stage;
             g->frames = g->input_seen = g->armed = g->cleared = g->boss_seen = 0;
             g->sax_seen = g->sax_failed = 0;
+            g->secret_edges = 0;
             g->flags_before = flags;
             g->world_flags_before = s->flags;
             g->thrones_before = s->thrones;
@@ -164,21 +189,32 @@ void pc_achievements_game_frame(PcAchievementGame *g, const PcAchievementSample 
         g->input_seen |= s->human_input != 0;
         if (g->frames >= 60 && g->input_seen) g->armed = 1;
         if (s->difficulty < g->min_difficulty) g->min_difficulty = s->difficulty;
-        if (s->stage == 10) {
+        if (g->armed && live_stage_scene(s)) {
             if (s->sax_alive) g->sax_seen = 1;
             if (s->sax_dead) g->sax_failed = 1;
         }
     }
+    /* A room's initializer can set its entry flag before the one-second input
+       gate opens. Remember only fresh edges seen in this live attempt. */
+    if (s->state==6 && s->stage==g->stage && live_stage_scene(s))
+        g->secret_edges |= s->flags & ~g->world_flags_before;
     if (g->armed && s->stage == g->stage) {
         if (s->state == 6 && main_boss_scene(s, 0)) g->boss_seen = 1;
         if (s->state == 6) {
             size_t i;
             for (i = 0; i < sizeof(secrets)/sizeof(*secrets); ++i)
-                if (s->stage == secrets[i].stage && (s->flags & secrets[i].mask) && !(g->world_flags_before & secrets[i].mask))
+                if (s->stage == secrets[i].stage && (s->flags & secrets[i].mask) && (g->secret_edges & secrets[i].mask)) {
                     emit(g, secrets[i].event, timestamp);
+                    g->secret_edges &= ~secrets[i].mask;
+                }
         }
-        if (s->stage == 10 && s->sax_dead) g->sax_failed = 1;
+        if (live_stage_scene(s) && s->sax_dead) g->sax_failed = 1;
         if (results) {
+            if (!g->throne_result_stage && g->boss_seen && main_boss_scene(s,1) &&
+                (s->stage==6 || s->stage==13 || s->stage==18)) {
+                g->throne_result_stage=s->stage;g->throne_result_scene=s->scene;
+                g->throne_result_mask=s->thrones;g->throne_result_low=s->low_thrones;
+            }
             /* The requested Spinal objective includes accepting the Low Levels
                throne after Pang. Do not infer this from a loaded character list. */
             if (s->stage == 13 && (s->low_thrones & ~g->low_thrones_before))
@@ -194,7 +230,7 @@ void pc_achievements_game_frame(PcAchievementGame *g, const PcAchievementSample 
             if (s->thrones & ~g->thrones_before) emit(g, "first_throne", timestamp);
             if (!g->cleared) {
                 if (s->stage == 1) emit(g, "block_888", timestamp);
-                if (s->stage == 10 && g->sax_seen && !g->sax_failed) emit(g, "sax_pacifist", timestamp);
+                if (g->sax_seen && !g->sax_failed) emit(g, "sax_pacifist", timestamp);
                 if (g->boss_seen && main_boss_scene(s, 1)) {
                     char event[20];
                     snprintf(event, sizeof(event), "boss_%02u", s->stage);
@@ -223,10 +259,5 @@ void pc_achievements_game_frame(PcAchievementGame *g, const PcAchievementSample 
     g->thrones_before = s->thrones;
     g->low_thrones_before = s->low_thrones;
     g->arena_before = s->arena_unlocked;
-    if (g->pending_count) {
-        const char *events[16];
-        unsigned i;
-        for (i = 0; i < g->pending_count; ++i) events[i] = g->pending[i];
-        if (pc_achievements_events(g->profile, events, g->pending_count, 0, timestamp) < 0) g->error = 1;
-    }
+    flush_events(g,timestamp);
 }

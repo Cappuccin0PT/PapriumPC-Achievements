@@ -2,7 +2,7 @@
 
 <a href="https://recomplauncher.com/game/papriumpc-achievements"><picture><source media="(prefers-color-scheme: dark)" srcset="https://recomplauncher.com/assets/press/launcher/badge-light.svg"><img alt="Get it on RecompLauncher" src="https://recomplauncher.com/assets/press/launcher/badge-dark.svg" height="48"></picture></a>
 
-**Version: ALPHA 7.4 — experimental, unfinished.**
+**Version: ALPHA 7.5 — experimental, unfinished.**
 
 > **Achievements have not yet been validated through real gameplay.**
 > They may fail to unlock or unlock incorrectly. Automated code tests do **not**
@@ -12,11 +12,13 @@
 
 An unofficial Windows launcher and local-achievement extension of
 [Paprium on PC by Marsupial Solutions LLC](https://github.com/thekoalakoa/paprium-pc).
-The project name is **PapriumPC-Achievements**. **ALPHA 7.4 is the version**, not the project name.
+The project name is **PapriumPC-Achievements**. **ALPHA 7.5 is the version**, not the project name.
 
-ALPHA 7.4 fixes the Intercom/MTS misses reproduced from a player log. Main ending scenes replace the invalid boss flag; alternate scenes remain unconfirmed. Offline replay passes, but a fresh gameplay test and SDK delivery check are still required.
+ALPHA 7.5 fixes missed throne/Spinal commits after results and recognizes sax survival in any Original Mode stage. Offline replay of the reported Mid/Low throne and Sky Spa traces now recognizes those objectives; fresh live unlock/delivery checks remain pending.
 
-ALPHA 7.4 adds **F10 → Teleports** inside the isolated assisted-test profile: 24 main boss segments, 8 secret-search segments and 2 recruitment encounters. Travel starts from live Original Mode; play the condition after arriving. Full-route and natural-unlock prerequisites are preserved. See [Testing](docs/TESTING.md#test-teleports-alpha-74).
+Assisted **F10 → Teleports** now includes 8 secret interiors and their 8 outside approaches, 23 direct boss arenas, a safe Bion Mart approach, and 2 recruitment encounters (42 enabled destinations). Green Cross/Sanophix Labs transitions retire stale NPCs; movement was checked in isolated fixtures. Bion Mart's direct arena remains defective, so use the labeled approach and finish the segment. Two unmapped tribute entrances remain N/A. See [Testing](docs/TESTING.md#alpha-75-corrections-and-experimental-169).
+
+**Optional 16:9 scenery is experimental and may have visual defects.** Enable it under F10 → Options → Video. It reads resident background tiles outside the original viewport while keeping the original game picture, HUD and sprites centered. The game does not load all scenery outside its viewport: side tiles may repeat, pop or be stale. This is a visual extension, not wider collision/spawn/gameplay bounds; it is Off by default. Menus/results keep their original viewport.
 
 ## Quick start
 
@@ -24,7 +26,7 @@ ALPHA 7.4 adds **F10 → Teleports** inside the isolated assisted-test profile: 
 2. Open `Paprium.exe` and select your own supported Paprium ROM (`.bin`, `.md`, `.gen` or `.smd`). It does not need to be in the program folder.
 3. Press Play; F10 opens Continue, Options and Achievements. In RecompLauncher, install normally or use Easy Setup: both open this launcher menu.
 
-ALPHA 7.4 reuses the locally retained copy after updates, even if the external ROM is gone.
+ALPHA 7.5 reuses the locally retained copy after updates, even if the external ROM is gone.
 Native Windows only; Linux, Proton, Steam Deck and macOS have not been tested.
 The project is listed on RecompLauncher; its 51-entry achievement list remains a test draft.
 See the [integration standards report](docs/RECOMPLAUNCHER_REPORT.md).
@@ -48,7 +50,7 @@ The original README is retained in [UPSTREAM_README.md](UPSTREAM_README.md).
 Paprium, its ROM, name, logo, characters and game artwork belong to their respective owners, including WaterMelon.
 They are not relicensed under this repository's GPL. This is an unofficial extension and claims no endorsement.
 
-## ALPHA 7.4 features
+## ALPHA 7.5 features
 
 - ROM selection and local preparation using the original builder.
 - Launcher, gameplay and F10/Continue in the same native window.
@@ -64,7 +66,7 @@ Optional images and audio are local media files, not included in this source rep
 
 ## Achievement status: not yet validated in real play
 
-**All achievement conditions must be considered unverified in real play in ALPHA 7.4.**
+**All achievement conditions must be considered unverified in real play in ALPHA 7.5.**
 Synthetic persistence/rule tests and targeted local UI/audio/pixel checks are development tools,
 not evidence of a complete playthrough or a finished achievement set. Alternate boss scenes remain unmapped.
 Routes, endings, difficulty cascades, Spinal, natural Arena/Rondo recruitment and the saxophonist challenge
@@ -86,7 +88,7 @@ the generated game DLL imports from it.
 
 F10 opens the launcher menu. Use Continue, Options and Achievements within the same window.
 Local files are kept in `%LOCALAPPDATA%\Paprium PC Local`, separate from the original installation.
-ALPHA 7.4 keeps the earlier local-launcher profile IDs/data directory and does not reset progress.
+ALPHA 7.5 keeps the earlier local-launcher profile IDs/data directory and does not reset progress.
 RecompLauncher sessions can send experimental Casual achievement events through its SDK.
 The catalog listing is accepted; live achievement approval and full gameplay tests are still pending.
 RetroAchievements account integration is not enabled.

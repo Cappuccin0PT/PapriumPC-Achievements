@@ -110,5 +110,6 @@ void pr_scroll_columns(const PcVdpState *s, int plane, uint16_t *scroll_columns)
 /* Draws one plane's line buffer. */
 void pr_plane_a_line(const PcVdpState *s, int line, unsigned scroll, const uint16_t *scroll_columns, uint8_t *buffer);
 void pr_plane_b_line(const PcVdpState *s, int line, unsigned scroll, const uint16_t *scroll_columns, uint8_t *buffer);
+uint8_t pr_plane_outside(const PcVdpState *s,int line,int x,int plane);
 
 #endif /* PR_LOCAL_H */

@@ -56,7 +56,7 @@ static Text texts[TEXTS]; static unsigned next_text;
 static SDL_Renderer *owner;
 static SDL_Texture *wallpaper, *logo, *video, *game_image, *icons[128][2];
 static SDL_Texture *side_art;
-static int side_overlay, side_art_tried;
+static int side_overlay, side_art_tried, wide_background;
 static int video_index=-1, game_w, game_h;
 static uint64_t video_at;
 static uint64_t notice_until;
@@ -166,9 +166,11 @@ static void save_preferences(void)
 {
  wchar_t temporary[PATHN];_snwprintf(temporary,PATHN-1,L"%ls.tmp",ui_file);
  FILE *f=_wfopen(temporary,L"wb");if(!f)return;
- fprintf(f,"language=%s\nside_overlay=%s\nachievement_test=%s\n",lang?"en":"pt",side_overlay?"on":"off",assisted_test?"on":"off");fclose(f);MoveFileExW(temporary,ui_file,MOVEFILE_REPLACE_EXISTING|MOVEFILE_WRITE_THROUGH);
+ fprintf(f,"language=%s\nside_overlay=%s\nachievement_test=%s\nwidescreen=%s\n",lang?"en":"pt",side_overlay?"on":"off",assisted_test?"on":"off",wide_background?"on":"off");fclose(f);MoveFileExW(temporary,ui_file,MOVEFILE_REPLACE_EXISTING|MOVEFILE_WRITE_THROUGH);
 }
 int pc_frontend_side_overlay(void) {return side_overlay;}
+int pc_frontend_widescreen(void) {return wide_background;}
+void pc_frontend_toggle_widescreen(void){wide_background=!wide_background;save_preferences();}
 void pc_frontend_toggle_side_overlay(void)
 {
  if(!enabled)return;
@@ -176,7 +178,7 @@ void pc_frontend_toggle_side_overlay(void)
 }
 void pc_frontend_draw_sides(void *renderer,int w,int h,int game_x,int game_width,int top)
 {
- if(!enabled||!started||active||!side_overlay||pc_controls_screen_open()||pc_menu_page_open())return;
+ if(wide_background||!enabled||!started||active||!side_overlay||pc_controls_screen_open()||pc_menu_page_open())return;
  owner=(SDL_Renderer*)renderer;
  if(!side_art_tried) {wchar_t file[PATHN];path(file,program,L"ui\\side-overlay.png");side_art=load_image(file);side_art_tried=1;}
  if(!side_art||h<=top)return;
@@ -216,6 +218,7 @@ const char *pc_frontend_translate(const char *s)
  static const struct {const char *en,*pt;} map[]={
   {"Game","Jogo"},{"Video","Vídeo"},{"Sound","Som"},{"Controls","Controlos"},{"Scum!","Extras"},{"Console","Consola"},{"Help","Ajuda"},
   {"Enable side overlay","Ativar overlay lateral"},
+  {"16:9 scenery (experimental - may have visual defects)","Cenário 16:9 (experimental - pode ter defeitos visuais)"},
   {"Pause","Pausa"},{"Soft Reset","Reiniciar jogo"},{"Console Reset","Reiniciar consola"},{"Quit","Sair"},{"Full screen","Ecrã inteiro"},
   {"Mute","Sem som"},{"Controls screen","Configurar controlos"},{"Menu bar","Menu"},{"Menu bar in a window","Barra de menu na janela"},
   {"Next filter","Filtro seguinte"},{"Next aspect ratio","Proporção seguinte"},{"The cart's sprite limits","Limites originais de sprites"},
@@ -308,6 +311,7 @@ void pc_frontend_draw(void *renderer,const PcPicture *picture,int w,int h)
  SDL_SetRenderDrawBlendMode(owner,SDL_BLENDMODE_BLEND);
  if(!active) {
   if(assisted_test) {fill(12,1032,535,38,0x101018,220);label(24,1038,"ASSISTED QA TEST - SEPARATE PROGRESS",18,PINK,520);}
+  if(wide_background){fill(12,945,1550,33,0x101018,200);label(24,951,words("16:9 EXPERIMENTAL - pode apresentar defeitos visuais","EXPERIMENTAL 16:9 - visual defects may occur"),17,MUTED,1500);}
   if(assisted_test&&qa_status[0]) {fill(12,989,1230,39,0x101018,220);label(24,995,qa_status,19,WHITE,1200);}
   if(SDL_GetTicks64()<notice_until&&notice_index<definition_count) {
    size_t n=notice_index;
@@ -371,7 +375,7 @@ void pc_frontend_draw(void *renderer,const PcPicture *picture,int w,int h)
   for(size_t i=0;i<definition_count;i++) {const PcAchievementRecord *r=profile?pc_achievements_find(profile,definitions[i].id):NULL;if(r&&r->unlocked_at)unlocked++;}
   label(675,120,words("Conquistas","Achievements"),58,WHITE,0);
   snprintf(text,sizeof(text),"%u / %u %s",unlocked,(unsigned)definition_count,words("desbloqueadas","unlocked"));label(680,201,text,30,MUTED,0);
-  label(1120,208,words("ALPHA 7.4 · Conquistas por testar em jogo","ALPHA 7.4 · Achievements unverified in real play"),22,PINK,680);
+  label(1120,208,words("ALPHA 7.5 · Conquistas por testar em jogo","ALPHA 7.5 · Achievements unverified in real play"),22,PINK,680);
   fill(680,251,1110,4,0x413b46,255);if(definition_count)fill(680,251,(int)(1110*unlocked/definition_count),4,PINK,255);
   for(int slot=0;slot<6;slot++) {
    size_t n=(size_t)ach_page*6+slot;if(n>=definition_count)break;
@@ -436,7 +440,7 @@ void pc_frontend_draw(void *renderer,const PcPicture *picture,int w,int h)
  }
  if(page==ABOUT) {
   label(675,135,words("Sobre este projeto","About this project"),58,WHITE,0);
-  label(680,220,words("ALPHA 7.4 · Conquistas ainda por testar em jogo","ALPHA 7.4 · Achievements unverified in real play"),24,PINK,1100);
+  label(680,220,words("ALPHA 7.5 · Conquistas ainda por testar em jogo","ALPHA 7.5 · Achievements unverified in real play"),24,PINK,1100);
   label(680,270,"Made by Marsupial Solutions LLC:",35,WHITE,1000);
   label(680,332,"bJam, Freya, Isa, Spec and Koalakoa.",34,WHITE,1000);
   label(680,438,"Copyright (C) 2026 Marsupial Solutions LLC.",28,MUTED,1050);
@@ -687,7 +691,7 @@ int pc_frontend_bootstrap(int *argc,char ***argv)
    return 2;
   }
   FILE *done=_wfopen(marker,L"wb");if(!done)return 2;
-  int written=fputs("PapriumPC-Achievements ALPHA 7.4\n",done)>=0;
+  int written=fputs("PapriumPC-Achievements ALPHA 7.5\n",done)>=0;
   if(fclose(done)||!written) {DeleteFileW(marker);return 2;}
   int unchanged=recorded&&GetFileAttributesExW(record,GetFileExInfoStandard,&after)&&
    before.nFileSizeHigh==after.nFileSizeHigh&&before.nFileSizeLow==after.nFileSizeLow&&
@@ -699,7 +703,7 @@ int pc_frontend_bootstrap(int *argc,char ***argv)
   char test_log[PATHN*3];path(given,data_folder,L"recomp-sdk-test.log");utf8(given,test_log,sizeof(test_log));_putenv_s("RL_ACH_TEST_LOG",test_log);
  }
  lang=PRIMARYLANGID(GetUserDefaultUILanguage())==LANG_PORTUGUESE?0:1;
- FILE *f=_wfopen(ui_file,L"rb");if(f) {char s[80]={0};fread(s,1,79,f);fclose(f);lang=strstr(s,"language=en")!=NULL;side_overlay=strstr(s,"side_overlay=on")!=NULL;}
+ FILE *f=_wfopen(ui_file,L"rb");if(f) {char s[256]={0};fread(s,1,255,f);fclose(f);lang=strstr(s,"language=en")!=NULL;side_overlay=strstr(s,"side_overlay=on")!=NULL;wide_background=strstr(s,"widescreen=on")!=NULL;}
  if(language_arg) {lang=!strcmp(language_arg,"en");save_preferences();}
  definitions=pc_achievements_definitions(&definition_count);
  if(preview&&preview_teleports&&assisted_test)page=TELEPORTS;

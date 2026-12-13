@@ -1,5 +1,5 @@
 PAPRIUM PC - LOCAL ACHIEVEMENTS GUIDE (ENGLISH)
-ALPHA 7.4 - 51 experimental objectives
+ALPHA 7.5 - 51 experimental objectives
 WARNING: achievement conditions have not yet been validated through real gameplay.
 Synthetic code tests are not a completed campaign playtest. Unlocks may be missing or incorrect.
 PT/EN interface selector. Launcher and achievements by Cappuccin0PT.
@@ -161,8 +161,8 @@ Some entrances only open after the enemies are defeated.
 ICE FACTORY has no separate objective yet: its entrance still needs mapping.
 
 LET THE SAX PLAY (sax_pacifist)
-Clear CENTRAL PARK, the stage in the supplied screenshot, after encountering the
-saxophonist, without killing him. He appears on Very Hard/Paprium. An observed
+Clear any Original Mode stage after encountering the saxophonist, without
+killing him. He appears on Very Hard/Paprium. An observed
 death invalidates the attempt, including a co-op partner's kill. A run without
 an encounter does not count. Game Over/reset/exit breaks the attempt. The notice
 is awarded at successful results. A complete live run still needs testing;
@@ -205,7 +205,7 @@ Alternate boss scenes remain unconfirmed. Repeat the fight in a clean session;
 previous clears are not imported retrospectively. See docs/TESTING.md.
 
 
-ALPHA 7.4 - TELEPORT TEST MENU
+ALPHA 7.5 - TELEPORT TEST MENU
 Enable Assisted achievement test in RecompLauncher Settings > Testing, with
 personal draft test active. F10 > Teleports offers Bosses, Secrets and Recruits.
 Choose difficulty (F1 Easy / F2 Hard / F3 Very Hard / F4 Paprium), then a target.
@@ -214,5 +214,25 @@ Use punches/kicks with the health cheat. Play the condition after arriving.
 Tab changes target group; arrows browse/select; Enter or 1..8 loads a row.
 Travel resets the current trial's route/difficulty/sax observations. Full-route,
 throne and natural Arena prerequisites are not manufactured by this tool.
-34 targets load in isolated probes; real unlock verification remains pending.
+42 targets load in isolated probes; real unlock verification remains pending.
 Reformatory/Deep Storage tribute-entrance targets are N/A until mapped.
+
+ALPHA 7.5 CORRECTIONS
+The First Throne is detected when accepting it after results. The Low Levels
+throne also satisfies the existing Spinal objective. Loaded historical flags
+are not imported. Let the Sax Play now supports any Original Mode stage:
+meet him alive, do not kill him, and reach successful results in that same trial.
+
+Secret teleports now offer eight interior rooms and eight outside approaches.
+Move after arrival for the real-input gate. Use a fresh game slot when the test
+save already contains a secret's flag. Direct interior entry is assisted QA;
+it does not validate finding/breaking the entrance. Two tribute entrances are N/A.
+Bion Mart's boss row loads a safe approach: finish it to reach the boss, because
+the direct arena still has graphics/spawn defects. Green Cross/Labs movement
+was checked in isolated probes. Full gameplay unlock tests remain pending.
+
+OPTIONAL EXPERIMENTAL 16:9
+F10 > Options > Video > 16:9 scenery. OFF by default. May have visual defects:
+side scenery can repeat, pop, be stale or incomplete. HUD, sprites and original
+viewport stay centered. This reads resident tiles only; it does not widen game
+movement, collision or spawn bounds. Disable it to return to the original view.

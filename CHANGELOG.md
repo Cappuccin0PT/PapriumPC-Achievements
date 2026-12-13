@@ -1,5 +1,13 @@
 # Changelog
 
+## ALPHA 7.5
+
+- Preserve observed successful route context through loader/title throne commits, fixing first_throne and Low Levels Spinal. Baseline loaded progress as before.
+- Accept sax survival in any observed Original stage; exclude stale prior-stage actors. Retain fresh secret-entry edges until live input eligibility opens.
+- Retire old-room NPC metadata before QA scene initialization and wait for an actual destination-stage callback. Add eight direct secret interiors; retain eight outside approaches. Green Cross/Labs movement checked; Bion Mart uses a labeled safe approach because direct arena graphics/spawn remain defective.
+- Add opt-in experimental 16:9 resident scenery extension, preserving the original center and HUD. Display a visual-defects notice; default Off. No wider gameplay/collision/spawn bounds.
+- Preserve credits, stable event IDs and normal progress. All achievement conditions remain experimental pending new live playtests.
+
 ## ALPHA 7.4
 
 - Add F10 > Teleports in the isolated assisted-test profile: primary boss encounters, mapped secret-search segments and recruitment encounters, with selectable difficulty.
