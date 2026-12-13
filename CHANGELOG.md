@@ -1,5 +1,12 @@
 # Changelog
 
+## ALPHA 7.8
+
+- Add isolated Final trials for Rondo, Royale A and Funiculus: simulated earlier prerequisites/history, followed by a live Solarium final encounter. Hard minimum; no automatic kill, results or award.
+- Prepare Rondo throne/mission records only in the QA save, clear its Arena bit and update its checksum; let the game compute the ending and new Arena unlock. Normal save/progress stays untouched.
+- Recognize Arena commits after successful Solarium results, retaining the observed final scene and section through the following loader. Reject loaded flags without an eligible win.
+- Mark simulated-prerequisite SDK sessions Casual and label the trial clearly. These tests do not validate a complete route or natural prerequisite progression. Preserve all event IDs, credits and previous releases.
+
 ## ALPHA 7.7
 
 - Fix Bion Mart QA travel by running the required scenery/resource transition before the final segment. Retire skipped street objects and settle only its camera gate; retain the final waves and boss for actual play.

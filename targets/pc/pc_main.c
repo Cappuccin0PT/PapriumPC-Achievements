@@ -370,6 +370,12 @@ static void pads_for_frame(int frame)
         int changed=pc_qa_frame(&qa_travel,pt_ram,1);
         if(changed) {
             pc_achievements_game_reset(&local_game);
+            if(changed==2 && pc_qa_trial(qa_travel.destination)) {
+                unsigned trial=pc_qa_trial(qa_travel.destination);
+                pc_achievements_game_qa_route(&local_game,trial,1);
+                pc_recomp_simulated_prerequisites();
+                if(achievement_log)fprintf(achievement_log,"QA_SIMULATED_PREREQUISITES trial=%u destination=%u route_prefix=%u\n",trial,qa_travel.destination,local_game.path_count);
+            }
             if(achievement_log) {fprintf(achievement_log,"QAJUMP phase=%d destination=%u difficulty=%u\n",changed,qa_travel.destination,qa_travel.difficulty);fflush(achievement_log);}
         }
         pc_frontend_qa_status(qa_travel.status);
@@ -686,7 +692,7 @@ static void title_update(void)
 {
     char text[300];
     /* The title says square pixels in small letters, as it always has. */
-    snprintf(text, sizeof(text), "Paprium%s - sprites: %s - %s - %s - filter %s%s%s", local_achievement_path ? " [ALPHA 7.7 - local achievements]" : "", render_options.limits == PR_LIMITS_CART ? "cart limits" : "no limit",
+    snprintf(text, sizeof(text), "Paprium%s - sprites: %s - %s - %s - filter %s%s%s", local_achievement_path ? " [ALPHA 7.8 - local achievements]" : "", render_options.limits == PR_LIMITS_CART ? "cart limits" : "no limit",
              pc_window_shape() == PC_SHAPE_SQUARE ? "square pixels" : shape_titles[pc_window_shape()], pc_window_renderer(), pc_window_filter_label(),
              paused ? " - PAUSED" : "", pc_window_vsync_dropped() ? " - vsync off" : "");
     pc_window_set_title(text);

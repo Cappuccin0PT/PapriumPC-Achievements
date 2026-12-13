@@ -1,4 +1,4 @@
-# RecompLauncher support report — ALPHA 7.7
+# RecompLauncher support report — ALPHA 7.8
 
 ## ALPHA 7.3 update
 
@@ -173,3 +173,18 @@ interiors are enabled: Streets of Nostalgia (Reformatory) and Forgotten Desert
 The draft accepts 0.7.7-alpha and retains all 51 event IDs. No website draft
 or review status is changed by this source update. Normal saves/progress and
 Casual SDK eligibility remain unchanged. Live unlock delivery remains to test.
+
+
+## ALPHA 7.8 prepared final trials
+
+An explicit Final trials group prepares Rondo, Royale A and Funiculus tests
+only in the isolated assisted profile. Earlier route history or Rondo's
+throne/mission prerequisites are simulated; the final encounter remains live.
+Rondo clears only the QA copy's Arena bit and recomputes its record checksum.
+The game itself must calculate ending 2 and commit Arena. The SDK additionally
+reports Casual reason qa_simulated_prerequisites. It cannot verify the personal
+website draft-test state: activate that test before using these trials.
+
+All 51 event IDs remain stable; the local draft accepts 0.7.8-alpha. No website
+list/review state was changed. Fixture completions diagnose final-condition
+and delivery behavior, not complete route or natural prerequisite progression.

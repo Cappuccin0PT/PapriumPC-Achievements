@@ -10,7 +10,7 @@ static void scene(unsigned value,unsigned step){b(0x9a24,value>>24);b(0x9a25,val
 int main(void)
 {
  PcQa q;size_t n;const PcQaDestination *d=pc_qa_destinations(&n);
- assert(n==44);pc_qa_init(&q);memcpy(before,ram,sizeof(ram));
+ assert(n==47);pc_qa_init(&q);memcpy(before,ram,sizeof(ram));
  assert(!pc_qa_request(&q,1,0,0));assert(!pc_qa_request(&q,999,0,1));
  assert(!pc_qa_request(&q,1,4,1));
  assert(pc_qa_request(&q,1,2,1));assert(!pc_qa_frame(&q,ram,1));
@@ -71,6 +71,32 @@ int main(void)
  b(0x98dc,6);scene(0x39588,3);
  for(unsigned i=0;i<1801;i++)assert(!pc_qa_frame(&q,ram,1));
  assert(!q.active&&strstr(q.status,"timed out"));
+ /* Explicit Rondo setup never runs for a normal profile, menu, Arcade or a
+    different stage. Only its prerequisite bytes and copied Arena bit change. */
+ assert(pc_qa_trial(44)==PC_QA_TRIAL_RONDO&&pc_qa_trial(45)==PC_QA_TRIAL_ROYALE);
+ assert(pc_qa_trial(46)==PC_QA_TRIAL_FUNICULUS&&!pc_qa_trial(3)&&!pc_qa_trial(999));
+ assert(pc_qa_request(&q,44,0,1)&&q.difficulty==1);pc_qa_init(&q);
+ b(0x98dc,6);b(0x98ec,0);b(0x98e2,24);b(0x8109,0xff);b(0x98f2,3);
+ b(0x8044,0x5f);b(0x8045,0xaa);
+ for(unsigned i=1;i<=7;i++){b(0x7069+i*32,0xa5);b(0x80aa+i*12,i);}
+ memcpy(before,ram,sizeof(ram));
+ assert(!pc_qa_prepare_trial(ram,PC_QA_TRIAL_RONDO,0)&&!memcmp(before,ram,sizeof(ram)));
+ assert(!pc_qa_prepare_trial(ram,999,1)&&!memcmp(before,ram,sizeof(ram)));
+ b(0x98ec,1);memcpy(before,ram,sizeof(ram));assert(!pc_qa_prepare_trial(ram,1,1)&&!memcmp(before,ram,sizeof(ram)));b(0x98ec,0);
+ b(0x98dc,1);memcpy(before,ram,sizeof(ram));assert(!pc_qa_prepare_trial(ram,1,1)&&!memcmp(before,ram,sizeof(ram)));b(0x98dc,6);
+ b(0x98e2,1);memcpy(before,ram,sizeof(ram));assert(!pc_qa_prepare_trial(ram,1,1)&&!memcmp(before,ram,sizeof(ram)));b(0x98e2,24);
+ memcpy(before,ram,sizeof(ram));assert(pc_qa_prepare_trial(ram,1,1));
+ assert(r(0x8109)==0xbf&&r(0x98f2)==3); /* clears, never grants Arena/ending */
+ for(unsigned i=1;i<=7;i++)assert(r(0x7069+i*32)==(i<=2?0xa5:0xa4));
+ assert(r(0x80a8+12)==1&&r(0x80a8+24)==3&&r(0x80aa+12)==3&&r(0x80aa+24)==3);
+ for(unsigned a=0;a<65536;a++){
+  unsigned logical=a^1u;int allowed=logical==0x8109||(logical>=0x8040&&logical<0x8044);
+  for(unsigned i=1;i<=7;i++)allowed|=logical==0x7069+i*32;
+  for(unsigned i=1;i<=2;i++)allowed|=logical==0x7072+i*32||logical==0x80a8+i*12||logical==0x80aa+i*12;
+  assert(allowed||ram[a]==before[a]);
+ }
+ memcpy(before,ram,sizeof(ram));assert(pc_qa_prepare_trial(ram,2,1)&&!memcmp(before,ram,sizeof(ram)));
+ assert(pc_qa_prepare_trial(ram,3,1)&&!memcmp(before,ram,sizeof(ram)));
  for(unsigned i=0;i<n;i++)if(d[i].scene){assert(d[i].stage>=1&&d[i].stage<=24&&d[i].scene>=0x39000&&d[i].scene<0x77000);}
- puts("PASS: isolated QA travel, invalid targets, Original-only gate, staged loading, no actor health/progress mutation");return 0;
+ puts("PASS: isolated QA travel, Mart transition, tribute interiors, gated Rondo prerequisites, route trials preserve RAM/HP");return 0;
 }

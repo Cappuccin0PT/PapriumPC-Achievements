@@ -1,4 +1,4 @@
-# RecompLauncher support — ALPHA 7.7
+# RecompLauncher support — ALPHA 7.8
 
 **The 51 achievement rules have NOT been validated through full real gameplay.**
 This is an unofficial derivative of the original Paprium PC port. The release is a pre-release.
@@ -32,7 +32,7 @@ The internal runtime remains `pc_port.exe`. Do not rename that runtime:
 locally generated DLLs import that filename. The hidden, bundled original builder runs only
 during preparation; gameplay stays in the root process and F10 keeps the same window.
 
-## Updates and interrupted setup (ALPHA 7.7)
+## Updates and interrupted setup (ALPHA 7.8)
 
 `prepare.keeps_copy` is enabled. The ROM argument is one token,
 `--frontend-select-rom={input:game}`, so the launcher can omit the whole token when
@@ -74,7 +74,17 @@ When a connected launcher requests quiet toasts, its notification takes preceden
 Standalone local notifications continue to work.
 
 `achievements/recomp-draft.json` is a 51-entry **draft**, not a published achievement set.
-The accepted catalog and SDK ID is `papriumpc-achievements`. Current SDK version: `0.7.7-alpha`.
+The accepted catalog and SDK ID is `papriumpc-achievements`. Current SDK version: `0.7.8-alpha`.
+
+ALPHA 7.8 adds F10 > Teleports > Final trials in the isolated assisted profile:
+Rondo, Royale A and Funiculus. Earlier prerequisites/history are explicitly
+simulated, followed by a live Solarium final encounter. Hard is the minimum.
+Rondo modifies only the QA copy's throne/mission records, clears its Arena bit
+and preserves its checksum; the game must still compute the ending and unlock
+Arena. Route trials seed only observer history. These are final-condition and
+delivery diagnostics, not full-route validation. Use your personal draft test;
+the SDK additionally reports Casual reason qa_simulated_prerequisites but
+cannot verify the website's personal-test state. See docs/TESTING.md.
 The draft also retains compatibility with the earlier `0.7.0-alpha.7.rl1` client.
 Titles and descriptions are English. Numeric list IDs 1–51 are stable; event names match
 the local profile IDs. Rondo requires the natural Arena unlock, never the Arcade code.

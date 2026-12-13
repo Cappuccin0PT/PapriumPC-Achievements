@@ -208,3 +208,13 @@ Move a personagem depois de chegar. Se a descoberta já estiver gravada,
 usa um slot novo dentro do jogo. O progresso normal não é apagado.
 O letreiro original "SOFTERROR!" faz parte destes níveis de homenagem.
 Os testes de carregamento e movimento não confirmam os desbloqueios online.
+
+
+ALPHA 7.8 - TESTES FINAIS PREPARADOS
+No perfil assistido, com o teste pessoal do rascunho ativo no RecompLauncher:
+F10 > Teleports > Final trials. Escolhe Rondo, Royale A ou Funiculus.
+Easy passa automaticamente a Hard nestes três testes; também podes usar
+Very Hard ou Paprium. Termina tu o segmento final de Solarium e espera pelos
+resultados. Rondo prepara tronos/missões e repõe a Arena apenas no save de teste;
+Royale A e Funiculus simulam o histórico anterior no detetor. Não validam os
+percursos completos nem os pré-requisitos naturais. O progresso normal é mantido.

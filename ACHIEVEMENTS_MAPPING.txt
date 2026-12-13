@@ -180,3 +180,24 @@ sets FF98E7 bit 0 in Original Mode (world mask 00010000).
 QA enters both at step zero; the game runs its own fade/initialization and
 sets the discovery bit. Existing save flags stay historical. Direct travel
 checks interior initialization, not finding or breaking the outside entrance.
+
+ALPHA 7.8 - EXPLICIT PREPARED FINAL TRIALS
+Destinations 44/45/46 are isolated Rondo/Royale A/Funiculus trials at Solarium.
+Hard is the minimum; the final encounter must still be played after real input.
+Royale A/Funiculus seed the observer's expected path EXCLUDING stage 24; their
+RAM and save progression flags stay untouched by prerequisite preparation.
+
+Rondo fixture: only in the isolated QA copy, clear throne occupancy bit 0 for
+the seven records at FF7068+i*32; use entries 1/2 for Low/Underground, type 1/3
+in their runtime +10 and persistent FF80A8+i*12 records, missions byte +2 = 3.
+Clear current-save Arena flag FF8109 bit 6. Recompute the 256-byte record's
+16-bit sum and XOR over FF8044..FF813F into FF8040/FF8042. A valid 5FAA header
+is required. No ending, new Arena flag, result or achievement is injected.
+The game may later save these simulated prerequisites in its QA copy.
+
+The engine probe's natural ending/Arena commit occurred AFTER results:
+state 17, stage 1, section 24, scene 0762A4 step 15, ending 2, Arena bit set.
+Preserve eligible winning Solarium context for that transition, as for thrones;
+loaded flags without a preceding armed main-ending result remain excluded.
+SDK sessions additionally report qa_simulated_prerequisites as Casual. These
+fixtures do not establish complete-route/natural-prerequisite correctness.

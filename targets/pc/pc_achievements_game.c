@@ -4,6 +4,7 @@
  * are baselined. No ROM/save memory is changed. See tests and ACHIEVEMENTS_MAPPING.txt.
  */
 #include "pc_achievements_game.h"
+#include "pc_qa.h"
 #include <stdio.h>
 #include <string.h>
 
@@ -44,6 +45,8 @@ static const PcAchievementDef definitions[] = {
     {"recruit_rondo", "recruit_rondo", "Unlock Rondo: Arena", 1, 1}
 };
 #undef B
+static const unsigned royale[]={1,2,10,15,16,17,11,12,5,19,20,21,22,23,24};
+static const unsigned funiculus[]={8,9,3,20,21,22,23,24};
 
 const PcAchievementDef *pc_achievements_definitions(size_t *n)
 {
@@ -66,6 +69,19 @@ void pc_achievements_game_reset(PcAchievementGame *g)
 {
     PcAchievements *a = g->profile;
     pc_achievements_game_init(g, a);
+}
+
+int pc_achievements_game_qa_route(PcAchievementGame *g,unsigned trial,int isolated)
+{
+    if(!g || !g->profile || !g->profile->open || !isolated ||
+       trial<PC_QA_TRIAL_RONDO || trial>PC_QA_TRIAL_FUNICULUS)return 0;
+    pc_achievements_game_reset(g);
+    if(trial==PC_QA_TRIAL_ROYALE){
+        g->path_count=sizeof(royale)/sizeof(*royale)-1;memcpy(g->path,royale,g->path_count*sizeof(*royale));
+    }else if(trial==PC_QA_TRIAL_FUNICULUS){
+        g->path_count=sizeof(funiculus)/sizeof(*funiculus)-1;memcpy(g->path,funiculus,g->path_count*sizeof(*funiculus));
+    }
+    return 1;
 }
 
 static void emit(PcAchievementGame *g, const char *event, uint64_t timestamp)
@@ -123,8 +139,6 @@ static int main_boss_scene(const PcAchievementSample *s, int results)
 void pc_achievements_game_frame(PcAchievementGame *g, const PcAchievementSample *s, uint64_t timestamp)
 {
     static const char *const difficulty_events[] = {"finish_easy", "finish_hard", "finish_very_hard", "finish_paprium"};
-    static const unsigned royale[] = {1,2,10,15,16,17,11,12,5,19,20,21,22,23,24};
-    static const unsigned funiculus[] = {8,9,3,20,21,22,23,24};
     unsigned flags = s->flags & 3u;
     static const struct { unsigned stage; uint32_t mask; const char *event; } secrets[] = {
         {1,0x100u,"secret_block"}, {4,0x200u,"secret_mart"},
@@ -147,6 +161,16 @@ void pc_achievements_game_frame(PcAchievementGame *g, const PcAchievementSample 
         if (g->throne_result_stage==13 && (s->low_thrones & ~g->throne_result_low)) emit(g,"recruit_spinal",timestamp);
         flush_events(g,timestamp);
         g->pending_count=0;
+    }
+    /* The game commits ending 2 / Arena during the following loader, after
+       stage resets to 1. Retain only an observed successful Solarium result;
+       the supported transition retains final scene/step and section 24. */
+    if(g->arena_result_pending && !g->arena_result_before && s->mode==0 &&
+       (s->state==17 || s->state==1) && s->substage==24 &&
+       s->scene==0x0762a4 && (s->scene_step==15 || s->scene_step==18) &&
+       s->ending==2 && s->arena_unlocked){
+        emit(g,"recruit_rondo",timestamp);flush_events(g,timestamp);
+        g->pending_count=0;g->arena_result_pending=0;
     }
     /* A menu, another game mode or reset breaks the observed attempt. Never infer
        an award from a save's bits, another mode's results or a demo. */
@@ -210,6 +234,9 @@ void pc_achievements_game_frame(PcAchievementGame *g, const PcAchievementSample 
         }
         if (live_stage_scene(s) && s->sax_dead) g->sax_failed = 1;
         if (results) {
+            if(s->stage==24 && g->boss_seen && main_boss_scene(s,1) && !g->arena_result_pending){
+                g->arena_result_pending=1;g->arena_result_before=g->arena_before;
+            }
             if (!g->throne_result_stage && g->boss_seen && main_boss_scene(s,1) &&
                 (s->stage==6 || s->stage==13 || s->stage==18)) {
                 g->throne_result_stage=s->stage;g->throne_result_scene=s->scene;
@@ -221,8 +248,11 @@ void pc_achievements_game_frame(PcAchievementGame *g, const PcAchievementSample 
                 emit(g, "recruit_spinal", timestamp);
             /* Save flag 14 is set by the natural bad-ending result routine.
                The Arcade selection code cannot satisfy this Original-mode edge. */
-            if (s->stage == 24 && s->ending == 2 && s->arena_unlocked && !g->arena_before)
+            if (s->stage == 24 && g->boss_seen && main_boss_scene(s,1) &&
+                s->ending == 2 && s->arena_unlocked && !g->arena_before){
                 emit(g, "recruit_rondo", timestamp);
+                g->arena_result_pending=0;
+            }
             if ((flags & 1u) && !(g->flags_before & 1u) && s->stage == 17 && s->substage == 5)
                 emit(g, "recruit_lektra", timestamp);
             if ((flags & 2u) && !(g->flags_before & 2u) && s->stage == 12 && s->substage == 7)

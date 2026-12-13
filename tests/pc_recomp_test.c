@@ -50,7 +50,7 @@ int main(int argc,char **argv)
     for(size_t i=1;i<n;i++) assert(pc_achievements_event(&p,defs[i].event,0,4)==1);
     /* Travel reports Casual but sends no achievement. A later real rule may
        re-earn a diagnostic event from the already-recorded QA profile. */
-    pc_recomp_teleport();pump();
+    pc_recomp_teleport();pc_recomp_simulated_prerequisites();pump();
     assert(pc_achievements_event(&p,"boss_01",0,4)==0);
     /* Assisted/historical decisions are suppressed, including SDK side effects. */
     pc_recomp_assisted();pc_recomp_assisted();pc_achievements_assisted(&p);
@@ -60,12 +60,13 @@ int main(int argc,char **argv)
     if(!strcmp(argv[2],"pipe")) {
         assert(WaitForSingleObject(finished,5000)==WAIT_OBJECT_0);
         assert(strstr(received,"\"game\":\"papriumpc-achievements\""));
-        assert(strstr(received,"\"version\":\"0.7.7-alpha\""));
+        assert(strstr(received,"\"version\":\"0.7.8-alpha\""));
         assert(strstr(received,"\"t\":\"save_loaded\""));
         assert(occurrences(received,"\"name\":\"boss_01\"")==3);
         assert(occurrences(received,"\"earlier\":true")==1);
         assert(occurrences(received,"\"t\":\"event\"")==53);
         assert(occurrences(received,"qa_teleport")==1);
+        assert(occurrences(received,"qa_simulated_prerequisites")==1);
         assert(occurrences(received,"experimental_detectors")==1);
         assert(occurrences(received,"cheats_or_debug")==1);
         for(size_t i=1;i<n;i++) {char pattern[120];snprintf(pattern,sizeof(pattern),"\"name\":\"%s\"",defs[i].event);assert(occurrences(received,pattern)==1);}

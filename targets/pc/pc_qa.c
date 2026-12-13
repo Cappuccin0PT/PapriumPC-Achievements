@@ -35,7 +35,10 @@ static const PcQaDestination destinations[]={
  {"Central Park: wall / sax segment","Find the X/Dead! wall or meet the saxophonist. His survival challenge still needs the stage clear.",PC_QA_SECRETS,10,9,0x053198},
  {"Aquaworld: glass segment","Find and break the floor glass, then descend. Verify the entrance in play.",PC_QA_SECRETS,15,14,0x05f324},
  {"Juvenium: first hallway","Find and enter the hidden ward. Verify the entrance in play.",PC_QA_SECRETS,19,18,0x06765a},
- {"Digniti KTV: VIP segment","Find and enter the VIP doorway. Verify the entrance in play.",PC_QA_SECRETS,21,20,0x06c5de}
+ {"Digniti KTV: VIP segment","Find and enter the VIP doorway. Verify the entrance in play.",PC_QA_SECRETS,21,20,0x06c5de},
+ {"Rondo: simulated prerequisites","QA save only: Low/Underground thrones and missions prepared, Arena cleared. Defeat Solarium on Hard or above.",PC_QA_FINAL_TRIALS,24,23,0x0762a4},
+ {"Royale A: simulated route history","Earlier route history is simulated. Defeat Solarium; this tests the final detector, not the complete route.",PC_QA_FINAL_TRIALS,24,23,0x0762a4},
+ {"Funiculus: simulated route history","Earlier route history is simulated. Defeat Solarium; this tests the final detector, not the complete route.",PC_QA_FINAL_TRIALS,24,23,0x0762a4}
 };
 #undef B
 const PcQaDestination *pc_qa_destinations(size_t *n){*n=sizeof(destinations)/sizeof(*destinations);return destinations;}
@@ -43,6 +46,36 @@ static unsigned rb(const uint8_t *ram,unsigned a){return ram[a^1u];}
 static unsigned rw(const uint8_t *ram,unsigned a){return rb(ram,a)*256u+rb(ram,a+1);}
 static void wb(uint8_t *ram,unsigned a,unsigned v){ram[a^1u]=(uint8_t)v;}
 static void ww(uint8_t *ram,unsigned a,unsigned v){wb(ram,a,v>>8);wb(ram,a+1,v);}
+unsigned pc_qa_trial(unsigned destination)
+{
+    return destination>=44 && destination<=46 ? destination-43 : PC_QA_TRIAL_NONE;
+}
+int pc_qa_prepare_trial(uint8_t ram[65536],unsigned trial,int isolated)
+{
+    if(!ram || !isolated || trial<PC_QA_TRIAL_RONDO || trial>PC_QA_TRIAL_FUNICULUS ||
+       rb(ram,0x98dc)!=6 || rb(ram,0x98ec)!=0 || rb(ram,0x98e2)!=24)return 0;
+    if(trial==PC_QA_TRIAL_RONDO){
+        if(rw(ram,0x8044)!=0x5faau)return 0;
+        /* These are simulated prerequisite facts, not an earned throne or
+           Arena unlock. Only the already-isolated test copy may be changed. */
+        for(unsigned i=1;i<=7;i++){
+            unsigned throne=0x7068+i*32;
+            wb(ram,throne+1,rb(ram,throne+1)&~1u);
+        }
+        for(unsigned i=1;i<=2;i++){
+            unsigned type=i==1?1:3, throne=0x7068+i*32, record=0x80a8+i*12;
+            wb(ram,throne+1,rb(ram,throne+1)|1u);wb(ram,throne+10,type);
+            wb(ram,record,type);wb(ram,record+2,3);
+        }
+        wb(ram,0x8109,rb(ram,0x8109)&~0x40u);
+        /* Current-save header: sum and XOR of the following 126 big-endian
+           words. Keep the isolated prepared record valid for normal results. */
+        unsigned sum=0,parity=0;
+        for(unsigned a=0x8044;a<0x8140;a+=2){unsigned word=rw(ram,a);sum+=word;parity^=word;}
+        ww(ram,0x8040,sum);ww(ram,0x8042,parity);
+    }
+    return 1;
+}
 static void retire_room(uint8_t *ram)
 {
     /* Preserve all actual player slots, HP, inventory and save/world flags. */
@@ -57,8 +90,9 @@ static void retire_room(uint8_t *ram)
 }
 static int finish(PcQa *q,const PcQaDestination *d)
 {
+    unsigned trial=pc_qa_trial(q->destination);
     q->active=0;
-    snprintf(q->status,sizeof(q->status),"%s - play the encounter. Teleported QA trial.",d->name);
+    snprintf(q->status,sizeof(q->status),trial?"SIMULATED PREREQUISITES: %s. Defeat Solarium to test the final condition.":"%s - play the encounter. Teleported QA trial.",d->name);
     return 2;
 }
 void pc_qa_init(PcQa *q){memset(q,0,sizeof(*q));}
@@ -66,6 +100,7 @@ int pc_qa_request(PcQa *q,unsigned destination,unsigned difficulty,int isolated)
 {
     if(!isolated || destination>=sizeof(destinations)/sizeof(*destinations) ||
        !destinations[destination].scene || difficulty>3)return 0;
+    if(pc_qa_trial(destination) && difficulty==0)difficulty=1;
     q->active=1;q->phase=q->frames=q->age=0;q->destination=destination;q->difficulty=difficulty;
     snprintf(q->status,sizeof(q->status),"Queued: %s. Start Original Mode and choose your character.",destinations[destination].name);
     return 1;
@@ -83,6 +118,9 @@ int pc_qa_frame(PcQa *q,uint8_t ram[65536],int isolated)
         /* Don't convert Arcade/demo/title into Original Mode or invent a player.
            Only an actual live Original game can start this transition. */
         if(state!=6 || mode!=0 || !player || !stage || stage>24)return 0;
+        if(pc_qa_trial(q->destination)==PC_QA_TRIAL_RONDO && rw(ram,0x8044)!=0x5faau){
+            q->active=0;snprintf(q->status,sizeof(q->status),"Rondo trial needs a valid Original Mode save slot. Select one and try again.");return 0;
+        }
         wb(ram,0x98e2,d->stage);ww(ram,0x98e4,d->stage-1);
         wb(ram,0x98ed,q->difficulty+1);wb(ram,0x9985,q->difficulty+1);
         wb(ram,0x98dc,17);q->phase=1;q->frames=0;
@@ -128,6 +166,9 @@ int pc_qa_frame(PcQa *q,uint8_t ram[65536],int isolated)
         if(q->destination==3){
             q->phase=2;
             snprintf(q->status,sizeof(q->status),"Bion Mart: preparing the scenery transition...");return 3;
+        }
+        if(pc_qa_trial(q->destination) && !pc_qa_prepare_trial(ram,pc_qa_trial(q->destination),1)){
+            q->active=0;snprintf(q->status,sizeof(q->status),"Trial prerequisites could not be prepared. Choose a valid Original save slot.");return 0;
         }
         return finish(q,d);
     }

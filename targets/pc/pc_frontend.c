@@ -375,7 +375,7 @@ void pc_frontend_draw(void *renderer,const PcPicture *picture,int w,int h)
   for(size_t i=0;i<definition_count;i++) {const PcAchievementRecord *r=profile?pc_achievements_find(profile,definitions[i].id):NULL;if(r&&r->unlocked_at)unlocked++;}
   label(675,120,words("Conquistas","Achievements"),58,WHITE,0);
   snprintf(text,sizeof(text),"%u / %u %s",unlocked,(unsigned)definition_count,words("desbloqueadas","unlocked"));label(680,201,text,30,MUTED,0);
-  label(1120,208,words("ALPHA 7.7 · Conquistas por testar em jogo","ALPHA 7.7 · Achievements unverified in real play"),22,PINK,680);
+  label(1120,208,words("ALPHA 7.8 · Conquistas por testar em jogo","ALPHA 7.8 · Achievements unverified in real play"),22,PINK,680);
   fill(680,251,1110,4,0x413b46,255);if(definition_count)fill(680,251,(int)(1110*unlocked/definition_count),4,PINK,255);
   for(int slot=0;slot<6;slot++) {
    size_t n=(size_t)ach_page*6+slot;if(n>=definition_count)break;
@@ -398,8 +398,8 @@ void pc_frontend_draw(void *renderer,const PcPicture *picture,int w,int h)
   const PcQaDestination *dest=pc_qa_destinations(&total);(void)total;
   label(675,120,words("Teleportes de teste","Test teleports"),54,WHITE,1120);
   label(680,193,words("Escolhe Original Mode e uma personagem. O salto espera pelo início da fase.","Choose Original Mode and a character. Travel waits until live stage gameplay."),23,MUTED,1110);
-  const char *groups[]={"Bosses",words("Secretos","Secrets"),words("Recrutar","Recruits")};
-  for(int g=0;g<3;g++){int a=680+g*370;fill(a,245,350,55,qa_group==g?0x60203f:0x171724,245);label(a+18,259,groups[g],25,WHITE,320);hit(a,245,350,55,HIT_QA_GROUP+g);}
+  const char *groups[]={"Bosses",words("Secretos","Secrets"),words("Recrutar","Recruits"),words("Testes finais","Final trials")};
+  for(int g=0;g<PC_QA_GROUP_COUNT;g++){int a=680+g*277;fill(a,245,265,55,qa_group==g?0x60203f:0x171724,245);label(a+14,259,groups[g],25,WHITE,240);hit(a,245,265,55,HIT_QA_GROUP+g);}
   const char *difficulty[]={"F1 Easy","F2 Hard","F3 Very Hard","F4 Paprium"};
   for(int d=0;d<4;d++){int a=680+d*276;label(a,320,difficulty[d],23,qa_difficulty==(unsigned)d?PINK:MUTED,270);hit(a-5,307,270,45,HIT_QA_DIFFICULTY+d);}
   for(int slot=0;slot<8;slot++) {
@@ -440,7 +440,7 @@ void pc_frontend_draw(void *renderer,const PcPicture *picture,int w,int h)
  }
  if(page==ABOUT) {
   label(675,135,words("Sobre este projeto","About this project"),58,WHITE,0);
-  label(680,220,words("ALPHA 7.7 · Conquistas ainda por testar em jogo","ALPHA 7.7 · Achievements unverified in real play"),24,PINK,1100);
+  label(680,220,words("ALPHA 7.8 · Conquistas ainda por testar em jogo","ALPHA 7.8 · Achievements unverified in real play"),24,PINK,1100);
   label(680,270,"Made by Marsupial Solutions LLC:",35,WHITE,1000);
   label(680,332,"bJam, Freya, Isa, Spec and Koalakoa.",34,WHITE,1000);
   label(680,438,"Copyright (C) 2026 Marsupial Solutions LLC.",28,MUTED,1050);
@@ -461,11 +461,11 @@ static void activate(int id)
  if(id==HIT_PT||id==HIT_EN) {lang=id==HIT_EN;save_preferences();return;}
  if(id==HIT_EXIT) {pending_actions|=PC_ACTION_QUIT;return;}
  if(id==HIT_QA&&assisted_test) {page=TELEPORTS;qa_page=qa_cursor=0;return;}
- if(id>=HIT_QA_GROUP&&id<HIT_QA_GROUP+3&&assisted_test) {qa_group=id-HIT_QA_GROUP;qa_page=qa_cursor=0;return;}
+ if(id>=HIT_QA_GROUP&&id<HIT_QA_GROUP+PC_QA_GROUP_COUNT&&assisted_test) {qa_group=id-HIT_QA_GROUP;qa_page=qa_cursor=0;return;}
  if(id>=HIT_QA_DIFFICULTY&&id<HIT_QA_DIFFICULTY+4&&assisted_test) {qa_difficulty=(unsigned)(id-HIT_QA_DIFFICULTY);return;}
  if(id>=HIT_QA_GO&&assisted_test) {
   size_t n;const PcQaDestination *d=pc_qa_destinations(&n);unsigned i=(unsigned)(id-HIT_QA_GO);
-  if(i<n&&d[i].scene){qa_pending=(int)i;snprintf(qa_status,sizeof(qa_status),"Queued: %s. Choose Original Mode and a character.",d[i].name);pc_frontend_resume();}return;
+  if(i<n&&d[i].scene){if(pc_qa_trial(i)&&qa_difficulty==0)qa_difficulty=1;qa_pending=(int)i;snprintf(qa_status,sizeof(qa_status),"Queued: %s. Choose Original Mode and a character.",d[i].name);pc_frontend_resume();}return;
  }
  if(id==HIT_PLAY) {if(preparing)return;if(!ready)choose_file();else pc_frontend_resume();return;}
  if(id==HIT_OPTIONS&&model_ready) {page=OPTIONS;depth=0;option_scroll=option_cursor=option_column=0;for(int m=0;m<pc_menu_count();m++)if(pc_menu_on_bar(m)) {option_menu=m;break;}return;}
@@ -507,7 +507,7 @@ int pc_frontend_event(const void *event,int menu_key)
    if(k==SDL_SCANCODE_RETURN||k==SDL_SCANCODE_KP_ENTER||k==SDL_SCANCODE_SPACE) {static const int ids[]={HIT_PLAY,HIT_OPTIONS,HIT_ACHIEVEMENTS,HIT_ABOUT,HIT_EXIT};static const int qa_ids[]={HIT_PLAY,HIT_OPTIONS,HIT_ACHIEVEMENTS,HIT_QA,HIT_ABOUT,HIT_EXIT};activate(assisted_test?qa_ids[chosen]:ids[chosen]);}
   } else if(page==TELEPORTS&&assisted_test) {
    int rows[64],count=qa_rows(rows),shown=count-qa_page*8;if(shown>8)shown=8;
-   if(k==SDL_SCANCODE_TAB){qa_group=(qa_group+1)%3;qa_page=qa_cursor=0;}
+   if(k==SDL_SCANCODE_TAB){qa_group=(qa_group+1)%PC_QA_GROUP_COUNT;qa_page=qa_cursor=0;}
    else if(k==SDL_SCANCODE_UP&&shown)qa_cursor=(qa_cursor+shown-1)%shown;
    else if(k==SDL_SCANCODE_DOWN&&shown)qa_cursor=(qa_cursor+1)%shown;
    else if(k==SDL_SCANCODE_LEFT||k==SDL_SCANCODE_PAGEUP)activate(HIT_PREV);
@@ -691,7 +691,7 @@ int pc_frontend_bootstrap(int *argc,char ***argv)
    return 2;
   }
   FILE *done=_wfopen(marker,L"wb");if(!done)return 2;
-  int written=fputs("PapriumPC-Achievements ALPHA 7.7\n",done)>=0;
+  int written=fputs("PapriumPC-Achievements ALPHA 7.8\n",done)>=0;
   if(fclose(done)||!written) {DeleteFileW(marker);return 2;}
   int unchanged=recorded&&GetFileAttributesExW(record,GetFileExInfoStandard,&after)&&
    before.nFileSizeHigh==after.nFileSizeHigh&&before.nFileSizeLow==after.nFileSizeLow&&

@@ -2,6 +2,7 @@
  * Synthetic console-state fixtures; never loads a ROM or edits a real save.
  */
 #include "pc_achievements_game.h"
+#include "pc_qa.h"
 #include <assert.h>
 #include <stdio.h>
 #include <string.h>
@@ -67,6 +68,24 @@ int main(int argc, char **argv)
     assert(pc_achievement_assistance_blocks(1,7,0,1));
     assert(pc_achievement_assistance_blocks(0,7,2,1));
     assert(pc_achievement_assistance_blocks(1,0,0,1));
+    for(unsigned trial=PC_QA_TRIAL_ROYALE;trial<=PC_QA_TRIAL_FUNICULUS;trial++){
+        open_profile(argv[1],trial==PC_QA_TRIAL_ROYALE?"qa_royale_final":"qa_funiculus_final");
+        PcAchievementGame before=game;
+        assert(!pc_achievements_game_qa_route(&game,trial,0)&&!memcmp(&before,&game,sizeof(game)));
+        assert(!pc_achievements_game_qa_route(&game,999,1));
+        assert(pc_achievements_game_qa_route(&game,trial,1));
+        assert(!game.armed&&!unlocked("route_royale")&&!unlocked("route_funiculus"));
+        s=play(24,1); /* ordinary final-stage input/results detector */
+        assert(!unlocked("route_royale")&&!unlocked("route_funiculus"));
+        clear(&s);
+        assert(unlocked(trial==PC_QA_TRIAL_ROYALE?"route_royale":"route_funiculus"));
+        assert(!unlocked(trial==PC_QA_TRIAL_ROYALE?"route_funiculus":"route_royale"));
+        pc_achievements_close(&profile);
+    }
+    open_profile(argv[1],"qa_history_reset");
+    assert(pc_achievements_game_qa_route(&game,PC_QA_TRIAL_ROYALE,1));
+    pc_achievements_game_reset(&game);s=play(24,1);clear(&s);
+    assert(!unlocked("route_royale")&&!unlocked("route_funiculus"));pc_achievements_close(&profile);
     open_profile(argv[1], "spinal_new_low_throne"); s = play(13, 1);
     s.state = 20; pc_achievements_game_frame(&game, &s, ++clock_tick);
     assert(!unlocked("recruit_spinal"));
@@ -84,13 +103,28 @@ int main(int argc, char **argv)
     assert(!unlocked("recruit_spinal"));
     pc_achievements_close(&profile);
     open_profile(argv[1], "rondo_natural_arena"); s = play(24, 1);
-    s.state = 20;
-    pc_achievements_game_frame(&game, &s, ++clock_tick);
+    clear(&s);
     assert(!unlocked("recruit_rondo"));
     s.ending = 2; s.arena_unlocked = 1;
     pc_achievements_game_frame(&game, &s, ++clock_tick);
     assert(unlocked("recruit_rondo"));
     pc_achievements_close(&profile);
+    open_profile(argv[1],"rondo_late_commit");s=play(24,1);clear(&s);
+    assert(!unlocked("recruit_rondo")&&game.arena_result_pending);
+    s.state=17;s.stage=1;s.substage=24;
+    pc_achievements_game_frame(&game,&s,++clock_tick);
+    assert(!unlocked("recruit_rondo"));
+    s.ending=2;s.arena_unlocked=1;
+    pc_achievements_game_frame(&game,&s,++clock_tick);
+    assert(unlocked("recruit_rondo"));pc_achievements_close(&profile);
+    open_profile(argv[1],"rondo_loaded_late_flags");
+    memset(&s,0,sizeof(s));s.state=17;s.stage=1;s.substage=24;s.scene=0x762a4;s.scene_step=15;s.ending=2;s.arena_unlocked=1;
+    pc_achievements_game_frame(&game,&s,++clock_tick);
+    assert(!unlocked("recruit_rondo"));pc_achievements_close(&profile);
+    open_profile(argv[1],"rondo_wrong_late_context");s=play(24,1);clear(&s);
+    s.state=17;s.stage=1;s.substage=23;s.ending=2;s.arena_unlocked=1;
+    pc_achievements_game_frame(&game,&s,++clock_tick);
+    assert(!unlocked("recruit_rondo"));pc_achievements_close(&profile);
     open_profile(argv[1], "rondo_arcade_code"); s = play(24, 1);
     s.mode = 1; s.state = 20; s.ending = 2; s.arena_unlocked = 1;
     pc_achievements_game_frame(&game, &s, ++clock_tick);

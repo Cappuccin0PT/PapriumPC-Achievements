@@ -245,3 +245,27 @@ so its framing changes without stretching. Narrow/fixed rooms and incompatible
 effects retain the original view automatically. Scene-specific defects remain
 possible. This does not widen game camera logic, movement, collision or spawns.
 Disable it to restore original rendering. Saves/progress are preserved.
+
+
+ALPHA 7.8 - PREPARED FINAL TRIALS
+Enable Assisted achievement test and your personal RecompLauncher draft test.
+F10 > Teleports > Final trials (Tab cycles through the four groups).
+Choose Rondo, Royale A or Funiculus. Easy is raised to Hard for these trials;
+F2 Hard / F3 Very Hard / F4 Paprium selects the trial difficulty.
+Choose Original Mode and a valid save slot/character if travel is queued.
+After loading, play the final Solarium segment yourself and wait for results.
+
+Rondo: the QA copy receives two completed Low/Underground throne prerequisites,
+with Mid-Levels excluded, and its Arena bit is cleared. This alters the isolated
+test copy's progression. The game must still compute Bad Ending and unlock Arena.
+The detector now accepts the Arena commit in the loader AFTER successful results.
+Royale A / Funiculus: earlier route history is seeded in the observer only.
+Game/save route flags are not manufactured by these two trials. The actual
+final encounter and results still have to be observed after your input.
+
+SIMULATED PREREQUISITES is displayed. These are final-condition/delivery tests,
+not confirmation that the complete route or natural prerequisites work.
+SDK sessions remain Casual;
+the game cannot verify that your personal website draft test is enabled.
+Another teleport/reset discards simulated route history. Rondo's prepared
+QA save can persist in achievement-test; it is never copied to normal progress.

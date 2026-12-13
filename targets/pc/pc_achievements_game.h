@@ -26,6 +26,7 @@ typedef struct PcAchievementGame {
     unsigned low_thrones_before, arena_before;
     unsigned throne_result_stage, throne_result_mask, throne_result_low;
     uint32_t throne_result_scene;
+    unsigned arena_result_pending, arena_result_before;
     unsigned path[40], path_count;
     char pending[16][PC_ACH_ID_MAX + 1];
     unsigned pending_count;
@@ -37,5 +38,8 @@ const char *pc_achievement_category(size_t index);
 int pc_achievement_assistance_blocks(unsigned scripted, unsigned cheats, unsigned forced_stage, int isolated_test);
 void pc_achievements_game_init(PcAchievementGame *, PcAchievements *);
 void pc_achievements_game_reset(PcAchievementGame *);
+/* Seeds only simulated earlier route history in an explicitly isolated trial.
+ * Does not arm play, invent a clear/ending or emit/persist any event. */
+int pc_achievements_game_qa_route(PcAchievementGame *,unsigned trial,int isolated);
 void pc_achievements_game_frame(PcAchievementGame *, const PcAchievementSample *, uint64_t);
 #endif

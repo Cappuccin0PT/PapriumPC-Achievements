@@ -253,3 +253,46 @@ the final scene and moved under Right input. The two tribute areas also moved.
 The storefront movement sample was blocked by the live encounter; its position
 was not changed to force movement. These checks do not certify every fight,
 character, difficulty, secret exit, live achievement delivery or a full campaign.
+
+## ALPHA 7.8 prepared final trials
+
+The fourth Teleports group, **Final trials**, offers Rondo, Royale A and
+Funiculus. These are explicit simulated-prerequisite tests in the isolated QA
+profile. Select Original Mode and a valid save slot/character if travel is
+queued. Easy is raised to Hard; Hard/Very Hard/Paprium remain selectable. Play
+the final Solarium segment yourself, including the live boss, then wait for
+the results/ending. No public trial injects input, kills a boss, selects a
+winning result, sets an ending or grants an achievement automatically.
+
+Rondo prepares two Low/Underground throne records with three missions each,
+excludes other occupied thrones, clears the QA copy's Arena bit and recomputes
+the current-save checksum. This explicitly changes progression in the isolated
+test copy; subsequent game saves there may retain it. Normal files are never
+updated from that copy. The game itself must calculate ending 2 and unlock Arena.
+Royale A/Funiculus seed only the observer's earlier path, excluding Solarium.
+The final live stage, player input and successful result still have to be seen.
+Another teleport/reset discards the simulated route history.
+
+The game displays SIMULATED PREREQUISITES and reports the SDK Casual reason
+qa_simulated_prerequisites. Activate your personal RecompLauncher draft test
+before use; the pinned SDK cannot verify that website test state. These trials
+diagnose final-condition/delivery behavior and do not validate complete routes
+or the natural prerequisite progression. The online draft/review state was not
+changed by this source update. All 51 stable IDs remain unchanged.
+
+A private scripted engine probe prepared Rondo's prerequisites, skipped combat
+in the probe only and let the game's own result code run. It computed ending 2
+and unlocked Arena at state 17, stage 1, section 24, scene 0762A4 step 15.
+The observer now retains an eligible observed Solarium win through that loader
+commit, while rejecting loaded flags without an eligible win. This change also
+applies to normal gameplay; it does not create retrospective awards.
+
+Validation: source/persistence/SDK/QA/audio/menu checks passed. Synthetic route
+trials grant nothing when prepared; a matching observed final result triggers
+only the matching route. Reset discards history. Late Arena-commit cases include
+loaded flags and wrong context rejection. Rondo RAM checks enforce isolation,
+Original stage, valid save header and a bounded write set; route trials preserve
+all game RAM. Native hidden F10 trials reached the Hard Solarium boss for all
+three entries, recorded the expected route prefixes and showed the simulation
+label. Scripted-fixture awards stayed blocked; normal/user files were unchanged.
+These are development checks, not a human final-boss or online delivery test.

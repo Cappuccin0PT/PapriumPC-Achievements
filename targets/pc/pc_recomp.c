@@ -29,7 +29,7 @@ void pc_recomp_start(PcAchievements *p, int loaded_save)
     profile = p;
     assisted = 0;
     memset(live, 0, sizeof(live));
-    rl_ach_set_info("papriumpc-achievements", "0.7.7-alpha");
+    rl_ach_set_info("papriumpc-achievements", "0.7.8-alpha");
     rl_ach_init("", NULL, NULL);
     rl_ach_casual("experimental_detectors");
     if (loaded_save) rl_ach_save_loaded();
@@ -50,6 +50,10 @@ void pc_recomp_teleport(void)
     /* A new isolated trial may re-earn an event. Never grant one here. */
     memset(live,0,sizeof(live));
     rl_ach_casual("qa_teleport");
+}
+void pc_recomp_simulated_prerequisites(void)
+{
+    rl_ach_casual("qa_simulated_prerequisites");
 }
 void pc_recomp_shutdown(void)
 {
