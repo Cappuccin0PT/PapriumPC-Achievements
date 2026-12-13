@@ -1,4 +1,4 @@
-# RecompLauncher support report — ALPHA 7.6
+# RecompLauncher support report — ALPHA 7.7
 
 ## ALPHA 7.3 update
 
@@ -160,3 +160,16 @@ Optional isolated F10 teleports are reported as qa_teleport/Casual. No SDK event
 ALPHA 7.6 adds an Off-by-default experimental 16:9 scenery setting to the manifest. The draft keeps all stable IDs and accepts 0.7.6-alpha; its sax description now matches any Original stage. The website draft is a separate submission and has not been edited by these source changes.
 
 ALPHA 7.6 changes presentation only: map-based foreground projection, centered HUD and uniformly zoomed/cropped distant backdrop. Narrow/fixed and unsupported scenes retain the original viewport. Existing experimental widescreen setting remains Off by default. No achievement rule, ID, save path, SDK eligibility or normal progress migration is changed.
+
+
+## ALPHA 7.7 travel
+
+Bion Mart now runs its required scenery/resource transition before entering
+the final segment. QA skips the preceding street fights/camera gate only;
+the destination's waves and boss must still be played. Two additional secret
+interiors are enabled: Streets of Nostalgia (Reformatory) and Forgotten Desert
+(Deep Storage). Their game initializers set their own discovery flags.
+
+The draft accepts 0.7.7-alpha and retains all 51 event IDs. No website draft
+or review status is changed by this source update. Normal saves/progress and
+Casual SDK eligibility remain unchanged. Live unlock delivery remains to test.

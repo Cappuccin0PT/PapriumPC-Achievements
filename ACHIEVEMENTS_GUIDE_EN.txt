@@ -205,7 +205,7 @@ Alternate boss scenes remain unconfirmed. Repeat the fight in a clean session;
 previous clears are not imported retrospectively. See docs/TESTING.md.
 
 
-ALPHA 7.6 - TELEPORT TEST MENU
+ALPHA 7.7 - TELEPORT TEST MENU
 Enable Assisted achievement test in RecompLauncher Settings > Testing, with
 personal draft test active. F10 > Teleports offers Bosses, Secrets and Recruits.
 Choose difficulty (F1 Easy / F2 Hard / F3 Very Hard / F4 Paprium), then a target.
@@ -214,8 +214,8 @@ Use punches/kicks with the health cheat. Play the condition after arriving.
 Tab changes target group; arrows browse/select; Enter or 1..8 loads a row.
 Travel resets the current trial's route/difficulty/sax observations. Full-route,
 throne and natural Arena prerequisites are not manufactured by this tool.
-42 targets load in isolated probes; real unlock verification remains pending.
-Reformatory/Deep Storage tribute-entrance targets are N/A until mapped.
+All 44 targets are selectable. Streets of Nostalgia and Forgotten Desert are
+under Secrets, as direct interior tests. Real unlock verification remains pending.
 
 ALPHA 7.6 CORRECTIONS
 The First Throne is detected when accepting it after results. The Low Levels
@@ -223,12 +223,18 @@ throne also satisfies the existing Spinal objective. Loaded historical flags
 are not imported. Let the Sax Play now supports any Original Mode stage:
 meet him alive, do not kill him, and reach successful results in that same trial.
 
-Secret teleports now offer eight interior rooms and eight outside approaches.
+Secret teleports offer ten interior areas and eight outside approaches.
 Move after arrival for the real-input gate. Use a fresh game slot when the test
 save already contains a secret's flag. Direct interior entry is assisted QA;
-it does not validate finding/breaking the entrance. Two tribute entrances are N/A.
-Bion Mart's boss row loads a safe approach: finish it to reach the boss, because
-the direct arena still has graphics/spawn defects. Green Cross/Labs movement
+it does not validate finding/breaking the entrance.
+ALPHA 7.7 Bion Mart: wait for the required scenery transition, then play the
+final segment's waves and boss. The old approach fallback has been replaced.
+Streets of Nostalgia (Reformatory) and Forgotten Desert (Deep Storage) now load
+their actual secret areas. Move after arrival; historical flags do not re-award.
+They are on page 2 of Secrets: Tab selects Secrets, Right changes page,
+then choose Streets of Nostalgia or Forgotten Desert. Their original
+"SOFTERROR!" banner is part of these tribute stages and is retained.
+Green Cross/Labs movement
 was checked in isolated probes. Full gameplay unlock tests remain pending.
 
 OPTIONAL EXPERIMENTAL 16:9 - ALPHA 7.6

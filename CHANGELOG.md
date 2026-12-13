@@ -1,5 +1,11 @@
 # Changelog
 
+## ALPHA 7.7
+
+- Fix Bion Mart QA travel by running the required scenery/resource transition before the final segment. Retire skipped street objects and settle only its camera gate; retain the final waves and boss for actual play.
+- Enable direct secret-area travel to Streets of Nostalgia in Reformatory and Forgotten Desert in Deep Storage. All 44 menu destinations are selectable; game initializers set discovery flags.
+- Preserve normal saves, achievement IDs/rules, existing progress, credits and optional 16:9 behavior. Live achievement delivery and complete campaign validation remain pending.
+
 ## ALPHA 7.6
 
 - Replace VRAM side stitching with a read-only source-map panorama. Read complete foreground cells from the cartridge workspace outside the old viewport; retain canonical VDP cells inside it for live edits.

@@ -225,3 +225,31 @@ were inspected for Intercom, Green Cross, Labs and the Block secret fallback.
 This does not certify every animation, transition, shader or campaign scene.
 
 A signed-coordinate sprite regression additionally rejects right-edge wrap into the left edge and prevents raw-X-zero masking records from becoming visible after projection. Native offscreen spawning/culling is preserved, so further appearance/transition artifacts remain possible.
+
+## ALPHA 7.7 Bion Mart and tribute interiors
+
+Bion Mart's old safe-approach fallback is replaced by a staged resource
+transition into its final segment. The transition skips preceding street
+fight/camera gates only in the isolated QA profile. Final waves and boss are
+not defeated automatically. Arrival waits for the final room's playable step;
+intermediate memory changes reset achievement observations as well.
+
+All 44 menu destinations are now selectable. Streets of Nostalgia and Forgotten
+Desert are on Secrets page 2 (Tab for Secrets, Right for the next page). Their
+own initializers set fresh discovery bits; QA never injects those flags. Move
+after arriving, and use a fresh in-game slot if the discovery is already saved.
+Direct interior travel does not validate finding/breaking the natural entrance.
+The original SOFTERROR! banner is retained: these are the game's Soft-Error
+tribute stages, also documented in this [firsthand secrets guide](https://www.sega-mag.com/astuces/paprium-passages-alternatifs-zones-secretes-35561).
+
+Validation: source checks passed, including transition ordering, intermediate
+waits, timeout and preservation of player slots/HP/world flags. Native hidden
+F10 trials reached Bion Mart, Streets of Nostalgia and Forgotten Desert; captures
+were inspected. The tribute initializers produced their respective discovery
+flags. Scripted-fixture awards stayed blocked and normal/user files were unchanged.
+A separate eight-jump sequence (Labs, Bion, Desert, Bion, Nostalgia, Mart interior,
+Mart storefront, Bion) completed without fatal halts. Each Bion arrival reached
+the final scene and moved under Right input. The two tribute areas also moved.
+The storefront movement sample was blocked by the live encounter; its position
+was not changed to force movement. These checks do not certify every fight,
+character, difficulty, secret exit, live achievement delivery or a full campaign.

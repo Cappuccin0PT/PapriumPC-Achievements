@@ -2,7 +2,7 @@
 
 <a href="https://recomplauncher.com/game/papriumpc-achievements"><picture><source media="(prefers-color-scheme: dark)" srcset="https://recomplauncher.com/assets/press/launcher/badge-light.svg"><img alt="Get it on RecompLauncher" src="https://recomplauncher.com/assets/press/launcher/badge-dark.svg" height="48"></picture></a>
 
-**Version: ALPHA 7.6 — experimental, unfinished.**
+**Version: ALPHA 7.7 — experimental, unfinished.**
 
 > **Achievements have not yet been validated through real gameplay.**
 > They may fail to unlock or unlock incorrectly. Automated code tests do **not**
@@ -12,9 +12,11 @@
 
 An unofficial Windows launcher and local-achievement extension of
 [Paprium on PC by Marsupial Solutions LLC](https://github.com/thekoalakoa/paprium-pc).
-The project name is **PapriumPC-Achievements**. **ALPHA 7.6 is the version**, not the project name.
+The project name is **PapriumPC-Achievements**. **ALPHA 7.7 is the version**, not the project name.
 
-ALPHA 7.6 replaces stitched side buffers with a map-based panorama. It reads the cartridge's complete foreground map for newly visible areas, preserves live foreground edits in the original viewport and projects world sprites into the wider view. The HUD stays centered. No game memory, collision, camera logic, spawns or achievement rules are modified by this renderer.
+ALPHA 7.7 corrects Bion Mart QA travel and enables the Streets of Nostalgia and Forgotten Desert secret interiors. In the isolated test profile, open F10 → Teleports → Secrets and select either area. Move after arrival; use a fresh in-game slot if its discovery was already saved. Bion Mart waits for its required scenery transition, then loads the final segment with waves and boss still to defeat.
+
+The optional 16:9 renderer retains the map-based panorama. It reads the cartridge's complete foreground map for newly visible areas, preserves live foreground edits in the original viewport and projects world sprites into the wider view. The HUD stays centered. No game memory, collision, camera logic, spawns or achievement rules are modified by this renderer.
 
 **Experimental 16:9 remains Off by default.** Enable it under F10 → Options → Video. The distant background is zoomed uniformly and cropped vertically to fill the view without stretching or reading unprepared side tiles. This changes its framing; it does not invent extra background art. Foreground geometry and world sprites retain their pixel scale. The view respects prepared scene bounds and black map padding. Narrow/fixed rooms, 256-pixel scenes, column-scroll effects and hardware-window scenes retain 4:3 automatically. Remaining scene-specific defects are possible; this is not a universal defect-free widescreen patch. See [Testing](docs/TESTING.md#alpha-76-map-based-panorama).
 
@@ -26,7 +28,7 @@ The ALPHA 7.5 achievement fixes and isolated QA teleports remain available. Norm
 2. Open `Paprium.exe` and select your own supported Paprium ROM (`.bin`, `.md`, `.gen` or `.smd`). It does not need to be in the program folder.
 3. Press Play; F10 opens Continue, Options and Achievements. In RecompLauncher, install normally or use Easy Setup: both open this launcher menu.
 
-ALPHA 7.6 reuses the locally retained copy after updates, even if the external ROM is gone.
+ALPHA 7.7 reuses the locally retained copy after updates, even if the external ROM is gone.
 Native Windows only; Linux, Proton, Steam Deck and macOS have not been tested.
 The project is listed on RecompLauncher; its 51-entry achievement list remains a test draft.
 See the [integration standards report](docs/RECOMPLAUNCHER_REPORT.md).
@@ -50,7 +52,7 @@ The original README is retained in [UPSTREAM_README.md](UPSTREAM_README.md).
 Paprium, its ROM, name, logo, characters and game artwork belong to their respective owners, including WaterMelon.
 They are not relicensed under this repository's GPL. This is an unofficial extension and claims no endorsement.
 
-## ALPHA 7.6 features
+## ALPHA 7.7 features
 
 - ROM selection and local preparation using the original builder.
 - Launcher, gameplay and F10/Continue in the same native window.
@@ -66,7 +68,7 @@ Optional images and audio are local media files, not included in this source rep
 
 ## Achievement status: not yet validated in real play
 
-**All achievement conditions must be considered unverified in real play in ALPHA 7.6.**
+**All achievement conditions must be considered unverified in real play in ALPHA 7.7.**
 Synthetic persistence/rule tests and targeted local UI/audio/pixel checks are development tools,
 not evidence of a complete playthrough or a finished achievement set. Alternate boss scenes remain unmapped.
 Routes, endings, difficulty cascades, Spinal, natural Arena/Rondo recruitment and the saxophonist challenge
@@ -88,7 +90,7 @@ the generated game DLL imports from it.
 
 F10 opens the launcher menu. Use Continue, Options and Achievements within the same window.
 Local files are kept in `%LOCALAPPDATA%\Paprium PC Local`, separate from the original installation.
-ALPHA 7.6 keeps the earlier local-launcher profile IDs/data directory and does not reset progress.
+ALPHA 7.7 keeps the earlier local-launcher profile IDs/data directory and does not reset progress.
 RecompLauncher sessions can send experimental Casual achievement events through its SDK.
 The catalog listing is accepted; live achievement approval and full gameplay tests are still pending.
 RetroAchievements account integration is not enabled.

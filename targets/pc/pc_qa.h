@@ -18,7 +18,8 @@ const PcQaDestination *pc_qa_destinations(size_t *count);
 void pc_qa_init(PcQa *q);
 int pc_qa_request(PcQa *q,unsigned destination,unsigned difficulty,int isolated);
 /* Console RAM uses the runtime's word-swapped layout. Returns 1 for stage
- * loading, 2 for scene loading. Call only at frame boundaries, then baseline
+ * loading, 2 for arrival, 3 for intermediate room/transition setup. Call only
+ * at frame boundaries, then baseline
  * the observer. No injected pad input or achievement/progress bits. */
 int pc_qa_frame(PcQa *q,uint8_t ram[65536],int isolated);
 #endif

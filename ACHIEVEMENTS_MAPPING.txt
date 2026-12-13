@@ -164,3 +164,19 @@ accepting the later edge. A fresh Low throne after stage 13 also earns Spinal.
 QA travel additionally retires old-room NPC metadata before initialization;
 player slots and all HP/save flags are preserved. Fresh secret-entry edges are
 retained until live input eligibility opens; loaded flags are still historical.
+
+ALPHA 7.7: Bion Mart QA first initializes its street scene 043DB2, waits for
+step 3, retires skipped approach objects and settles that street camera gate.
+It resumes at transition step 12, waits for resource setup through step 14,
+retires approach objects again and lets the game load final scene 04447C.
+Arrival is reported at its playable step 3. Final waves/boss remain to play;
+no terminal result, world flag or award is manufactured. Additional boundaries
+reset the observer. The original renderer/widescreen behavior is unchanged.
+
+Streets of Nostalgia interior: scene 04EC7E, stage 8, section 7. Its initializer
+sets FF98E7 bit 1 in Original Mode (world mask 00020000).
+Forgotten Desert interior: scene 05EB42, stage 14, section 13. Its initializer
+sets FF98E7 bit 0 in Original Mode (world mask 00010000).
+QA enters both at step zero; the game runs its own fade/initialization and
+sets the discovery bit. Existing save flags stay historical. Direct travel
+checks interior initialization, not finding or breaking the outside entrance.

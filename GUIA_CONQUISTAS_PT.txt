@@ -198,3 +198,13 @@ Quatro retratos de chefes continuam pendentes de confirmação: Bion Mart,
 Roof-Top, Reformatory e Deep Storage. Mantêm os símbolos das respetivas fases.
 Alguns recortes mostram um dos inimigos da vaga final, não um chefe único.
 Para testar Spinal, é recomendável seguir a rota em Very Hard ou Paprium.
+
+ALPHA 7.7 - TELEPORTES DE TESTE
+No perfil de teste assistido: F10 > Teleports. Bion Mart prepara a transição
+do cenário antes de entrar no segmento final; ainda tens de vencer as vagas
+e o boss. Para os novos segredos: Tab até Secrets, Direita para a página 2,
+depois Streets of Nostalgia (Reformatory) ou Forgotten Desert (Deep Storage).
+Move a personagem depois de chegar. Se a descoberta já estiver gravada,
+usa um slot novo dentro do jogo. O progresso normal não é apagado.
+O letreiro original "SOFTERROR!" faz parte destes níveis de homenagem.
+Os testes de carregamento e movimento não confirmam os desbloqueios online.
