@@ -5,6 +5,7 @@
 - Replace VRAM side stitching with a read-only source-map panorama. Read complete foreground cells from the cartridge workspace outside the old viewport; retain canonical VDP cells inside it for live edits.
 - Reproject world sprites and extend their clip; keep the supported image's reserved HUD tiles centered. Preserve cart/no-limit presentation options and original renderer output.
 - Reframe finite distant backgrounds with uniform zoom and vertical crop, avoiding unprepared side cells without aspect stretching. This changes backdrop framing.
+- Reject projected sprite-coordinate wrap and keep hidden/masking records hidden.
 - Respect scene camera envelopes and opaque map padding. Keep narrow/fixed rooms and unsupported column-scroll/window/256px modes in their original view. Experimental notice and Off default remain.
 - Add standalone --widescreen and diagnostic --dump-wide snapshots. Canonical screenshots/hashes stay unchanged; separate *_wide.ppm shots expose the panorama.
 - Preserve game state, saves, credits and achievement IDs/rules. No universal defect-free or complete campaign validation is claimed.

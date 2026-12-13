@@ -429,8 +429,18 @@ void pr_sprites_wide(const PcVdpState *s,const PrWalk *w,int line,int shift,cons
     for(unsigned i=0;i<count;i++) {
         PrRecord r=records[i];
         if(!r.x){if(seen)masked=1;}else seen=1;
-        unsigned inset=(r.tile>=map->hud_first && r.tile<map->hud_last)?PC_WIDE_MARGIN:(unsigned)shift;
-        r.x=(uint16_t)((r.x+inset)&511u);
-        draw_record(s->vram,&r,&cells,masked,out,PC_WIDE_W);
+        int inset=(r.tile>=map->hud_first && r.tile<map->hud_last)?(int)PC_WIDE_MARGIN:shift;
+        int x=(int)r.x-128+inset+(r.flip?(int)r.cols*8:0);
+        unsigned tile=r.tile;
+        for(unsigned col=0;col<=r.cols;col++) {
+            if(!cells)return;
+            --cells;
+            /* Project in signed screen coordinates. Wrapping the shifted SAT
+               X at 512 could turn a clipped right sprite into a left fragment.
+               Raw X=0 is a hidden/masking record, never newly visible art. */
+            if(!masked && r.x && x>-8 && x<(int)PC_WIDE_W)
+                draw_cell(out,PC_WIDE_W,(unsigned)x&511u,&s->vram[(tile&2047u)*32+r.row*4],r.bits,r.flip,1);
+            tile+=r.rows+1u;x+=r.flip?-8:8;
+        }
     }
 }

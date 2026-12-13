@@ -223,3 +223,5 @@ Native hidden-window Intercom travel passed with Sharp and CRT, preserving
 original user files and keeping scripted-fixture unlocks blocked. Screenshots
 were inspected for Intercom, Green Cross, Labs and the Block secret fallback.
 This does not certify every animation, transition, shader or campaign scene.
+
+A signed-coordinate sprite regression additionally rejects right-edge wrap into the left edge and prevents raw-X-zero masking records from becoming visible after projection. Native offscreen spawning/culling is preserved, so further appearance/transition artifacts remain possible.

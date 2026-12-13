@@ -31,12 +31,15 @@ int main(void)
  assert(!memcmp(ram,ram_before,sizeof(ram)));assert(map.sprite_shift==0);
  frame.start.regs[0]=4;frame.start.regs[1]=0x40;frame.start.regs[12]=1;
  frame.start.regs[2]=0x30;frame.start.regs[4]=7;frame.start.regs[16]=1;
- frame.start.regs[5]=0x78;frame.start.regs[13]=0x3c;
+ frame.start.regs[5]=0x78;frame.start.regs[13]=0x3d;
  frame.start.cram[1]=0x00e;frame.start.cram[2]=0x0e0;frame.start.cram[3]=0xe00;
  memset(frame.start.vram+32,0x11,32);memset(frame.start.vram+64,0x33,32);
  memset(frame.start.vram+0x680*32,0x22,32);
  for(unsigned a=0xc000;a<0xd000;a+=2){frame.start.vram[a]=0;frame.start.vram[a+1]=1;}
- sat(0,16,5,0x680,1);sat(1,100,100,2,2);sat(2,318,100,2,0);
+ memset(frame.start.vram+10*32,0x33,4*32);
+ sat(0,16,5,0x680,1);sat(1,100,100,2,2);sat(2,318,100,2,3);
+ sat(3,383,150,10,4);frame.start.vram[0xf000+3*8+2]=12;frame.start.sat_cache[3][2]=12;
+ sat(4,(unsigned)-128,160,10,0);frame.start.vram[0xf000+4*8+2]=12;frame.start.sat_cache[4][2]=12;
  before=frame;pr_render(&frame,&opt,&normal);assert(!normal.wide_background);
  opt.wide_background=1;pr_render(&frame,&opt,&wide);assert(!wide.wide_background);
  opt.wide_map=&map;pr_render(&frame,&opt,&wide);assert(wide.wide_background);
@@ -49,6 +52,11 @@ int main(void)
  assert(wide.wide_rgb[100][324]==0x0000ff); /* continue the offscreen sprite */
  assert(wide.wide_rgb[100][153]==0xff0000); /* world sprites are not HUD */
  opt.limits=PR_LIMITS_NONE;pr_render(&frame,&opt,&wide);assert(wide.wide_rgb[100][100]==0x0000ff);
+ map.camera_x=106;map.scene_right=426;
+ frame.start.vram[0xf400]=3;frame.start.vram[0xf401]=150; /* H scroll 918 */
+ pr_render(&frame,&opt,&wide);assert(wide.wide_background);
+ for(unsigned x=0;x<16;x++){assert(wide.wide_rgb[150][x]==0xff0000);assert(wide.wide_rgb[160][x]==0xff0000);}
+ map.camera_x=0;map.scene_right=576;frame.start.vram[0xf400]=frame.start.vram[0xf401]=0;
  /* Reframing never samples the poisoned background beyond the old viewport. */
  for(unsigned y=0;y<64;y++)for(unsigned x=0;x<64;x++)map.background[y*64+x]=x<40?1:2;
  for(unsigned x=0;x<40;x++)map.background[x]=2; /* cropped top border */
