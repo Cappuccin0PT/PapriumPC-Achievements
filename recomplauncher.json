@@ -77,8 +77,7 @@
       ],
       "ensure": {
         "language": "en",
-        "side_overlay": "off",
-        "achievement_test": "off"
+        "side_overlay": "off"
       }
     }
   ],
@@ -329,29 +328,6 @@
         "step": 5,
         "format": "%d"
       }
-    },
-    {
-      "id": "achievement_test",
-      "label": "Assisted achievement test (personal draft test only)",
-      "group": "Testing",
-      "in": "ui",
-      "defaults": {
-        "achievement_test": "off"
-      },
-      "choices": [
-        {
-          "label": "Off - normal progress",
-          "set": {
-            "achievement_test": "off"
-          }
-        },
-        {
-          "label": "On - separate test save, health, pills and lives",
-          "set": {
-            "achievement_test": "on"
-          }
-        }
-      ]
     },
     {
       "id": "widescreen",

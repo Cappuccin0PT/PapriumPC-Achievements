@@ -1,12 +1,10 @@
 PAPRIUM PC - GUIA DAS CONQUISTAS LOCAIS (PORTUGUÊS)
-ALPHA 7.1 - 51 objetivos experimentais
-AVISO: as conquistas ainda nao foram validadas em jogo.
-Os testes automaticos nao substituem uma campanha real. Podem faltar desbloqueios ou ocorrer incorretamente.
+BETA 8.0 - 51 objetivos
 Interface PT/EN. Launcher e conquistas por Cappuccin0PT.
 
 COMEÇAR
-1. Abrir pc_port.exe, selecionar a ROM no primeiro arranque e carregar em Jogar.
-   Ver LAUNCHER_READ_ME_PT.txt para as instruções e locais dos dados.
+1. Abrir Paprium.exe, selecionar a ROM no primeiro arranque e carregar em Jogar.
+   Ver README.pt-PT.md para as instruções e locais dos dados.
 2. Escolher Original Mode e jogar normalmente, sem cheats nem seleção forçada
    de fases. Usar um espaço livre de gravação para testar recrutamentos.
 3. F10 abre o menu. Conquistas mostra ícones e progresso local.
@@ -183,38 +181,8 @@ dos Mid-Levels vazio. Depois termina THE SOLARIUM para obter o Bad Ending.
 A conquista exige que a Arena fique disponível pela primeira vez nesse save
 nos resultados finais. O código de Arcade e escolher Rondo já desbloqueado não
 contam. Na Arena, move a seleção para fora do ecrã, à direita, para o escolher.
-As duas regras passaram testes sintéticos e análise estática; ainda é preciso
-confirmar os desbloqueios numa partida real nesta versão PC.
-
-ÍCONES R4
-Mantém os modelos aprovados de segredos e rotas e os retratos de L.Ektra, Ba Ba
-e saxofonista. BLOCK 888 usa o local/texto. Os recortes de inimigos têm fontes
-registadas por imagem. Há PNG 128/256, locked/unlocked, SVG e pack por camadas.
-Os ícones aparecem na galeria do launcher e nos avisos de desbloqueio do jogo.
-Nada foi publicado no RecompLauncher. O progresso atual foi preservado.
-
-Ícones do launcher: ui/icons. Os projetos editáveis r4 continuam compatíveis.
-Quatro retratos de chefes continuam pendentes de confirmação: Bion Mart,
-Roof-Top, Reformatory e Deep Storage. Mantêm os símbolos das respetivas fases.
-Alguns recortes mostram um dos inimigos da vaga final, não um chefe único.
-Para testar Spinal, é recomendável seguir a rota em Very Hard ou Paprium.
-
-ALPHA 7.7 - TELEPORTES DE TESTE
-No perfil de teste assistido: F10 > Teleports. Bion Mart prepara a transição
-do cenário antes de entrar no segmento final; ainda tens de vencer as vagas
-e o boss. Para os novos segredos: Tab até Secrets, Direita para a página 2,
-depois Streets of Nostalgia (Reformatory) ou Forgotten Desert (Deep Storage).
-Move a personagem depois de chegar. Se a descoberta já estiver gravada,
-usa um slot novo dentro do jogo. O progresso normal não é apagado.
-O letreiro original "SOFTERROR!" faz parte destes níveis de homenagem.
-Os testes de carregamento e movimento não confirmam os desbloqueios online.
 
 
-ALPHA 7.8 - TESTES FINAIS PREPARADOS
-No perfil assistido, com o teste pessoal do rascunho ativo no RecompLauncher:
-F10 > Teleports > Final trials. Escolhe Rondo, Royale A ou Funiculus.
-Easy passa automaticamente a Hard nestes três testes; também podes usar
-Very Hard ou Paprium. Termina tu o segmento final de Solarium e espera pelos
-resultados. Rondo prepara tronos/missões e repõe a Arena apenas no save de teste;
-Royale A e Funiculus simulam o histórico anterior no detetor. Não validam os
-percursos completos nem os pré-requisitos naturais. O progresso normal é mantido.
+BETA 8.0: teleportes, testes finais preparados e Assisted achievement test
+foram removidos. Joga normalmente sem cheats ou fases forçadas. O progresso
+normal foi preservado; as pastas de teste antigas não são importadas.

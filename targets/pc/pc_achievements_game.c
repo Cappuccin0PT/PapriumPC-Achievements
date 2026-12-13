@@ -4,7 +4,6 @@
  * are baselined. No ROM/save memory is changed. See tests and ACHIEVEMENTS_MAPPING.txt.
  */
 #include "pc_achievements_game.h"
-#include "pc_qa.h"
 #include <stdio.h>
 #include <string.h>
 
@@ -54,9 +53,9 @@ const PcAchievementDef *pc_achievements_definitions(size_t *n)
     return definitions;
 }
 const char *pc_achievement_category(size_t i) { return i < 24 ? "Bosses" : i < 30 ? "Routes" : i < 34 ? "Difficulties" : i < 38 || i >= 49 ? "Milestones" : i < 48 ? "Secrets" : "Challenges"; }
-int pc_achievement_assistance_blocks(unsigned scripted, unsigned cheats, unsigned forced_stage, int isolated_test)
+int pc_achievement_assistance_blocks(unsigned scripted, unsigned cheats, unsigned forced_stage)
 {
-    return scripted || forced_stage || (cheats && !isolated_test);
+    return scripted || forced_stage || cheats;
 }
 
 void pc_achievements_game_init(PcAchievementGame *g, PcAchievements *a)
@@ -69,19 +68,6 @@ void pc_achievements_game_reset(PcAchievementGame *g)
 {
     PcAchievements *a = g->profile;
     pc_achievements_game_init(g, a);
-}
-
-int pc_achievements_game_qa_route(PcAchievementGame *g,unsigned trial,int isolated)
-{
-    if(!g || !g->profile || !g->profile->open || !isolated ||
-       trial<PC_QA_TRIAL_RONDO || trial>PC_QA_TRIAL_FUNICULUS)return 0;
-    pc_achievements_game_reset(g);
-    if(trial==PC_QA_TRIAL_ROYALE){
-        g->path_count=sizeof(royale)/sizeof(*royale)-1;memcpy(g->path,royale,g->path_count*sizeof(*royale));
-    }else if(trial==PC_QA_TRIAL_FUNICULUS){
-        g->path_count=sizeof(funiculus)/sizeof(*funiculus)-1;memcpy(g->path,funiculus,g->path_count*sizeof(*funiculus));
-    }
-    return 1;
 }
 
 static void emit(PcAchievementGame *g, const char *event, uint64_t timestamp)

@@ -1,5 +1,13 @@
 # Changelog
 
+## BETA 8.0
+
+- Retire the temporary Teleports menu, room travel/RAM writer and prepared final trials from both runtime and corresponding source.
+- Remove Assisted achievement test from RecompLauncher settings and the launcher; ignore legacy achievement_test preferences and stop automatic test-profile/cheat activation. Existing normal data and old test folders remain untouched; no test progress is imported.
+- Remove simulated route-history helpers and test-only SDK hooks. All 51 IDs, icons, credits and normal unlock rules are preserved. Cheats, scripted input and forced stages now always block local awards.
+- End the blanket ALPHA experimental-detectors Casual reason. Normal sessions use the SDK eligibility policy; earlier history, save-load handling and cheat/debug Casual reporting remain in place.
+- Update UI, SDK client version, documentation and distribution to BETA 8.0. Experimental 16:9 behavior is unchanged.
+
 ## ALPHA 7.9
 
 - Change the isolated Bion Mart boss shortcut to prepare both scenery transitions and land directly in the final arena, bypassing the approach where walking forward was reported to move the player off-screen.

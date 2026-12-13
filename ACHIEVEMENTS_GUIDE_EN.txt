@@ -1,19 +1,17 @@
 PAPRIUM PC - LOCAL ACHIEVEMENTS GUIDE (ENGLISH)
-ALPHA 7.6 - 51 experimental objectives
-WARNING: achievement conditions have not yet been validated through real gameplay.
-Synthetic code tests are not a completed campaign playtest. Unlocks may be missing or incorrect.
+BETA 8.0 - 51 objectives
 PT/EN interface selector. Launcher and achievements by Cappuccin0PT.
 
 GETTING STARTED
 1. Open Paprium.exe, select your ROM on the first launch, then press Play.
-   See LAUNCHER_READ_ME_EN.txt for the launcher and data locations.
+   See README.md for the launcher and data locations.
 2. Choose Original Mode and play normally, with cheats and forced stage selection
    disabled. Use a free save slot when testing new character recruitment.
 3. F10 opens the program menu. Achievements shows icons and local progress.
    Left/Right changes pages; PT/EN selects the interface language.
 4. A notice appears for each new achievement. Simultaneous awards are queued.
-   Each notice plays the supplied achievement sound, with the game's volume
-   and mute. Progress is saved when the unlock occurs. Browsing is silent.
+   An optional local achievement sound follows game volume/mute. Progress
+   is saved when the unlock occurs. Browsing is silent.
 
 This is an experimental extension of the thekoalakoa/Marsupial Solutions port.
 It does not replace the original program. Settings, save and achievements use
@@ -165,9 +163,7 @@ Clear any Original Mode stage after encountering the saxophonist, without
 killing him. He appears on Very Hard/Paprium. An observed
 death invalidates the attempt, including a co-op partner's kill. A run without
 an encounter does not count. Game Over/reset/exit breaks the attempt. The notice
-is awarded at successful results. A complete live run still needs testing;
-his object identity/positive health were observed in an isolated scripted game
-test, and synthetic success/death/absence/failure cases passed.
+is awarded at successful results.
 
 SPINAL (recruit_spinal) - Unlock Spinal
 In Original Mode, follow Low Levels through GOLDEN OF SEAS, defeat Pang and
@@ -183,100 +179,8 @@ Then complete THE SOLARIUM for the Bad Ending. The objective requires a NEW
 Arena unlock in that save during the successful final results. The Arcade
 code, playing Arena and selecting an already unlocked Rondo do not count.
 Rondo is selected by moving right off screen in Arena's Character Select.
-These two detections have synthetic tests and static ROM evidence; complete
-real-play unlocks have not yet been verified in this PC build.
-
-ICON FILES
-The r4 pack preserves the approved route/secret vector badges and the L.Ektra,
-Ba Ba and sax portraits. BLOCK 888 has its own location/text badge. Boss images
-are actual game captures/crops; see the per-image source/timestamp records.
-English labels, PNG 128/256, locked/unlocked, SVG and layered editor projects.
-The launcher gallery and game unlock notices now display achievement icons.
-Nothing has been uploaded or published to RecompLauncher.
-
-Current launcher assets: ui/icons. Editable r4 masters remain compatible.
-Four boss portraits remain unconfirmed: Bion Mart, Roof-Top, Reformatory,
-Deep Storage. Their original stage symbols remain. Some combat crops depict
-one member of a final wave, not a unique named boss. See ART_SOURCES.json.
-For testing Spinal, following the route on Very Hard or Paprium is recommended.
-
-ALPHA 7.3: Intercom/MTS main boss detection corrected from a missed-unlock log.
-Alternate boss scenes remain unconfirmed. Repeat the fight in a clean session;
-previous clears are not imported retrospectively. See docs/TESTING.md.
 
 
-ALPHA 7.7 - TELEPORT TEST MENU
-Enable Assisted achievement test in RecompLauncher Settings > Testing, with
-personal draft test active. F10 > Teleports offers Bosses, Secrets and Recruits.
-Choose difficulty (F1 Easy / F2 Hard / F3 Very Hard / F4 Paprium), then a target.
-Choose Original Mode and a character; the queued jump activates in live play.
-Use punches/kicks with the health cheat. Play the condition after arriving.
-Tab changes target group; arrows browse/select; Enter or 1..8 loads a row.
-Travel resets the current trial's route/difficulty/sax observations. Full-route,
-throne and natural Arena prerequisites are not manufactured by this tool.
-All 44 targets are selectable. Streets of Nostalgia and Forgotten Desert are
-under Secrets, as direct interior tests. Real unlock verification remains pending.
-
-ALPHA 7.6 CORRECTIONS
-The First Throne is detected when accepting it after results. The Low Levels
-throne also satisfies the existing Spinal objective. Loaded historical flags
-are not imported. Let the Sax Play now supports any Original Mode stage:
-meet him alive, do not kill him, and reach successful results in that same trial.
-
-Secret teleports offer ten interior areas and eight outside approaches.
-Move after arrival for the real-input gate. Use a fresh game slot when the test
-save already contains a secret's flag. Direct interior entry is assisted QA;
-it does not validate finding/breaking the entrance.
-ALPHA 7.7 Bion Mart: wait for the required scenery transition, then play the
-final segment's waves and boss. The old approach fallback has been replaced.
-Streets of Nostalgia (Reformatory) and Forgotten Desert (Deep Storage) now load
-their actual secret areas. Move after arrival; historical flags do not re-award.
-They are on page 2 of Secrets: Tab selects Secrets, Right changes page,
-then choose Streets of Nostalgia or Forgotten Desert. Their original
-"SOFTERROR!" banner is part of these tribute stages and is retained.
-Green Cross/Labs movement
-was checked in isolated probes. Full gameplay unlock tests remain pending.
-
-OPTIONAL EXPERIMENTAL 16:9 - ALPHA 7.6
-F10 > Options > Video > 16:9 scenery. OFF by default. The foreground panorama
-uses the complete map and extends world sprites; HUD remains centered. The
-finite distant background is zoomed proportionally and cropped vertically,
-so its framing changes without stretching. Narrow/fixed rooms and incompatible
-effects retain the original view automatically. Scene-specific defects remain
-possible. This does not widen game camera logic, movement, collision or spawns.
-Disable it to restore original rendering. Saves/progress are preserved.
-
-
-ALPHA 7.8 - PREPARED FINAL TRIALS
-Enable Assisted achievement test and your personal RecompLauncher draft test.
-F10 > Teleports > Final trials (Tab cycles through the four groups).
-Choose Rondo, Royale A or Funiculus. Easy is raised to Hard for these trials;
-F2 Hard / F3 Very Hard / F4 Paprium selects the trial difficulty.
-Choose Original Mode and a valid save slot/character if travel is queued.
-After loading, play the final Solarium segment yourself and wait for results.
-
-Rondo: the QA copy receives two completed Low/Underground throne prerequisites,
-with Mid-Levels excluded, and its Arena bit is cleared. This alters the isolated
-test copy's progression. The game must still compute Bad Ending and unlock Arena.
-The detector now accepts the Arena commit in the loader AFTER successful results.
-Royale A / Funiculus: earlier route history is seeded in the observer only.
-Game/save route flags are not manufactured by these two trials. The actual
-final encounter and results still have to be observed after your input.
-
-SIMULATED PREREQUISITES is displayed. These are final-condition/delivery tests,
-not confirmation that the complete route or natural prerequisites work.
-SDK sessions remain Casual;
-the game cannot verify that your personal website draft test is enabled.
-Another teleport/reset discards simulated route history. Rondo's prepared
-QA save can persist in achievement-test; it is never copied to normal progress.
-
-
-ALPHA 7.9 - BION MART DIRECT BOSS TRIAL
-Enable Assisted achievement test and your personal RecompLauncher draft test.
-Open F10 > Teleports > Bosses > Bion Mart and select the difficulty.
-Start Original Mode and choose your character if the jump is queued.
-Wait for the arena preparation to finish. This shortcut skips approach waves
-and places the current players inside the final arena with a live boss.
-Defeat the boss and remaining enemies, then wait for successful stage results.
-The preparation never kills the boss or unlocks an achievement automatically.
-Normal saves/progress are not changed. This does not validate the full stage.
+BETA 8.0: temporary teleports, prepared final trials and Assisted achievement
+test have been removed. Play normally without cheats or forced stages.
+Existing normal progress is preserved. Old test folders are not imported.

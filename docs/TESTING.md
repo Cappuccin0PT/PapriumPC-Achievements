@@ -1,3 +1,29 @@
+# BETA 8.0 development checks
+
+The project author reports the achievement set was accepted after testing.
+The temporary teleport/assisted-test system is removed from the current
+application and source, including prepared prerequisites, simulated routes,
+RecompLauncher Testing settings and automatic test cheats. Legacy preferences
+are ignored. Existing normal data and old test folders are preserved.
+
+Current checks exercise persistence, all 51 rules, SDK delivery, exclusion of
+cheats/scripted input/forced stages, the normal F10 menu and legacy-config
+startup. These development checks do not replace gameplay verification.
+
+BETA 8.0 verification passed: persistence and all 51 synthetic rules; SDK
+pipe/test/offline delivery with no testing-only events or blanket experimental
+Casual reason; cheat/debug exclusion; widescreen/menu/audio source checks.
+Native hidden-window PT/EN runs checked the home menu, F10 About/gallery and
+normal-profile startup with a legacy enabled test preference. Old test folders,
+normal achievement records and real user files were unchanged. Retired runtime
+entry-point strings were absent. This is development evidence, not a replay of
+every achievement in a natural campaign.
+
+Everything below is archived ALPHA development history. Commands, shortcuts
+and modes described in that history may have been removed in BETA 8.0.
+
+---
+
 # ALPHA 7 testing status
 
 **Achievements are not yet validated in real gameplay.**

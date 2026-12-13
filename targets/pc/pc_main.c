@@ -99,7 +99,6 @@
 #include "pc_addons.h"
 #include "pc_achievements_game.h"
 #include "pc_recomp.h"
-#include "pc_qa.h"
 #include "pc_wide.h"
 #include "pc_frontend.h"
 #include "pc_brain.h"
@@ -152,7 +151,6 @@ static int no_logs;
 static uint32_t input_pad[3];
 static PcAchievements local_achievements;
 static PcAchievementGame local_game;
-static PcQa qa_travel;
 static PrWideMap wide_map;
 static const char *wide_dump_path;
 static int wide_requested_cli;
@@ -219,11 +217,8 @@ static void achievement_frame(void)
     for (i = 1; i <= 3; ++i) s.player_active |= pt_mem_r16(pt_ram, 0x8610 + i * 256) != 0;
     s.human_input = use_window && (input_pad[0] || input_pad[1] || input_pad[2]);
     if (local_achievements_unsafe || pc_scum_cheats() || pc_scum_stage_served()) pc_recomp_assisted();
-    /* Explicit assisted QA permits only the port's health/pills/lives switches.
-       Forced stages, input scripts and data patches remain excluded. The QA
-       frontend selected separate saves/profile before the observer opened. */
     s.assisted = pc_achievement_assistance_blocks(local_achievements_unsafe,
-        pc_scum_cheats(), pc_scum_stage_served(), pc_frontend_assisted_test());
+        pc_scum_cheats(), pc_scum_stage_served());
     if (achievement_log) {
         static PcAchievementSample previous;
         if (previous.state != s.state || previous.stage != s.stage || previous.substage != s.substage || previous.mode != s.mode ||
@@ -362,37 +357,6 @@ static int shot_every, shot_free;
    window while the controls give player 3 a pad or a key (pc_controls.h). */
 static void pads_for_frame(int frame)
 {
-    if(use_window && local_achievements_on && pc_frontend_assisted_test()) {
-        unsigned difficulty;int destination=pc_frontend_take_qa_jump(&difficulty);
-        if(destination>=0 && pc_qa_request(&qa_travel,(unsigned)destination,difficulty,1)) {
-            pc_recomp_teleport();pc_achievements_game_reset(&local_game);
-        }
-        int changed=pc_qa_frame(&qa_travel,pt_ram,1);
-        if(changed) {
-            pc_achievements_game_reset(&local_game);
-            if(changed==2 && pc_qa_trial(qa_travel.destination)) {
-                unsigned trial=pc_qa_trial(qa_travel.destination);
-                pc_achievements_game_qa_route(&local_game,trial,1);
-                pc_recomp_simulated_prerequisites();
-                if(achievement_log)fprintf(achievement_log,"QA_SIMULATED_PREREQUISITES trial=%u destination=%u route_prefix=%u\n",trial,qa_travel.destination,local_game.path_count);
-            }
-            if(achievement_log) {
-                fprintf(achievement_log,"QAJUMP phase=%d destination=%u difficulty=%u\n",changed,qa_travel.destination,qa_travel.difficulty);
-                if(changed==2 && qa_travel.destination==3){
-                    fprintf(achievement_log,"QA_MART_ARRIVAL camera=%d,%d",
-                        (int16_t)pt_mem_r16(pt_ram,0x9932),(int16_t)pt_mem_r16(pt_ram,0x9934));
-                    for(unsigned k=1;k<=3;k++){
-                        unsigned a=0x8610+k*256;
-                        fprintf(achievement_log," p%u=%u:%d,%d",k,pt_mem_r16(pt_ram,a),
-                            (int16_t)pt_mem_r16(pt_ram,a+30),(int16_t)pt_mem_r16(pt_ram,a+32));
-                    }
-                    fputc('\n',achievement_log);
-                }
-                fflush(achievement_log);
-            }
-        }
-        pc_frontend_qa_status(qa_travel.status);
-    }
     pc_io_log_time(pc_clock_now());
     pc_io_set_present(2, route_pad3 != NULL || (use_window && pc_input_player_present(2)));
     if (route_frame) {
@@ -705,7 +669,7 @@ static void title_update(void)
 {
     char text[300];
     /* The title says square pixels in small letters, as it always has. */
-    snprintf(text, sizeof(text), "Paprium%s - sprites: %s - %s - %s - filter %s%s%s", local_achievement_path ? " [ALPHA 7.9 - local achievements]" : "", render_options.limits == PR_LIMITS_CART ? "cart limits" : "no limit",
+    snprintf(text, sizeof(text), "Paprium%s - sprites: %s - %s - %s - filter %s%s%s", local_achievement_path ? " [BETA 8.0 - local achievements]" : "", render_options.limits == PR_LIMITS_CART ? "cart limits" : "no limit",
              pc_window_shape() == PC_SHAPE_SQUARE ? "square pixels" : shape_titles[pc_window_shape()], pc_window_renderer(), pc_window_filter_label(),
              paused ? " - PAUSED" : "", pc_window_vsync_dropped() ? " - vsync off" : "");
     pc_window_set_title(text);
@@ -3050,7 +3014,6 @@ int main(int argc, char **argv)
             pc_scum_start(config.cheats, &arcade, 0);
 #endif
             pc_achievements_game_reset(&local_game);
-            pc_qa_init(&qa_travel);pc_frontend_qa_status("");
             memset(&render_memory, 0, sizeof(render_memory));
             memset(frame_rec, 0, sizeof(*frame_rec));
             pt_irq_level = 0;

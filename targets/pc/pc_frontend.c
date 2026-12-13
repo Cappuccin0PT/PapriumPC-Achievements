@@ -21,35 +21,21 @@
 #include "pc_audio.h"
 #include "pc_menu.h"
 #include "pc_achievements_game.h"
-#include "pc_qa.h"
 
 #define PATHN 2048
 #define TEXTS 512
 #define WHITE 0xf6f5f8u
 #define MUTED 0x92909bu
 #define PINK 0xff0063u
-enum { HOME, ACHIEVEMENTS, OPTIONS, ABOUT, TELEPORTS };
+enum { HOME, ACHIEVEMENTS, OPTIONS, ABOUT };
 enum { HIT_PLAY=1, HIT_OPTIONS, HIT_ACHIEVEMENTS, HIT_ABOUT, HIT_EXIT,
-       HIT_PT, HIT_EN, HIT_BACK, HIT_PREV, HIT_NEXT, HIT_QA,
-       HIT_QA_GROUP=20, HIT_QA_DIFFICULTY=30, HIT_CATEGORY=100, HIT_SETTING=200, HIT_QA_GO=500 };
+       HIT_PT, HIT_EN, HIT_BACK, HIT_PREV, HIT_NEXT,
+       HIT_CATEGORY=100, HIT_SETTING=200 };
 typedef struct Hit { SDL_Rect r; int id; } Hit;
 typedef struct Text { char value[700]; int size, wrap, w, h; SDL_Texture *texture; } Text;
 static int enabled, active, started, ready, model_ready, lang, page, chosen;
 static int width=1280, height=720, ach_page, option_menu=-1, option_scroll, stack[16], depth;
 static int option_cursor, option_column;
-static int assisted_test;
-int pc_frontend_assisted_test(void) {return assisted_test;}
-static int qa_group,qa_page,qa_cursor,qa_pending=-1;
-static unsigned qa_difficulty;
-static char qa_status[240];
-int pc_frontend_take_qa_jump(unsigned *d){int n=qa_pending;qa_pending=-1;if(d)*d=qa_difficulty;return n;}
-void pc_frontend_qa_status(const char *s){snprintf(qa_status,sizeof(qa_status),"%s",s?s:"");}
-static int qa_rows(int rows[64])
-{
- size_t n;int count=0;const PcQaDestination *d=pc_qa_destinations(&n);
- for(size_t i=0;i<n;i++)if(d[i].group==(unsigned)qa_group&&count<64)rows[count++]=(int)i;
- return count;
-}
 static unsigned pending_actions;
 static Hit hits[96]; static int nhits, hover;
 static Text texts[TEXTS]; static unsigned next_text;
@@ -166,7 +152,7 @@ static void save_preferences(void)
 {
  wchar_t temporary[PATHN];_snwprintf(temporary,PATHN-1,L"%ls.tmp",ui_file);
  FILE *f=_wfopen(temporary,L"wb");if(!f)return;
- fprintf(f,"language=%s\nside_overlay=%s\nachievement_test=%s\nwidescreen=%s\n",lang?"en":"pt",side_overlay?"on":"off",assisted_test?"on":"off",wide_background?"on":"off");fclose(f);MoveFileExW(temporary,ui_file,MOVEFILE_REPLACE_EXISTING|MOVEFILE_WRITE_THROUGH);
+ fprintf(f,"language=%s\nside_overlay=%s\nwidescreen=%s\n",lang?"en":"pt",side_overlay?"on":"off",wide_background?"on":"off");fclose(f);MoveFileExW(temporary,ui_file,MOVEFILE_REPLACE_EXISTING|MOVEFILE_WRITE_THROUGH);
 }
 int pc_frontend_side_overlay(void) {return side_overlay;}
 int pc_frontend_widescreen(void) {return wide_background;}
@@ -310,9 +296,7 @@ void pc_frontend_draw(void *renderer,const PcPicture *picture,int w,int h)
  owner=(SDL_Renderer*)renderer;width=w;height=h;nhits=0;
  SDL_SetRenderDrawBlendMode(owner,SDL_BLENDMODE_BLEND);
  if(!active) {
-  if(assisted_test) {fill(12,1032,535,38,0x101018,220);label(24,1038,"ASSISTED QA TEST - SEPARATE PROGRESS",18,PINK,520);}
   if(wide_background){fill(12,945,1550,33,0x101018,200);label(24,951,words("16:9 EXPERIMENTAL - algumas salas usam 4:3; podem ocorrer defeitos","EXPERIMENTAL 16:9 - some rooms use 4:3; visual defects may occur"),17,MUTED,1500);}
-  if(assisted_test&&qa_status[0]) {fill(12,989,1230,39,0x101018,220);label(24,995,qa_status,19,WHITE,1200);}
   if(SDL_GetTicks64()<notice_until&&notice_index<definition_count) {
    size_t n=notice_index;
    if(!icons[n][1]) {wchar_t id[120];wide(definitions[n].id,id,120);_snwprintf(file,PATHN,L"%ls\\ui\\icons\\unlocked\\%ls.png",program,id);icons[n][1]=load_image(file);}
@@ -347,17 +331,13 @@ void pc_frontend_draw(void *renderer,const PcPicture *picture,int w,int h)
  label(1600,55,"PT",27,lang?MUTED:WHITE,0);hit(1578,40,75,64,HIT_PT);
  label(1692,55,"EN",27,lang?WHITE:MUTED,0);hit(1675,40,85,64,HIT_EN);
  fill(lang?1687:1595,96,44,3,PINK,255);
- if(assisted_test) {
-  label(680,1008,words("TESTE ASSISTIDO · Ativa o teste pessoal do rascunho no RecompLauncher.","ASSISTED TEST · Enable your personal draft test in RecompLauncher."),21,PINK,1160);
- }
  const char *play=ready?started?words("Continuar","Continue"):words("Jogar","Play"):words("Selecionar ROM","Select ROM");
  if(page==HOME) {
   button(HIT_PLAY,68,424,play,chosen==0,preparing);
   button(HIT_OPTIONS,68,530,words("Opções","Options"),chosen==1,!model_ready);
   button(HIT_ACHIEVEMENTS,68,636,words("Conquistas","Achievements"),chosen==2,0);
-  if(assisted_test)button(HIT_QA,68,742,words("Teleportes","Teleports"),chosen==3,0);
-  button(HIT_ABOUT,68,assisted_test?842:742,words("Sobre","About"),chosen==(assisted_test?4:3),0);
-  button(HIT_EXIT,68,945,words("Sair","Exit"),chosen==(assisted_test?5:4),0);
+  button(HIT_ABOUT,68,742,words("Sobre","About"),chosen==3,0);
+  button(HIT_EXIT,68,945,words("Sair","Exit"),chosen==4,0);
   if(preparing) {
    label(760,830,words("A preparar o teu jogo...","Preparing your game..."),35,WHITE,850);
    fill(760,895,800,4,0x393039,255);fill(760+(int)(SDL_GetTicks64()/5%600),895,200,4,PINK,255);
@@ -367,7 +347,6 @@ void pc_frontend_draw(void *renderer,const PcPicture *picture,int w,int h)
   button(HIT_OPTIONS,68,438,words("Opções","Options"),page==OPTIONS,!model_ready);
   button(HIT_ACHIEVEMENTS,68,544,words("Conquistas","Achievements"),page==ACHIEVEMENTS,0);
   button(HIT_ABOUT,68,650,words("Sobre","About"),page==ABOUT,0);
-  if(assisted_test)button(HIT_QA,68,756,words("Teleportes","Teleports"),page==TELEPORTS,0);
   label(68,938,words("Voltar","Back"),37,WHITE,0);hit(48,922,245,65,HIT_BACK);
  }
  if(page==ACHIEVEMENTS) {
@@ -375,7 +354,7 @@ void pc_frontend_draw(void *renderer,const PcPicture *picture,int w,int h)
   for(size_t i=0;i<definition_count;i++) {const PcAchievementRecord *r=profile?pc_achievements_find(profile,definitions[i].id):NULL;if(r&&r->unlocked_at)unlocked++;}
   label(675,120,words("Conquistas","Achievements"),58,WHITE,0);
   snprintf(text,sizeof(text),"%u / %u %s",unlocked,(unsigned)definition_count,words("desbloqueadas","unlocked"));label(680,201,text,30,MUTED,0);
-  label(1120,208,words("ALPHA 7.9 · Conquistas por testar em jogo","ALPHA 7.9 · Achievements unverified in real play"),22,PINK,680);
+  label(1120,208,words("BETA 8.0 · Conquistas locais e RecompLauncher","BETA 8.0 · Local and RecompLauncher achievements"),22,PINK,680);
   fill(680,251,1110,4,0x413b46,255);if(definition_count)fill(680,251,(int)(1110*unlocked/definition_count),4,PINK,255);
   for(int slot=0;slot<6;slot++) {
    size_t n=(size_t)ach_page*6+slot;if(n>=definition_count)break;
@@ -392,28 +371,6 @@ void pc_frontend_draw(void *renderer,const PcPicture *picture,int w,int h)
   label(685,982,words("Anterior","Previous"),27,ach_page?WHITE:MUTED,0);if(ach_page)hit(670,962,180,65,HIT_PREV);
   snprintf(text,sizeof(text),"%d / %d",ach_page+1,pages);label(1190,982,text,27,MUTED,0);
   label(1655,982,words("Seguinte","Next"),27,ach_page+1<pages?WHITE:MUTED,0);if(ach_page+1<pages)hit(1640,962,180,65,HIT_NEXT);
- }
- if(page==TELEPORTS && assisted_test) {
-  int rows[64],count=qa_rows(rows),pages=(count+7)/8;size_t total;
-  const PcQaDestination *dest=pc_qa_destinations(&total);(void)total;
-  label(675,120,words("Teleportes de teste","Test teleports"),54,WHITE,1120);
-  label(680,193,words("Escolhe Original Mode e uma personagem. O salto espera pelo início da fase.","Choose Original Mode and a character. Travel waits until live stage gameplay."),23,MUTED,1110);
-  const char *groups[]={"Bosses",words("Secretos","Secrets"),words("Recrutar","Recruits"),words("Testes finais","Final trials")};
-  for(int g=0;g<PC_QA_GROUP_COUNT;g++){int a=680+g*277;fill(a,245,265,55,qa_group==g?0x60203f:0x171724,245);label(a+14,259,groups[g],25,WHITE,240);hit(a,245,265,55,HIT_QA_GROUP+g);}
-  const char *difficulty[]={"F1 Easy","F2 Hard","F3 Very Hard","F4 Paprium"};
-  for(int d=0;d<4;d++){int a=680+d*276;label(a,320,difficulty[d],23,qa_difficulty==(unsigned)d?PINK:MUTED,270);hit(a-5,307,270,45,HIT_QA_DIFFICULTY+d);}
-  for(int slot=0;slot<8;slot++) {
-   int row=qa_page*8+slot;if(row>=count)break;int index=rows[row],b=380+slot*66;
-   if(slot==qa_cursor)fill(675,b-5,1120,58,0x2d2330,235);
-   snprintf(text,sizeof(text),"%d. %s",slot+1,dest[index].name);label(690,b+7,text,25,dest[index].scene?WHITE:MUTED,900);
-   label(1660,b+9,dest[index].scene?words("Ir","Go"):"N/A",24,dest[index].scene?PINK:MUTED,130);
-   if(dest[index].scene)hit(675,b-5,1120,58,HIT_QA_GO+index);
-  }
-  int selected=qa_page*8+qa_cursor;
-  if(selected<count)label(680,918,dest[rows[selected]].hint,20,MUTED,1110);
-  if(qa_page){label(680,974,words("Anterior","Previous"),23,WHITE,230);hit(670,963,240,40,HIT_PREV);}
-  snprintf(text,sizeof(text),"%d / %d",qa_page+1,pages);label(1190,974,text,23,MUTED,0);
-  if(qa_page+1<pages){label(1640,974,words("Seguinte","Next"),23,WHITE,180);hit(1625,963,200,40,HIT_NEXT);}
  }
  if(page==OPTIONS) {
   label(675,120,words("Opções","Options"),58,WHITE,0);
@@ -440,7 +397,7 @@ void pc_frontend_draw(void *renderer,const PcPicture *picture,int w,int h)
  }
  if(page==ABOUT) {
   label(675,135,words("Sobre este projeto","About this project"),58,WHITE,0);
-  label(680,220,words("ALPHA 7.9 · Conquistas ainda por testar em jogo","ALPHA 7.9 · Achievements unverified in real play"),24,PINK,1100);
+  label(680,220,words("BETA 8.0 · Conquistas locais e RecompLauncher","BETA 8.0 · Local and RecompLauncher achievements"),24,PINK,1100);
   label(680,270,"Made by Marsupial Solutions LLC:",35,WHITE,1000);
   label(680,332,"bJam, Freya, Isa, Spec and Koalakoa.",34,WHITE,1000);
   label(680,438,"Copyright (C) 2026 Marsupial Solutions LLC.",28,MUTED,1050);
@@ -460,20 +417,13 @@ static void activate(int id)
 {
  if(id==HIT_PT||id==HIT_EN) {lang=id==HIT_EN;save_preferences();return;}
  if(id==HIT_EXIT) {pending_actions|=PC_ACTION_QUIT;return;}
- if(id==HIT_QA&&assisted_test) {page=TELEPORTS;qa_page=qa_cursor=0;return;}
- if(id>=HIT_QA_GROUP&&id<HIT_QA_GROUP+PC_QA_GROUP_COUNT&&assisted_test) {qa_group=id-HIT_QA_GROUP;qa_page=qa_cursor=0;return;}
- if(id>=HIT_QA_DIFFICULTY&&id<HIT_QA_DIFFICULTY+4&&assisted_test) {qa_difficulty=(unsigned)(id-HIT_QA_DIFFICULTY);return;}
- if(id>=HIT_QA_GO&&assisted_test) {
-  size_t n;const PcQaDestination *d=pc_qa_destinations(&n);unsigned i=(unsigned)(id-HIT_QA_GO);
-  if(i<n&&d[i].scene){if(pc_qa_trial(i)&&qa_difficulty==0)qa_difficulty=1;qa_pending=(int)i;snprintf(qa_status,sizeof(qa_status),"Queued: %s. Choose Original Mode and a character.",d[i].name);pc_frontend_resume();}return;
- }
  if(id==HIT_PLAY) {if(preparing)return;if(!ready)choose_file();else pc_frontend_resume();return;}
  if(id==HIT_OPTIONS&&model_ready) {page=OPTIONS;depth=0;option_scroll=option_cursor=option_column=0;for(int m=0;m<pc_menu_count();m++)if(pc_menu_on_bar(m)) {option_menu=m;break;}return;}
  if(id==HIT_ACHIEVEMENTS) {page=ACHIEVEMENTS;ach_page=0;return;}
  if(id==HIT_ABOUT) {page=ABOUT;return;}
  if(id==HIT_BACK) {if(page==OPTIONS&&depth) {option_menu=stack[--depth];option_scroll=0;}else show_home();return;}
- if(id==HIT_PREV) {if(page==ACHIEVEMENTS&&ach_page)ach_page--;else if(page==OPTIONS&&option_scroll>=10)option_scroll-=10;else if(page==TELEPORTS&&qa_page){qa_page--;qa_cursor=0;}return;}
- if(id==HIT_NEXT) {if(page==ACHIEVEMENTS&&(size_t)(ach_page+1)*6<definition_count)ach_page++;else if(page==OPTIONS&&option_scroll+10<pc_menu_items(option_menu))option_scroll+=10;else if(page==TELEPORTS){int rows[64];if((qa_page+1)*8<qa_rows(rows)){qa_page++;qa_cursor=0;}}return;}
+ if(id==HIT_PREV) {if(page==ACHIEVEMENTS&&ach_page)ach_page--;else if(page==OPTIONS&&option_scroll>=10)option_scroll-=10;return;}
+ if(id==HIT_NEXT) {if(page==ACHIEVEMENTS&&(size_t)(ach_page+1)*6<definition_count)ach_page++;else if(page==OPTIONS&&option_scroll+10<pc_menu_items(option_menu))option_scroll+=10;return;}
  if(id>=HIT_SETTING) {
   int n=id-HIT_SETTING;const char *key;int command,arg;unsigned look;
   if(pc_menu_item_info(option_menu,n,&key,&command,&arg,&look)||look&PC_MENU_GREY)return;
@@ -501,20 +451,10 @@ int pc_frontend_event(const void *event,int menu_key)
   if(k==SDL_SCANCODE_ESCAPE) {if(page!=HOME)activate(HIT_BACK);else if(started)pc_frontend_resume();return 1;}
   if(k==SDL_SCANCODE_L) {lang=!lang;save_preferences();return 1;}
   if(page==HOME) {
-   int count=assisted_test?6:5;
+   int count=5;
    if(k==SDL_SCANCODE_UP)chosen=(chosen+count-1)%count;
    if(k==SDL_SCANCODE_DOWN)chosen=(chosen+1)%count;
-   if(k==SDL_SCANCODE_RETURN||k==SDL_SCANCODE_KP_ENTER||k==SDL_SCANCODE_SPACE) {static const int ids[]={HIT_PLAY,HIT_OPTIONS,HIT_ACHIEVEMENTS,HIT_ABOUT,HIT_EXIT};static const int qa_ids[]={HIT_PLAY,HIT_OPTIONS,HIT_ACHIEVEMENTS,HIT_QA,HIT_ABOUT,HIT_EXIT};activate(assisted_test?qa_ids[chosen]:ids[chosen]);}
-  } else if(page==TELEPORTS&&assisted_test) {
-   int rows[64],count=qa_rows(rows),shown=count-qa_page*8;if(shown>8)shown=8;
-   if(k==SDL_SCANCODE_TAB){qa_group=(qa_group+1)%PC_QA_GROUP_COUNT;qa_page=qa_cursor=0;}
-   else if(k==SDL_SCANCODE_UP&&shown)qa_cursor=(qa_cursor+shown-1)%shown;
-   else if(k==SDL_SCANCODE_DOWN&&shown)qa_cursor=(qa_cursor+1)%shown;
-   else if(k==SDL_SCANCODE_LEFT||k==SDL_SCANCODE_PAGEUP)activate(HIT_PREV);
-   else if(k==SDL_SCANCODE_RIGHT||k==SDL_SCANCODE_PAGEDOWN)activate(HIT_NEXT);
-   else if(k>=SDL_SCANCODE_F1&&k<=SDL_SCANCODE_F4)qa_difficulty=(unsigned)(k-SDL_SCANCODE_F1);
-   else if(k==SDL_SCANCODE_RETURN||k==SDL_SCANCODE_SPACE){if(shown)activate(HIT_QA_GO+rows[qa_page*8+qa_cursor]);}
-   else if(k>=SDL_SCANCODE_1&&k<=SDL_SCANCODE_8){int slot=k-SDL_SCANCODE_1;if(slot<shown)activate(HIT_QA_GO+rows[qa_page*8+slot]);}
+   if(k==SDL_SCANCODE_RETURN||k==SDL_SCANCODE_KP_ENTER||k==SDL_SCANCODE_SPACE) {static const int ids[]={HIT_PLAY,HIT_OPTIONS,HIT_ACHIEVEMENTS,HIT_ABOUT,HIT_EXIT};activate(ids[chosen]);}
   } else if(page==OPTIONS) {
    if(k==SDL_SCANCODE_LEFT)option_column=0;
    else if(k==SDL_SCANCODE_RIGHT)option_column=1;
@@ -543,8 +483,7 @@ int pc_frontend_event(const void *event,int menu_key)
  if(e->type==SDL_MOUSEMOTION||e->type==SDL_MOUSEBUTTONDOWN) {
   int a,b;pc_window_point(e->type==SDL_MOUSEMOTION?e->motion.x:e->button.x,e->type==SDL_MOUSEMOTION?e->motion.y:e->button.y,&a,&b);hover=0;
   for(int i=0;i<nhits;i++)if(a>=hits[i].r.x&&a<hits[i].r.x+hits[i].r.w&&b>=hits[i].r.y&&b<hits[i].r.y+hits[i].r.h) {hover=hits[i].id;break;}
-  if(page==HOME) {if(hover==HIT_PLAY)chosen=0;else if(hover==HIT_OPTIONS)chosen=1;else if(hover==HIT_ACHIEVEMENTS)chosen=2;else if(hover==HIT_QA)chosen=3;else if(hover==HIT_ABOUT)chosen=assisted_test?4:3;else if(hover==HIT_EXIT)chosen=assisted_test?5:4;}
-  if(page==TELEPORTS&&hover>=HIT_QA_GO){int rows[64],count=qa_rows(rows);for(int i=qa_page*8;i<count&&i<(qa_page+1)*8;i++)if(rows[i]==hover-HIT_QA_GO)qa_cursor=i%8;}
+  if(page==HOME) {if(hover==HIT_PLAY)chosen=0;else if(hover==HIT_OPTIONS)chosen=1;else if(hover==HIT_ACHIEVEMENTS)chosen=2;else if(hover==HIT_ABOUT)chosen=3;else if(hover==HIT_EXIT)chosen=4;}
   if(e->type==SDL_MOUSEBUTTONDOWN&&e->button.button==SDL_BUTTON_LEFT&&hover)activate(hover);
   return 1;
  }
@@ -620,7 +559,7 @@ int pc_frontend_bootstrap(int *argc,char ***argv)
 {
  static char *args[160];static char paths[6][PATHN*3];static PcPicture blank;
  wchar_t given[PATHN],base[PATHN];char config_why[400];PcConfig config;PcWindowOptions options={0};
- int count=1,hidden=0,preview=0,preview_teleports=0,prepare_only=0,direct_play=0;const char *data_arg=NULL;const char *language_arg=NULL;
+ int count=1,hidden=0,preview=0,prepare_only=0,direct_play=0;const char *data_arg=NULL;const char *language_arg=NULL;
  enabled=*argc==1;
  for(int i=1;i<*argc;i++)if(!strcmp((*argv)[i],"--frontend")||!strcmp((*argv)[i],"--prepare-content")||!strcmp((*argv)[i],"--play"))enabled=1;
  if(!enabled)return 0;
@@ -630,8 +569,6 @@ int pc_frontend_bootstrap(int *argc,char ***argv)
   if(!strcmp(a,"--frontend"))continue;
   if(!strcmp(a,"--prepare-content")) {prepare_only=1;continue;}
   if(!strcmp(a,"--play")) {direct_play=1;continue;}
-  if(!strcmp(a,"--achievement-test")) {assisted_test=1;continue;}
-  if(!strcmp(a,"--frontend-preview-teleports")) {preview_teleports=1;continue;}
   if(!strcmp(a,"--frontend-data")&&i+1<*argc) {data_arg=(*argv)[++i];continue;}
   if(!strcmp(a,"--frontend-language")&&i+1<*argc) {language_arg=(*argv)[++i];continue;}
   if(!strcmp(a,"--frontend-preview")&&i+1<*argc) {preview_shot=(*argv)[++i];preview=1;continue;}
@@ -647,26 +584,7 @@ int pc_frontend_bootstrap(int *argc,char ***argv)
   if(!length||length>=PATHN) {fprintf(stderr,"Cannot resolve the data folder path.\n");return 2;}
  } else {GetEnvironmentVariableW(L"LOCALAPPDATA",base,PATHN);path(data_folder,base,L"Paprium PC Local");}
  CreateDirectoryW(data_folder,NULL);
- /* Preparation always owns the original retained cache, even in a QA run.
-    The QA profile/config/save/logs are separate and never imported back. */
  path(cache_folder,data_folder,L"cache");CreateDirectoryW(cache_folder,NULL);path(work_folder,cache_folder,L"Paprium PC");
- if(!prepare_only) {
-  path(given,data_folder,L"frontend_ui.cfg");FILE *prefs=_wfopen(given,L"rb");
-  if(prefs) {char line[200];while(fgets(line,sizeof(line),prefs)) {line[strcspn(line,"\r\n")]=0;if(!strcmp(line,"achievement_test=on"))assisted_test=1;}fclose(prefs);}
-  if(assisted_test) {
-   wcscpy(base,data_folder);path(data_folder,base,L"achievement-test");
-   if(!CreateDirectoryW(data_folder,NULL)&&GetLastError()!=ERROR_ALREADY_EXISTS) {fprintf(stderr,"Cannot create separate achievement test data.\n");return 2;}
-   const wchar_t *names[]={L"paprium.sav",L"paprium_pc.cfg",L"frontend_ui.cfg"};
-   for(unsigned n=0;n<3;n++) {
-    wchar_t source[PATHN],destination[PATHN];path(source,base,names[n]);path(destination,data_folder,names[n]);
-    if(exists(source)&&!exists(destination)&&!CopyFileW(source,destination,TRUE)) {fprintf(stderr,"Cannot copy test data; normal files were not changed.\n");return 2;}
-   }
-   path(given,data_folder,L"paprium_pc.cfg");FILE *cfg=_wfopen(given,L"ab");
-   if(!cfg) {fprintf(stderr,"Cannot write isolated test configuration.\n");return 2;}
-   fputs("\nsave=paprium.sav\narcade_mode=off\narcade_stage=off\n",cfg);fclose(cfg);
-   printf("ASSISTED QA TEST: separate save and achievements; health/pills/lives enabled.\nUse personal draft test in RecompLauncher; SDK has no draft-mode query.\n");
-  }
- }
  path(rom_file,work_folder,L"paprium.bin");path(dll_file,work_folder,L"pc_game.dll");path(config_file,data_folder,L"paprium_pc.cfg");
  path(achievement_file,data_folder,L"conquistas.dat");path(ui_file,data_folder,L"frontend_ui.cfg");
  if(prepare_only) {
@@ -691,7 +609,7 @@ int pc_frontend_bootstrap(int *argc,char ***argv)
    return 2;
   }
   FILE *done=_wfopen(marker,L"wb");if(!done)return 2;
-  int written=fputs("PapriumPC-Achievements ALPHA 7.9\n",done)>=0;
+  int written=fputs("PapriumPC-Achievements BETA 8.0\n",done)>=0;
   if(fclose(done)||!written) {DeleteFileW(marker);return 2;}
   int unchanged=recorded&&GetFileAttributesExW(record,GetFileExInfoStandard,&after)&&
    before.nFileSizeHigh==after.nFileSizeHigh&&before.nFileSizeLow==after.nFileSizeLow&&
@@ -706,7 +624,6 @@ int pc_frontend_bootstrap(int *argc,char ***argv)
  FILE *f=_wfopen(ui_file,L"rb");if(f) {char s[256]={0};fread(s,1,255,f);fclose(f);lang=strstr(s,"language=en")!=NULL;side_overlay=strstr(s,"side_overlay=on")!=NULL;wide_background=strstr(s,"widescreen=on")!=NULL;}
  if(language_arg) {lang=!strcmp(language_arg,"en");save_preferences();}
  definitions=pc_achievements_definitions(&definition_count);
- if(preview&&preview_teleports&&assisted_test)page=TELEPORTS;
  char profile_path[PATHN*3];utf8(achievement_file,profile_path,sizeof(profile_path));
  if(!pc_achievements_open(&preview_profile,definitions,definition_count,profile_path,NULL,NULL)) {profile=&preview_profile;pc_achievements_close(&preview_profile);}
  utf8(config_file,paths[2],sizeof(paths[2]));pc_config_defaults(&config);pc_config_load(paths[2],&config,config_why,sizeof(config_why));
@@ -744,7 +661,6 @@ int pc_frontend_bootstrap(int *argc,char ***argv)
 prepared:
  utf8(rom_file,paths[0],sizeof(paths[0]));utf8(dll_file,paths[1],sizeof(paths[1]));utf8(achievement_file,paths[3],sizeof(paths[3]));
  args[count++]="--rom";args[count++]=paths[0];args[count++]="--game-dll";args[count++]=paths[1];args[count++]="--config";args[count++]=paths[2];args[count++]="--local-achievements";args[count++]=paths[3];
- if(assisted_test) {args[count++]="--cheats";args[count++]="health,pills,lives";args[count++]="--arcade-mode";args[count++]="off";args[count++]="--arcade-stage";args[count++]="off";}
  args[count]=NULL;*argc=count;*argv=args;
  path(given,data_folder,L"session.log");utf8(given,paths[4],sizeof(paths[4]));
  args[count++]="--stall-log";args[count++]=paths[4];

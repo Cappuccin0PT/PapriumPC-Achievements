@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later
  * Game-specific RecompAchievements adapter by Cappuccin0PT.
- * This ALPHA never reports Ranked results: gameplay detectors remain unverified.
+ * Normal sessions use SDK eligibility; cheats/debug sessions remain Casual.
  * No account, password or server access; the SDK uses the launcher's local pipe.
  */
 #include "pc_recomp.h"
@@ -29,9 +29,8 @@ void pc_recomp_start(PcAchievements *p, int loaded_save)
     profile = p;
     assisted = 0;
     memset(live, 0, sizeof(live));
-    rl_ach_set_info("papriumpc-achievements", "0.7.9-alpha");
+    rl_ach_set_info("papriumpc-achievements", "0.8.0-beta");
     rl_ach_init("", NULL, NULL);
-    rl_ach_casual("experimental_detectors");
     if (loaded_save) rl_ach_save_loaded();
     for (i = 0; p && i < p->def_count; ++i) {
         const PcAchievementRecord *r = pc_achievements_find(p, p->defs[i].id);
@@ -45,16 +44,6 @@ void pc_recomp_assisted(void)
     if (!assisted) { assisted = 1; rl_ach_casual("cheats_or_debug"); }
 }
 int pc_recomp_quiet(void) { return rl_ach_connected() && rl_ach_quiet_toasts(); }
-void pc_recomp_teleport(void)
-{
-    /* A new isolated trial may re-earn an event. Never grant one here. */
-    memset(live,0,sizeof(live));
-    rl_ach_casual("qa_teleport");
-}
-void pc_recomp_simulated_prerequisites(void)
-{
-    rl_ach_casual("qa_simulated_prerequisites");
-}
 void pc_recomp_shutdown(void)
 {
     if (profile) profile->live_event = NULL;

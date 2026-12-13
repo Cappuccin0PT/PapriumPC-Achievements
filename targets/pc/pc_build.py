@@ -23,7 +23,7 @@ GCC = shutil.which('gcc') or r'C:\msys64\mingw64\bin\gcc.exe'
 SOUND_Z = ('pc_ym', 'pc_psg')
 SOUND_C = ('pc_synth', 'pc_mix')
 # The add-ons the game can find (a 32X, a Mega CD and its link to the CPU MATE brain, pc_addons.h) are machine parts too. No brain is built in: pc_brain.h.
-MACHINE = ('pc_clock', 'pc_vdp', 'pc_bus', 'pc_io', 'pc_z80', 'pc_save', 'pc_config', 'pc_scum', 'pc_addons', 'pc_brain', 'pc_rv32', 'pc_achievements', 'pc_achievements_game', 'pc_qa', 'pc_wide', 'pc_recomp') + SOUND_Z
+MACHINE = ('pc_clock', 'pc_vdp', 'pc_bus', 'pc_io', 'pc_z80', 'pc_save', 'pc_config', 'pc_scum', 'pc_addons', 'pc_brain', 'pc_rv32', 'pc_achievements', 'pc_achievements_game', 'pc_wide', 'pc_recomp') + SOUND_Z
 RENDERER = ('pr_render', 'pr_planes', 'pr_sprites')
 # The files that see SDL: the window and its picture filters, the keys and pads with the controls screen and its font, the sound device. The menu bar's
 # model and drawing (pc_menu.c) need no SDL, but go with the window; a program built without SDL takes it and the font beside its stand-ins (NO_WINDOW).

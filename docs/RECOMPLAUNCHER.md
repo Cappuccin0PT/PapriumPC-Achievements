@@ -1,4 +1,4 @@
-# RecompLauncher support — ALPHA 7.9
+# RecompLauncher support — BETA 8.0
 
 **The 51 achievement rules have NOT been validated through full real gameplay.**
 This is an unofficial derivative of the original Paprium PC port. The release is a pre-release.
@@ -32,7 +32,7 @@ The internal runtime remains `pc_port.exe`. Do not rename that runtime:
 locally generated DLLs import that filename. The hidden, bundled original builder runs only
 during preparation; gameplay stays in the root process and F10 keeps the same window.
 
-## Updates and interrupted setup (ALPHA 7.9)
+## Updates and interrupted setup (BETA 8.0)
 
 `prepare.keeps_copy` is enabled. The ROM argument is one token,
 `--frontend-select-rom={input:game}`, so the launcher can omit the whole token when
@@ -60,7 +60,7 @@ ROM against its supported SHA-256. No launcher Verified Copies badge is claimed.
 
 See [the standards report](RECOMPLAUNCHER_REPORT.md) for checks and remaining gaps.
 
-## Experimental online achievements
+## Online achievements
 
 The official RecompAchievements SDK sends the same stable event IDs used by the local
 system. It talks only to RecompLauncher's local pipe; this game has no account login or
@@ -68,44 +68,34 @@ server credentials. Outside a launcher session the SDK is inert.
 
 Already earned local records are reported as `earlier` (Casual); a fresh live re-earn is
 reported independently of that history. Save loads and assisted/debug sessions are reported.
-**This ALPHA also marks every session Casual (`experimental_detectors`) until the rules
-have been validated. It must not be advertised as a tested Ranked achievement set.**
+Normal sessions use SDK eligibility. Cheats/debug sessions remain Casual;
+scripted input, cheats and forced stages block local awards.
 When a connected launcher requests quiet toasts, its notification takes precedence.
 Standalone local notifications continue to work.
 
-`achievements/recomp-draft.json` is a 51-entry **draft**, not a published achievement set.
-The accepted catalog and SDK ID is `papriumpc-achievements`. Current SDK version: `0.7.9-alpha`.
+The catalog and SDK ID is `papriumpc-achievements`. Current SDK version:
+`0.8.0-beta`. All 51 event names and numeric list IDs remain stable. The project
+author reports the achievement set was accepted after testing. The repository
+retains its local list JSON for developer SDK checks and older version mappings.
 
-ALPHA 7.9 adds F10 > Teleports > Final trials in the isolated assisted profile:
-Rondo, Royale A and Funiculus. Earlier prerequisites/history are explicitly
-simulated, followed by a live Solarium final encounter. Hard is the minimum.
-Rondo modifies only the QA copy's throne/mission records, clears its Arena bit
-and preserves its checksum; the game must still compute the ending and unlock
-Arena. Route trials seed only observer history. These are final-condition and
-delivery diagnostics, not full-route validation. Use your personal draft test;
-the SDK additionally reports Casual reason qa_simulated_prerequisites but
-cannot verify the website's personal-test state. See docs/TESTING.md.
-The draft also retains compatibility with the earlier `0.7.0-alpha.7.rl1` client.
-Titles and descriptions are English. Numeric list IDs 1–51 are stable; event names match
-the local profile IDs. Rondo requires the natural Arena unlock, never the Arcade code.
-The List Builder draft contains 51 English definitions and all 51 symbolic icons. Personal test mode is enabled; this does not establish that the live game conditions work.
+BETA 8.0 removes Teleports, prepared final trials and the Assisted achievement
+test setting, along with automatic health/pills/lives test cheats. Legacy
+`achievement_test=on` preferences are ignored; normal data paths stay unchanged.
+Old `achievement-test/` folders are left untouched and never imported into
+normal progress. Delete neither folder when updating if you want to retain it.
 
 To inspect SDK events outside RecompLauncher, set `RL_ACH_TEST` to the absolute path of
 the draft JSON and `RL_ACH_TEST_LOG` to a file in your test data directory. This is a developer
 test, not a way to earn account achievements. Synthetic SDK/channel tests are in
 `tests/test_recomp.py`; they do not prove the live game detectors.
 
-## Listing and review still required
+## Catalog and achievement set
 
-Publishing a GitHub Release does not create an entry in the RecompLauncher catalog.
-Sign in to [Submit](https://recomplauncher.com/submit) with the repository owner's account,
-declare this unofficial derivative, link the original project and this pre-release, and
-truthfully disclose AI assistance for code/documentation. Request beta/pre-release support.
-Claim the game in the [developer hub](https://recomplauncher.com/dev), confirm the catalog
-ID, then use the [List Builder](https://recomplauncher.com/achievements/make) to prepare
-the draft list. Play-test every condition before requesting that it go live.
-Catalog acceptance and live achievement approval belong to the RecompLauncher team.
-No submission, original-author endorsement or live list is implied by this release.
+Publishing a GitHub Release does not itself edit the catalog or online list.
+The project author reports the set has been accepted. This source update does
+not change that website state. RecompLauncher controls list approval, session
+eligibility and whether an unlock is Ranked or Casual. See the developer hub
+for any future catalog/list maintenance.
 
 ## Media and source
 

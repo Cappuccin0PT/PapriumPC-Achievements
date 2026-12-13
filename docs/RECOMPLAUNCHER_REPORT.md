@@ -1,3 +1,19 @@
+# RecompLauncher support report — BETA 8.0
+
+The temporary Teleports and Assisted achievement test features have been
+removed from runtime/source and the shipped manifest. Legacy achievement_test
+preferences do not select a test folder or activate cheats. The 51 IDs and
+normal data locations remain stable; old test folders are not imported.
+The SDK client version is 0.8.0-beta. Normal sessions now use standard SDK
+eligibility; history/save-load handling and cheat/debug exclusion remain.
+The project author reports the achievement set was accepted after testing.
+No website/editor/review state was changed by this release.
+
+The following report is archived ALPHA implementation/testing history.
+Descriptions of retired test tools below do not describe current features.
+
+---
+
 # RecompLauncher support report — ALPHA 7.9
 
 ## ALPHA 7.3 update

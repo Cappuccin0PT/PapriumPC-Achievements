@@ -6,8 +6,6 @@
 void pc_recomp_start(PcAchievements *profile, int loaded_save);
 void pc_recomp_frame(void);
 void pc_recomp_assisted(void);
-void pc_recomp_teleport(void);
-void pc_recomp_simulated_prerequisites(void);
 int pc_recomp_quiet(void);
 void pc_recomp_shutdown(void);
 #endif

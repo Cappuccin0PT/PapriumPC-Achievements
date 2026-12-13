@@ -1,3 +1,7 @@
+BETA 8.0: teleport/assisted-test code has been removed. The following
+technical mapping and ALPHA notes are retained as development history;
+retired QA instructions do not describe current features.
+
 PAPRIUM PC LOCAL ACHIEVEMENTS - TECHNICAL MAPPING / TEST LIMITS
 2026-12-12 - ALPHA 7.3 experimental, read-only observer - 51 objectives
 

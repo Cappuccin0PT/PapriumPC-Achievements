@@ -43,7 +43,7 @@ if a.menu_media:
 write(dest/'ui/README.txt','Original symbolic badge geometry: CC0-1.0.\n'+media_note+'\n')
 vendor=root/'third_party/recomp-achievements'
 for src,name in [(vendor/'LICENSE','RECOMP_ACHIEVEMENTS_LICENSE.txt'),(vendor/'sdk/third_party/rcheevos/LICENSE','RCHEEVOS_LICENSE.txt'),(vendor/'sdk/third_party/cjson/LICENSE','CJSON_LICENSE.txt')]:shutil.copy2(src,dest/'licences'/name)
-write(dest/'NOTICES.txt','''PapriumPC-Achievements — ALPHA 7.9
+write(dest/'NOTICES.txt','''PapriumPC-Achievements — BETA 8.0
 
 Made by Marsupial Solutions LLC: bJam, Freya, Isa, Spec and Koalakoa.
 Copyright (C) 2026 Marsupial Solutions LLC. GPL-3.0-or-later.
@@ -57,9 +57,10 @@ RecompAchievements SDK by Ripalda: see licences/RECOMP_ACHIEVEMENTS_LICENSE.txt.
 Used in this game-specific GPL port under its section 2 open-source-game grant.
 rcheevos and cJSON retain their MIT licences. Original symbolic badges: CC0-1.0.
 
-All 51 achievement rules are experimental and UNVERIFIED in real gameplay.
-This ALPHA marks every RecompLauncher session Casual. A catalog entry and an approved
-online list are separate steps. Read docs/RECOMPLAUNCHER.md before testing.
+BETA 8.0 retires the temporary teleports and assisted achievement-test mode.
+The 51 achievement IDs, normal saves and author credits are preserved.
+Normal sessions use SDK eligibility; cheats/debug sessions remain excluded/Casual.
+See docs/RECOMPLAUNCHER.md for integration details.
 
 Start Paprium.exe: normal installation and Easy Setup open the native launcher menu.
 pc_port.exe is the internal runtime and must keep its filename.
@@ -68,7 +69,7 @@ Keep the complete folder and the executable filename. Supply your own supported 
 files=subprocess.check_output(['git','ls-files','-z'],cwd=root).decode('utf-8').split('\0')
 with zipfile.ZipFile(dest/'source.zip','w',zipfile.ZIP_DEFLATED,compresslevel=7) as z:
     if a.icon:z.write(a.icon,'branding/paprium.ico')
-    z.writestr('BUILD_SOURCE.txt','''Corresponding source for PapriumPC-Achievements ALPHA 7.9.
+    z.writestr('BUILD_SOURCE.txt','''Corresponding source for PapriumPC-Achievements BETA 8.0.
 pc-source/: modified GPL port, SDK and documentation.
 firmware/: original paprium-pocket v0.3.0 firmware sources and licence notices.
 sdl-dev/: SDL2 2.30.9 Windows x64 headers/libraries and notices.
@@ -79,7 +80,7 @@ From source/:
   python pc-source/tools/build_local_launcher.py --firmware firmware --sdl-dir sdl-dev --sound-cores ../tools/builder/source/sound_cores --out rebuilt --icon branding/paprium.ico
 Source-only tests:
   python pc-source/tools/test_source.py
-No game data is needed for either. Real gameplay achievement validation is still pending.
+No game data is needed for either. Developer checks do not replace gameplay verification.
 Build compiler: GCC 16.2.0 MSYS2 Rev7. SDL2 2.30.9.
 ''')
     for f in filter(None,files):z.write(root/f,'pc-source/'+f)
@@ -102,7 +103,7 @@ for f in dest.rglob('*'):
         assert rel.startswith('ui/icons/') or (a.menu_media and rel in {'ui/'+name for name in selected}),f
 manifest={f.relative_to(dest).as_posix():sha(f) for f in dest.rglob('*') if f.is_file()}
 write(dest/'FILES_SHA256.json',json.dumps(manifest,indent=2)+'\n')
-archive=dest.parent/'PapriumPC-Achievements-ALPHA-7.9-Windows-x64.zip'
+archive=dest.parent/'PapriumPC-Achievements-BETA-8.0-Windows-x64.zip'
 assert not archive.exists(),archive
 with zipfile.ZipFile(archive,'w',zipfile.ZIP_DEFLATED,compresslevel=7) as z:
     for f in dest.rglob('*'):

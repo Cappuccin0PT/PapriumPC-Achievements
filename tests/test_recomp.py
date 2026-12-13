@@ -30,6 +30,8 @@ with tempfile.TemporaryDirectory(prefix='paprium-recomp-') as scratch:
     assert result.returncode==0,result.stdout.decode(errors='replace')+result.stderr.decode(errors='replace')
     print('SDK reconnect: '+result.stdout.decode().strip())
     manifest=json.loads((root/'recomplauncher.json').read_text(encoding='utf-8'))
+    assert all(x['id']!='achievement_test' and x.get('group')!='Testing' for x in manifest['settings'])
+    assert all('achievement_test' not in x.get('ensure',{}) for x in manifest['config'])
     draft=json.loads((root/'achievements/recomp-draft.json').read_text(encoding='utf-8'))
     assert manifest['start']['program']==manifest['prepare']['program']==['Paprium.exe']
     assert '--frontend' in manifest['start']['args'] and '--play' not in manifest['start']['args']
@@ -40,4 +42,4 @@ with tempfile.TemporaryDirectory(prefix='paprium-recomp-') as scratch:
     assert len(draft['achievements'])==51 and len({a['id'] for a in draft['achievements']})==51
     assert all(p.startswith('{data}/') for p in manifest['saves']+manifest['prepare']['done'])
     assert all(a['points'] in [5,10,25,50] for a in draft['achievements'])
-print('PASS: SDK integration and manifest consistency; real gameplay and catalog approval still pending.')
+print('PASS: SDK integration and manifest consistency; 51 stable IDs and no retired testing settings.')

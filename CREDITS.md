@@ -20,7 +20,7 @@ Copyright (C) 2026 Cappuccin0PT — local launcher and achievement modifications
 These source-code modifications are GPL-3.0-or-later, consistently with the upstream project.
 This attribution does not claim authorship or ownership of the original port or game.
 
-Current version: **ALPHA 7.9**. Achievement conditions are not yet validated through complete real gameplay.
+Current version: **BETA 8.0**. The temporary teleport and assisted-test features were retired after the testing phase.
 
 ## Firmware and third-party source
 
