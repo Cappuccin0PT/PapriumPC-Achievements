@@ -15,9 +15,9 @@ ui/
   background.jpg               first-launch background
   side-overlay.png             original 1920x1080 side-art reference
   achievement-unlock.wav       48000 Hz, stereo, signed 16-bit PCM
-  demo/frame_0001.jpg           silent background loop: 180 frames
+  demo/frame_0001.jpg           silent background loop: up to 900 frames at 15 fps
   ...
-  demo/frame_0180.jpg
+  demo/frame_0900.jpg
   icons/locked/<id>.png         locked icons, 256x256 recommended
   icons/unlocked/<id>.png       unlocked icons, same stable IDs
 ```
@@ -35,3 +35,10 @@ Windows GDI+ can render those to PNG; see [ICONS_README.txt](../achievements/ICO
 Their CC0 geometry notice does not cover local game portraits or third-party media.
 
 Do not force-add `assets/local`, `ui`, game captures, third-party sound or the generated media pack to Git.
+
+BETA 8.0 includes a 60-second silent gameplay loop: 900 consecutive JPEGs at
+15 frames per second. Playback starts when the prepared Play menu first draws.
+Legacy shorter contiguous packs still loop at their original 15 fps; missing
+media falls back to the static background. Only one video texture is retained.
+The longer footage was recorded locally from the game; game/art rights remain
+with their respective owners. It is not GPL source or CC0 badge artwork.

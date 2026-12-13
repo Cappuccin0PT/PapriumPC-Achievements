@@ -2,6 +2,8 @@
 
 ## BETA 8.0
 
+- Extend the silent Play-menu gameplay preview from about 12 seconds to 60 seconds at the same 15 fps, using locally recorded footage. Short legacy media packs still loop normally; texture memory use stays constant.
+
 - Retire the temporary Teleports menu, room travel/RAM writer and prepared final trials from both runtime and corresponding source.
 - Remove Assisted achievement test from RecompLauncher settings and the launcher; ignore legacy achievement_test preferences and stop automatic test-profile/cheat activation. Existing normal data and old test folders remain untouched; no test progress is imported.
 - Remove simulated route-history helpers and test-only SDK hooks. All 51 IDs, icons, credits and normal unlock rules are preserved. Cheats, scripted input and forced stages now always block local awards.

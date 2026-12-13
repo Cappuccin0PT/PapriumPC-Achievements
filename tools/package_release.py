@@ -10,7 +10,7 @@ from pathlib import Path
 import argparse,hashlib,json,shutil,struct,subprocess,sys,zipfile
 p=argparse.ArgumentParser(description=__doc__)
 for arg in ['build','original','firmware','sdl','out']:p.add_argument('--'+arg,required=True,type=Path)
-p.add_argument('--menu-media',type=Path,help='User-supplied logo.png, background.jpg and demo/frame_0001.jpg..0180.jpg only')
+p.add_argument('--menu-media',type=Path,help='Approved logo.png, background.jpg and up to 900 contiguous silent preview JPEG frames')
 p.add_argument('--icon',type=Path,help='Original .ico used to build Paprium.exe; included as a branding build input in source.zip')
 a=p.parse_args();root=Path(__file__).resolve().parents[1]
 dest=a.out.resolve();dest.mkdir(parents=True,exist_ok=False)
@@ -33,13 +33,16 @@ for state in ['locked','unlocked']:
     shutil.copytree(root/'achievements/icons/png256'/state,dest/'ui/icons'/state)
 media_note='No menu media was supplied. Optional local ui files are supported; see source assets/README.md.'
 if a.menu_media:
-    selected=['logo.png','background.jpg',*[f'demo/frame_{i:04d}.jpg' for i in range(1,181)]]
+    preview=sorted((a.menu_media/'demo').glob('frame_*.jpg'))
+    assert 1<=len(preview)<=900,'Expected 1..900 contiguous preview frames'
+    assert [f.name for f in preview]==[f'frame_{i:04d}.jpg' for i in range(1,len(preview)+1)],'Preview frame numbering has gaps'
+    selected=['logo.png','background.jpg',*[f'demo/{f.name}' for f in preview]]
     for name in selected:
         source=a.menu_media/name
         assert source.is_file(),('Missing menu media',name)
         target=dest/'ui'/name;target.parent.mkdir(parents=True,exist_ok=True)
         shutil.copy2(source,target)
-    media_note='User-supplied Paprium logo, background and silent gameplay preview are included.\nTheir rights remain with their respective owners, including WaterMelon.\nThese media are not relicensed under GPL or the CC0 badge dedication.\nNo sprite portrait pack, side artwork or Xbox notification audio is included.'
+    media_note='Approved Paprium logo, background and silent gameplay preview are included.\nTheir rights remain with their respective owners, including WaterMelon.\nThese media are not relicensed under GPL or the CC0 badge dedication.\nNo sprite portrait pack, side artwork or Xbox notification audio is included.'
 write(dest/'ui/README.txt','Original symbolic badge geometry: CC0-1.0.\n'+media_note+'\n')
 vendor=root/'third_party/recomp-achievements'
 for src,name in [(vendor/'LICENSE','RECOMP_ACHIEVEMENTS_LICENSE.txt'),(vendor/'sdk/third_party/rcheevos/LICENSE','RCHEEVOS_LICENSE.txt'),(vendor/'sdk/third_party/cjson/LICENSE','CJSON_LICENSE.txt')]:shutil.copy2(src,dest/'licences'/name)

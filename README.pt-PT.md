@@ -17,7 +17,7 @@ Os saves normais, o progresso e os 51 identificadores de conquistas mantêm-se. 
 3. **F10** abre Continuar, Opções, Conquistas, Sobre e Sair na mesma janela.
 4. No RecompLauncher, a instalação normal e a configuração fácil usam este mesmo launcher. O cache local é reutilizado após atualizações.
 
-A interface inclui PT/EN, ícones, progresso local, avisos de desbloqueio e som local opcional. O SDK usa as regras normais de elegibilidade do RecompLauncher; o histórico e os saves carregados mantêm o tratamento próprio. Cheats, comandos de teste e fases forçadas continuam excluídos/Casual. Os cheats manuais do port original mantêm-se, mas bloqueiam as conquistas normais.
+A interface inclui PT/EN, ícones, progresso local, avisos de desbloqueio e som local opcional. O vídeo de fundo do menu Jogar passa a ter 60 segundos, mantendo 15 imagens por segundo. O SDK usa as regras normais de elegibilidade do RecompLauncher; o histórico e os saves carregados mantêm o tratamento próprio. Cheats, comandos de teste e fases forçadas continuam excluídos/Casual. Os cheats manuais do port original mantêm-se, mas bloqueiam as conquistas normais.
 
 O **16:9 continua experimental e desligado por defeito**. Algumas salas usam 4:3 e podem existir defeitos de cenário/sprites. Usa 4:3 para a apresentação original. Esta versão não altera o renderer nem as mecânicas do jogo.
 

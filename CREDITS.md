@@ -45,3 +45,7 @@ The upstream Git commit, GPL licence text and third-party notices are preserved.
 The project contains no ROM, translated game DLL, saves or personal achievement profile.
 
 ALPHA 7.2 packaging includes user-supplied Paprium menu artwork, an executable icon and a silent gameplay preview. Media rights remain with their respective owners, including WaterMelon; they are not relicensed as GPL source or CC0 badges.
+
+BETA 8.0's 60-second silent launcher gameplay preview is recorded locally from
+the supported game. Game characters/art retain their respective owners' rights,
+including WaterMelon; this footage is not relicensed under GPL or CC0.

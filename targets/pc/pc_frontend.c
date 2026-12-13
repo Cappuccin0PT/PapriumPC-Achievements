@@ -43,7 +43,7 @@ static SDL_Renderer *owner;
 static SDL_Texture *wallpaper, *logo, *video, *game_image, *icons[128][2];
 static SDL_Texture *side_art;
 static int side_overlay, side_art_tried, wide_background;
-static int video_index=-1, game_w, game_h;
+static int video_index=-1, video_frames, game_w, game_h;
 static uint64_t video_at;
 static uint64_t notice_until;
 static unsigned notice_index;
@@ -311,7 +311,19 @@ void pc_frontend_draw(void *renderer,const PcPicture *picture,int w,int h)
  if(!wallpaper) {path(file,program,L"ui\\background.jpg");wallpaper=load_image(file);}
  if(!logo) {path(file,program,L"ui\\logo.png");logo=load_image(file);}
  if(ready&&!started) {
-  int index=(int)((SDL_GetTicks64()/67)%180);
+  if(!video_frames) {
+   /* Keep legacy short media packs usable; new releases contain 900 samples.
+      Only one texture is retained, independently of the loop length. */
+   for(int n=1;n<=900;n++) {
+    _snwprintf(file,PATHN,L"%ls\\ui\\demo\\frame_%04d.jpg",program,n);
+    if(!exists(file))break;
+    video_frames=n;
+   }
+   if(video_frames)printf("Launcher preview: %d frames, 15 fps, %.1f seconds\n",video_frames,video_frames/15.0);
+   else video_frames=1;
+   video_at=SDL_GetTicks64();
+  }
+  int index=(int)(((SDL_GetTicks64()-video_at)*15u/1000u)%(unsigned)video_frames);
   if(index!=video_index) { _snwprintf(file,PATHN,L"%ls\\ui\\demo\\frame_%04d.jpg",program,index+1);SDL_Texture *next=load_image(file);if(next) {if(video)SDL_DestroyTexture(video);video=next;}video_index=index; }
   if(video)SDL_RenderCopy(owner,video,NULL,NULL);else if(wallpaper)SDL_RenderCopy(owner,wallpaper,NULL,NULL);
  } else if(started&&picture&&picture->width&&picture->height) {

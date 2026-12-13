@@ -19,6 +19,12 @@ normal achievement records and real user files were unchanged. Retired runtime
 entry-point strings were absent. This is development evidence, not a replay of
 every achievement in a natural campaign.
 
+The silent menu preview was extended to 900 locally recorded samples at
+15 fps (60 seconds). A native pre-play run continued past the old short-loop
+duration and captured changing gameplay; the same executable also detected
+and played a legacy 180-frame pack as a 12-second loop. PT/EN home/F10 checks
+were repeated with the 900-frame pack. No normal user data was changed.
+
 Everything below is archived ALPHA development history. Commands, shortcuts
 and modes described in that history may have been removed in BETA 8.0.
 

@@ -28,6 +28,7 @@ Native Windows only; Linux, Proton, Steam Deck and macOS have not been tested.
 - 51 achievements covering bosses, routes, difficulties, secrets, recruitment and challenges.
 - Icon gallery, persistent local progress, queued notices and optional local unlock audio.
 - PT/EN interface and persistent preferences.
+- A 60-second silent gameplay preview behind the Play menu.
 - Black side margins, optional side artwork and built-in picture filters.
 - RecompLauncher SDK events with stable IDs. Normal sessions use the SDK's standard eligibility rules. Earlier unlocks and loaded saves retain their SDK handling; cheats, scripted input and forced stages remain excluded/Casual.
 
