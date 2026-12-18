@@ -7,12 +7,18 @@ paprium-pocket firmware tree and SDL2 development package as in docs/BUILD.md.
 Tracked source (including staged additions) is included in source.zip.
 """
 from pathlib import Path
-import argparse,hashlib,json,shutil,struct,subprocess,sys,zipfile
+import argparse,hashlib,json,re,shutil,struct,subprocess,sys,zipfile
 p=argparse.ArgumentParser(description=__doc__)
 for arg in ['build','original','firmware','sdl','out']:p.add_argument('--'+arg,required=True,type=Path)
 p.add_argument('--menu-media',type=Path,help='Approved logo.png, background.jpg and up to 900 contiguous silent preview JPEG frames')
 p.add_argument('--icon',type=Path,help='Original .ico used to build Paprium.exe; included as a branding build input in source.zip')
+p.add_argument('--label',help='Archive label, for example BETA-8.1-ONLINE-PREVIEW')
+p.add_argument('--include-untracked',action='store_true',help='Local previews: include non-ignored new source files as well as tracked files')
 a=p.parse_args();root=Path(__file__).resolve().parents[1]
+version=(root/'VERSION.txt').read_text(encoding='utf-8').strip()
+label=a.label or '-'.join(version.split()[:2])
+assert re.fullmatch(r'[A-Za-z0-9._-]+',label),'Unsafe archive label'
+subprocess.run([sys.executable,root/'tools/check_public_source.py']+(['--include-untracked'] if a.include_untracked else []),check=True,cwd=root)
 dest=a.out.resolve();dest.mkdir(parents=True,exist_ok=False)
 def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
 def write(p,s):p.write_text(s,encoding='utf-8',newline='\n')
@@ -46,11 +52,12 @@ if a.menu_media:
 write(dest/'ui/README.txt','Original symbolic badge geometry: CC0-1.0.\n'+media_note+'\n')
 vendor=root/'third_party/recomp-achievements'
 for src,name in [(vendor/'LICENSE','RECOMP_ACHIEVEMENTS_LICENSE.txt'),(vendor/'sdk/third_party/rcheevos/LICENSE','RCHEEVOS_LICENSE.txt'),(vendor/'sdk/third_party/cjson/LICENSE','CJSON_LICENSE.txt')]:shutil.copy2(src,dest/'licences'/name)
-write(dest/'NOTICES.txt','''PapriumPC-Achievements — BETA 8.0
+shutil.copy2(root/'third_party/miniupnpc/LICENSE',dest/'licences/MINIUPNPC_LICENSE.txt')
+write(dest/'NOTICES.txt','''PapriumPC-Achievements — RELEASE_VERSION
 
 Made by Marsupial Solutions LLC: bJam, Freya, Isa, Spec and Koalakoa.
 Copyright (C) 2026 Marsupial Solutions LLC. GPL-3.0-or-later.
-Launcher and achievements by Cappuccin0PT.
+Launcher, achievements and experimental online/NAT integration by Cappuccin0PT.
 
 Unofficial derivative. No original-author endorsement is claimed.
 Paprium and its game content belong to their respective owners, including WaterMelon.
@@ -59,6 +66,12 @@ The original builder, tools and notices are preserved under tools/builder/ and l
 RecompAchievements SDK by Ripalda: see licences/RECOMP_ACHIEVEMENTS_LICENSE.txt.
 Used in this game-specific GPL port under its section 2 open-source-game grant.
 rcheevos and cJSON retain their MIT licences. Original symbolic badges: CC0-1.0.
+MiniUPnPc 2.3.5 by Thomas Bernard is linked statically under BSD-3-Clause.
+See licences/MINIUPNPC_LICENSE.txt and the pinned source in source.zip.
+
+Automatic UPnP requests only temporary TCP mappings on the default gateway.
+Discord sharing copies a message only; it does not send DMs or use a Discord SDK.
+Online sessions have separate saves and no achievement awards in this preview.
 
 BETA 8.0 retires the temporary teleports and assisted achievement-test mode.
 The 51 achievement IDs, normal saves and author credits are preserved.
@@ -68,11 +81,12 @@ See docs/RECOMPLAUNCHER.md for integration details.
 Start Paprium.exe: normal installation and Easy Setup open the native launcher menu.
 pc_port.exe is the internal runtime and must keep its filename.
 Keep the complete folder and the executable filename. Supply your own supported ROM.
-'''+ '\n'+media_note+'\n')
-files=subprocess.check_output(['git','ls-files','-z'],cwd=root).decode('utf-8').split('\0')
+'''.replace('RELEASE_VERSION',version)+ '\n'+media_note+'\n')
+source_args=['git','ls-files','-z']+(['--cached','--others','--exclude-standard'] if a.include_untracked else [])
+files=sorted(set(filter(None,subprocess.check_output(source_args,cwd=root).decode('utf-8').split('\0'))))
 with zipfile.ZipFile(dest/'source.zip','w',zipfile.ZIP_DEFLATED,compresslevel=7) as z:
     if a.icon:z.write(a.icon,'branding/paprium.ico')
-    z.writestr('BUILD_SOURCE.txt','''Corresponding source for PapriumPC-Achievements BETA 8.0.
+    z.writestr('BUILD_SOURCE.txt','''Corresponding source for PapriumPC-Achievements RELEASE_VERSION.
 pc-source/: modified GPL port, SDK and documentation.
 firmware/: original paprium-pocket v0.3.0 firmware sources and licence notices.
 sdl-dev/: SDL2 2.30.9 Windows x64 headers/libraries and notices.
@@ -85,7 +99,7 @@ Source-only tests:
   python pc-source/tools/test_source.py
 No game data is needed for either. Developer checks do not replace gameplay verification.
 Build compiler: GCC 16.2.0 MSYS2 Rev7. SDL2 2.30.9.
-''')
+'''.replace('RELEASE_VERSION',version))
     for f in filter(None,files):z.write(root/f,'pc-source/'+f)
     # Firmware tree is tracked source, not a local build/cache folder.
     fwrepo=a.firmware.resolve().parent
@@ -106,7 +120,7 @@ for f in dest.rglob('*'):
         assert rel.startswith('ui/icons/') or (a.menu_media and rel in {'ui/'+name for name in selected}),f
 manifest={f.relative_to(dest).as_posix():sha(f) for f in dest.rglob('*') if f.is_file()}
 write(dest/'FILES_SHA256.json',json.dumps(manifest,indent=2)+'\n')
-archive=dest.parent/'PapriumPC-Achievements-BETA-8.0-Windows-x64.zip'
+archive=dest.parent/('PapriumPC-Achievements-'+label+'-Windows-x64.zip')
 assert not archive.exists(),archive
 with zipfile.ZipFile(archive,'w',zipfile.ZIP_DEFLATED,compresslevel=7) as z:
     for f in dest.rglob('*'):

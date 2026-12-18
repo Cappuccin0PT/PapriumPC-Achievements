@@ -1,5 +1,29 @@
 # Changelog
 
+## Unreleased - native Linux prototype
+
+- Add a native Linux x86-64 SDL3 launcher/player with Vulkan presentation by default, OpenGL/software alternatives, PT/EN menus, F10 options, audio and three gamepads. CRT effects use CPU approximations of the Windows filters.
+- Share the 51 achievement definitions and memory sampler with Windows. Add Linux profile locking, cartridge-save persistence, firmware contexts, CPU MATE loading and RecompAchievements SDK integration without changing existing IDs or Windows data paths.
+- Include Linux development build/session tests and setup documentation. The prototype still depends on locally prepared translator tools, firmware and media; standalone installation, real-account RecompLauncher validation, physical controls, performance and a complete campaign remain pending.
+- Verify a fresh Windows build and synthetic achievement/source checks after importing the Linux changes. These checks do not replace gameplay testing. Linux online work is deferred.
+- Publish corresponding development source only. Keep the existing binary release unchanged; no release or prerelease is created.
+
+## BETA 8.2 - ONLINE EXPERIMENTAL (local preview)
+
+- Add default-on Automatic NAT (UPnP), with a saved native launcher toggle for LAN/VPN use. An asynchronous worker discovers only the default gateway, requests a 600-second TCP lease, verifies the mapping and public IPv4, and fills the invitation address.
+- Renew owned finite mappings during hosting and verify ownership before renewal/removal. Existing rules are preserved; conflicting ports, non-public WANs and permanent-only routers get clear fallback messages. Cancellation/shutdown request cleanup; verified finite leases also expire after interruption.
+- Add Discord invitation text in PT/EN: copy a ready-to-paste message containing the real connection link and brief joining instructions. No automatic messages, Discord SDK or Discord account access.
+- Pin and statically link MiniUPnPc 2.3.5 under BSD-3-Clause, preserve source/licence notices, and add tests using fake SOAP routers, connection delays, cancellation, ownership changes and invite formatting.
+- Keep online progress isolated and online achievement awards disabled. Existing credits, offline rules and 51 IDs are preserved. Actual Internet gameplay still needs a peer test; no binary release is created by the development source update.
+
+## BETA 8.1 - ONLINE EXPERIMENTAL (local preview)
+
+- Add two-player direct IPv4/TCP sessions: create, join, copy a `connectpapi://` invitation with a random session code, and optional per-user Windows URI registration/removal.
+- Start both machines from the host's SRAM, check exact ROM/runtime/DLL identities, exchange delayed per-frame inputs and compare state digests. Both players use their local P1 controls.
+- Keep online progress in separate host/guest saves; disable achievement detection and RecompAchievements events during this online experiment. Offline award rules and the 51 stable IDs remain unchanged.
+- Lock game-affecting console/cheat/reset options online; keep local picture/audio/control settings and F10 menus. Connection loss or detected divergence ends the session. No mid-game reconnection/rollback/relay is implemented.
+- Add native socket/URI tests and PT/EN usage notes in docs/ONLINE.md. Internet reachability/full campaigns still need real peer tests; development source publication does not create a binary release.
+
 ## BETA 8.0
 
 - Extend the silent Play-menu gameplay preview from about 12 seconds to 60 seconds at the same 15 fps, using locally recorded footage. Short legacy media packs still loop normally; texture memory use stays constant.

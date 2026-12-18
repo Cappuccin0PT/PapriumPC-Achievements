@@ -42,5 +42,5 @@ if a.icon:
     subprocess.run([windres,rc,'-O','coff','-o',resource],env=pc_build.env(),check=True)
     resources=[resource]
 subprocess.run([pc_build.GCC,'-std=gnu11','-O2','-Wall','-Werror','-municode','-mwindows',
-    '-s','-Wl,--no-insert-timestamp',root/'targets/pc/pc_entry.c',*resources,'-o',entry],env=pc_build.env(),check=True)
+    '-s','-Wl,--no-insert-timestamp',root/'targets/pc/pc_entry.c',*resources,'-lshell32','-o',entry],env=pc_build.env(),check=True)
 print('Built',entry)

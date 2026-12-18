@@ -1,0 +1,11 @@
+{
+  "$schema": "https://recomplauncher.com/schema/recomplauncher.json",
+  "format": 1,
+  "name": "PapriumPC-Achievements",
+  "repo": "Cappuccin0PT/PapriumPC-Achievements",
+  "start": {
+    "program": ["Paprium"],
+    "args": ["--frontend", "--frontend-data", "{data}"]
+  },
+  "saves": ["{data}/paprium.sav", "{data}/conquistas.dat", "{data}/linux_ui.cfg"]
+}

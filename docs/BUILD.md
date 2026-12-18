@@ -1,5 +1,10 @@
 # Build BETA 8.0
 
+This is the published Windows package's build guide. The development tree also
+contains BETA 8.2 Windows online work and a [native Linux prototype](LINUX.md).
+Build development checks into a separate output directory to preserve an
+existing player/package. Updating the source does not publish a binary release.
+
 This builds the native Windows launcher/player, not a ROM or translated game DLL.
 Keep `pc_port.exe` as the executable filename: generated game DLLs import runtime symbols from that name.
 

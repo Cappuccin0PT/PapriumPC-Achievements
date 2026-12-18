@@ -2,7 +2,14 @@
  * Synthetic events only. No ROM, generated game code, or real player save.
  */
 #include "pc_achievements.h"
+#ifdef __linux__
+#include <sys/stat.h>
+#include <unistd.h>
+#define CreateDirectoryW(path, ignored) (mkdir(path, 0700)==0)
+#define RemoveDirectoryW(path) (rmdir(path)==0)
+#else
 #include <windows.h>
+#endif
 #include <assert.h>
 #include <stdio.h>
 #include <string.h>

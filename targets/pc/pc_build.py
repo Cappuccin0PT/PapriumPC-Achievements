@@ -23,7 +23,7 @@ GCC = shutil.which('gcc') or r'C:\msys64\mingw64\bin\gcc.exe'
 SOUND_Z = ('pc_ym', 'pc_psg')
 SOUND_C = ('pc_synth', 'pc_mix')
 # The add-ons the game can find (a 32X, a Mega CD and its link to the CPU MATE brain, pc_addons.h) are machine parts too. No brain is built in: pc_brain.h.
-MACHINE = ('pc_clock', 'pc_vdp', 'pc_bus', 'pc_io', 'pc_z80', 'pc_save', 'pc_config', 'pc_scum', 'pc_addons', 'pc_brain', 'pc_rv32', 'pc_achievements', 'pc_achievements_game', 'pc_wide', 'pc_recomp') + SOUND_Z
+MACHINE = ('pc_clock', 'pc_vdp', 'pc_bus', 'pc_io', 'pc_z80', 'pc_save', 'pc_config', 'pc_scum', 'pc_addons', 'pc_brain', 'pc_rv32', 'pc_achievements', 'pc_achievements_game', 'pc_wide', 'pc_recomp', 'pc_net', 'pc_nat') + SOUND_Z
 RENDERER = ('pr_render', 'pr_planes', 'pr_sprites')
 # The files that see SDL: the window and its picture filters, the keys and pads with the controls screen and its font, the sound device. The menu bar's
 # model and drawing (pc_menu.c) need no SDL, but go with the window; a program built without SDL takes it and the font beside its stand-ins (NO_WINDOW).
@@ -164,7 +164,7 @@ def link(objects, exe, libs=()):
     with open(rsp, 'w', newline='\n') as f:
         for o in objects:
             f.write('"%s"\n' % o.replace('\\', '/'))
-    r = subprocess.run([GCC, '-o', exe, '@' + rsp, '-Wl,--stack,67108864', '-lm'] + list(libs), capture_output=True, text=True, env=env())
+    r = subprocess.run([GCC, '-o', exe, '@' + rsp, '-Wl,--stack,67108864', '-lm'] + list(libs) + ['-lws2_32', '-lbcrypt', '-liphlpapi'], capture_output=True, text=True, env=env())
     if r.returncode:
         raise RuntimeError(r.stderr[:4000])
 
@@ -202,7 +202,30 @@ def machine_jobs(obj_dir, opt, names=MACHINE, extra=()):
     jobs = [(os.path.join(HERE, n + '.c'), os.path.join(obj_dir, n + '.o'), flags, deps) for n in names]
     if 'pc_recomp' in names:
         jobs += recomp_jobs(os.path.join(obj_dir, 'recomp'), opt)
+    if 'pc_nat' in names:
+        jobs += nat_jobs(os.path.join(obj_dir, 'nat'), opt)
     return jobs
+
+
+def nat_jobs(obj_dir, opt):
+    """Pinned BSD MiniUPnPc. Generated platform strings contain no host details."""
+    import json
+    vendor=os.path.join(REPO,'third_party','miniupnpc')
+    with open(os.path.join(vendor,'PIN.json'),encoding='utf-8') as f:pin=json.load(f)
+    for name,want in pin['files'].items():
+        with open(os.path.join(vendor,name),'rb') as f:
+            if hashlib.sha256(f.read()).hexdigest()!=want:raise RuntimeError('MiniUPnPc source changed: '+name)
+    os.makedirs(obj_dir,exist_ok=True)
+    config=os.path.join(obj_dir,'miniupnpcstrings.h')
+    text='#define OS_STRING "Windows"\n#define MINIUPNPC_VERSION_STRING "2.3.5"\n#define UPNP_VERSION_MAJOR 1\n#define UPNP_VERSION_MINOR 1\n#define UPNP_VERSION_STRING "UPnP/1.1"\n'
+    if not os.path.exists(config) or open(config,encoding='ascii').read()!=text:
+        with open(config,'w',encoding='ascii',newline='\n') as f:f.write(text)
+    flags=['-w','-std=gnu11',opt,'-DMINIUPNP_STATICLIB','-D_WIN32_WINNT=0x0601','-DMINIUPNPC_SET_SOCKET_TIMEOUT','-DMINIUPNPC_CONNECT_TIMEOUT_IN_MS=2000',
+           '-include',os.path.join(HERE,'pc_nat_socket.h'),'-I',os.path.join(vendor,'include'),'-I',os.path.join(vendor,'src'),'-I',obj_dir]
+    for prefix in {REPO,REPO.replace('\\','/')}:
+        flags+=['-ffile-prefix-map='+prefix+'=.']
+    deps=glob.glob(os.path.join(vendor,'include','*.h'))+glob.glob(os.path.join(vendor,'src','*.h'))+[config,os.path.join(HERE,'pc_nat_socket.h')]
+    return [(src,os.path.join(obj_dir,os.path.basename(src)[:-2]+'.o'),flags+(['-DPC_NAT_NO_RECEIVE_REMAP'] if os.path.basename(src)=='receivedata.c' else []),deps) for src in sorted(glob.glob(os.path.join(vendor,'src','*.c')))]
 
 
 def recomp_jobs(obj_dir, opt):

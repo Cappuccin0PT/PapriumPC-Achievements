@@ -1,10 +1,12 @@
 # PapriumPC-Achievements
 
-**Versão: BETA 8.0.**
+**Código em desenvolvimento: prévia Windows BETA 8.2 e protótipo Linux nativo.**
+A distribuição binária BETA 8.0 mantém-se. Esta atualização do código não publica uma release 8.2 ou Linux.
+Consulta o [guia Linux](docs/LINUX.md) e o [online experimental Windows](docs/ONLINE.md).
 
 [English](README.md) · [Créditos](CREDITS.md) · [GPL-3.0-or-later](LICENSE)
 
-Launcher Windows e extensão de conquistas não oficial, baseada no [Paprium on PC de Marsupial Solutions LLC](https://github.com/thekoalakoa/paprium-pc). O nome do projeto mantém-se **PapriumPC-Achievements**.
+Launcher e extensão de conquistas não oficial, baseada no [Paprium on PC de Marsupial Solutions LLC](https://github.com/thekoalakoa/paprium-pc). O nome do projeto mantém-se **PapriumPC-Achievements**. A versão de desenvolvimento Windows continua a ser BETA 8.2; o Linux ainda não tem uma versão de distribuição própria.
 
 Foram removidos o menu **Teleportes**, os testes finais preparados e a opção **Assisted achievement test**, incluindo o código que alterava a memória e ativava automaticamente vida, comprimidos e vidas infinitas. A preferência antiga `achievement_test=on` é ignorada.
 
@@ -21,7 +23,15 @@ A interface inclui PT/EN, ícones, progresso local, avisos de desbloqueio e som 
 
 O **16:9 continua experimental e desligado por defeito**. Algumas salas usam 4:3 e podem existir defeitos de cenário/sprites. Usa 4:3 para a apresentação original. Esta versão não altera o renderer nem as mecânicas do jogo.
 
-Os dados standalone mantêm-se em `%LOCALAPPDATA%\Paprium PC Local`; no RecompLauncher, na pasta de dados existente. Só Windows nativo foi testado.
+No Windows, os dados standalone mantêm-se em `%LOCALAPPDATA%\Paprium PC Local`; no RecompLauncher, na pasta de dados existente.
+
+## Linux nativo em desenvolvimento
+
+O código inclui um protótipo Linux x86-64 com SDL3 e apresentação Vulkan por defeito, além de alternativas OpenGL e Software. Partilha as 51 regras de conquistas e o firmware com o Windows e funciona sem Wine ou Proton. Inclui launcher PT/EN, F10, opções, áudio, comandos e saves locais.
+
+Ainda precisa da pasta completa de desenvolvimento e de recursos preparados localmente. Não é um instalador autónomo nem um pacote Easy Setup validado. O online Linux fica para depois; uma campanha completa, o RecompLauncher com conta real e o Steam Deck continuam por validar. Consulta [compilação e limitações Linux](docs/LINUX.md).
+
+Os dados Linux usam normalmente `~/.local/share/Cappuccin0PT/PapriumPC-Achievements/`, com prioridade para `--frontend-data` ou `RECOMPLAUNCHER_DATA` quando definidos. Os perfis Windows não são migrados automaticamente.
 
 ## Créditos
 
@@ -29,7 +39,7 @@ Os dados standalone mantêm-se em `%LOCALAPPDATA%\Paprium PC Local`; no RecompLa
 
 **Copyright (C) 2026 Marsupial Solutions LLC. GPL-3.0-or-later.**
 
-**Launcher e conquistas por [Cappuccin0PT](https://github.com/Cappuccin0PT).**
+**Launcher, conquistas e adaptação Linux nativa por [Cappuccin0PT](https://github.com/Cappuccin0PT).**
 
 Paprium, a ROM, o nome, o logótipo, as personagens e a arte pertencem aos respetivos titulares, incluindo WaterMelon. Não são relicenciados sob GPL. O histórico e os avisos dos autores originais foram preservados; esta extensão não implica o seu apoio oficial.
 

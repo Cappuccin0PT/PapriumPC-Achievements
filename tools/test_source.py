@@ -19,6 +19,8 @@ def run(args):
     subprocess.run(list(map(str, args)), cwd=root, env=env, check=True)
 run([sys.executable, root / 'tests/test_local_achievements.py'])
 run([sys.executable, root / 'tests/test_recomp.py'])
+run([sys.executable, root / 'tests/test_net.py'])
+run([sys.executable, root / 'tests/test_nat.py'])
 with tempfile.TemporaryDirectory(prefix='paprium-source-checks-') as scratch:
     folder = Path(scratch)
     for name, sources in [

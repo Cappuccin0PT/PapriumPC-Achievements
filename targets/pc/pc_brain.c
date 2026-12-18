@@ -6,7 +6,9 @@
  * convention, the two times read from the counter's output, and the busy time never before the word's.
  */
 #include <errno.h>
+#ifndef __linux__
 #include <io.h>
+#endif
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -105,7 +107,12 @@ static int read_all(const char *path, unsigned long long most, uint8_t **data, u
     *size = 0;
     if (!f)
         return errno == ENOENT ? -1 : -3;
+#ifdef __linux__
+    struct stat info;
+    n = fstat(fileno(f), &info) ? -1 : info.st_size;
+#else
     n = _filelengthi64(_fileno(f));
+#endif
     if (n < 0) {
         rc = -3;
     } else if ((unsigned long long)n > most) {
@@ -216,9 +223,17 @@ static int load_firmware_file(const char *path, char *why, size_t why_size)
    and only a name that cannot be opened at all counts as nothing there. */
 int pc_brain_load(const char *path, char *why, size_t why_size)
 {
+#ifdef __linux__
+    struct stat st;
+#else
     struct _stat64 st;
+#endif
     why[0] = 0;
+#ifdef __linux__
+    if (stat(path, &st) == 0 && S_ISDIR(st.st_mode))
+#else
     if (_stat64(path, &st) == 0 && (st.st_mode & S_IFDIR))
+#endif
         return load_folder(path, 1, why, why_size);
     return load_firmware_file(path, why, why_size);
 }

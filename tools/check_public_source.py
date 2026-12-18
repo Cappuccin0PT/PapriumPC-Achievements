@@ -2,12 +2,17 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Reject accidentally tracked private data, binaries and local media."""
 from pathlib import Path
+import argparse
 import re
 import subprocess
 import sys
 
 root = Path(__file__).resolve().parents[1]
-paths = subprocess.check_output(['git', 'ls-files', '-z'], cwd=root).decode('utf-8').split('\0')
+parser=argparse.ArgumentParser(description=__doc__)
+parser.add_argument('--include-untracked',action='store_true',help='Also check non-ignored new source for a local preview')
+args=parser.parse_args()
+command=['git','ls-files','-z']+(['--cached','--others','--exclude-standard'] if args.include_untracked else [])
+paths = subprocess.check_output(command, cwd=root).decode('utf-8').split('\0')
 extensions = {'.bin', '.gen', '.smd', '.srm', '.sav', '.dat', '.exe', '.dll', '.o', '.obj',
               '.pdb', '.map', '.zip', '.7z', '.png', '.jpg', '.jpeg', '.webp', '.ppm',
               '.mp3', '.wav', '.pcm', '.mp4', '.ora', '.log', '.lock', '.tmp'}
@@ -32,4 +37,4 @@ if errors:
     for name, why in errors:
         print(f'FAIL: {name}: {why}')
     sys.exit(1)
-print(f'PASS: {sum(bool(p) for p in paths)} tracked source files; no local media, binaries, saves, credentials or user paths')
+print(f'PASS: {sum(bool(p) for p in paths)} source files; no local media, binaries, saves, credentials or user paths')

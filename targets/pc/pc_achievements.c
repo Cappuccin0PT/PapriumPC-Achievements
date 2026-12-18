@@ -2,7 +2,13 @@
  * Separate, opt-in foundation for local achievements. No network or game data.
  */
 #include "pc_achievements.h"
+#ifdef __linux__
+#include <sys/file.h>
+#include <fcntl.h>
+#include <unistd.h>
+#else
 #include <windows.h>
+#endif
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -43,12 +49,17 @@ static int load(PcAchievements *a)
     char *p, *end;
     unsigned long long progress, unlocked;
     FILE *f;
+#ifdef __linux__
+    f = fopen(a->file, "rb");
+    if (!f && errno == ENOENT) return 0;
+#else
     DWORD attrs = GetFileAttributesW(a->file);
     if (attrs == INVALID_FILE_ATTRIBUTES) {
         DWORD e = GetLastError();
         return e == ERROR_FILE_NOT_FOUND ? 0 : fail(a, "Cannot inspect the local achievement profile.");
     }
     f = _wfopen(a->file, L"rb");
+#endif
     if (!f) return fail(a, "Cannot read the local achievement profile.");
     if (!fgets(line, sizeof(line), f) || strcmp(line, "PAPRIUM_LOCAL_ACHIEVEMENTS 1\n")) goto corrupt;
     while (fgets(line, sizeof(line), f)) {
@@ -84,8 +95,12 @@ static int store(PcAchievements *a)
 {
     char data[16384];
     size_t i, used = 0;
+#ifdef __linux__
+    int fd;
+#else
     DWORD written;
     HANDLE f;
+#endif
     used = (size_t)snprintf(data, sizeof(data), "PAPRIUM_LOCAL_ACHIEVEMENTS 1\n");
     for (i = 0; i < a->record_count; ++i) {
         int n = snprintf(data + used, sizeof(data) - used, "%s %u %llu\n", a->records[i].id,
@@ -95,6 +110,15 @@ static int store(PcAchievements *a)
     }
     /* A fixed temporary path is safe while the exclusive profile lock is held.
        Recovery after a crash uses the old complete file, never this temporary. */
+#ifdef __linux__
+    fd = open(a->temporary, O_WRONLY | O_CREAT | O_TRUNC | O_NOFOLLOW, 0600);
+    if (fd < 0) return fail(a, "Cannot create achievement profile.");
+    int ok = write(fd, data, used) == (ssize_t)used && !fsync(fd);
+    if (close(fd) || !ok || rename(a->temporary, a->file)) {
+        unlink(a->temporary);
+        return fail(a, "Cannot save achievement profile.");
+    }
+#else
     f = CreateFileW(a->temporary, GENERIC_WRITE, 0, NULL, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
     if (f == INVALID_HANDLE_VALUE) return fail(a, "Cannot create a temporary achievement profile.");
     if (!WriteFile(f, data, (DWORD)used, &written, NULL) || written != used || !FlushFileBuffers(f)) {
@@ -110,6 +134,7 @@ static int store(PcAchievements *a)
         DeleteFileW(a->temporary);
         return fail(a, "Cannot replace the achievement profile; no unlock was awarded.");
     }
+#endif
     return 0;
 }
 
@@ -117,7 +142,11 @@ int pc_achievements_open(PcAchievements *a, const PcAchievementDef *defs, size_t
                          const char *path, PcAchievementNotice notice, void *data)
 {
     size_t i, j;
+#ifdef __linux__
+    char lockpath[2056];
+#else
     wchar_t lockpath[2056];
+#endif
     memset(a, 0, sizeof(*a));
     if (!defs || !count || count > PC_ACH_MAX_RECORDS || !path || !*path) return fail(a, "Invalid achievement setup.");
     for (i = 0; i < count; ++i) {
@@ -126,6 +155,18 @@ int pc_achievements_open(PcAchievements *a, const PcAchievementDef *defs, size_t
         for (j = 0; j < i; ++j)
             if (!strcmp(defs[i].id, defs[j].id)) return fail(a, "Duplicate achievement id.");
     }
+#ifdef __linux__
+    if (strlen(path) >= sizeof a->file) return fail(a, "Profile path too long.");
+    strcpy(a->file, path);
+    snprintf(a->temporary, sizeof a->temporary, "%s.tmp", path);
+    snprintf(lockpath, sizeof lockpath, "%s.lock", path);
+    a->lock_fd = open(lockpath, O_CREAT | O_RDWR | O_CLOEXEC | O_NOFOLLOW, 0600);
+    if (a->lock_fd < 0 || flock(a->lock_fd, LOCK_EX | LOCK_NB)) {
+        if (a->lock_fd >= 0) close(a->lock_fd);
+        return fail(a, "Profile is busy or cannot be written.");
+    }
+    a->open = 1;
+#else
     if (!MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, path, -1, a->file, 2048)) return fail(a, "Invalid UTF-8 profile path.");
     swprintf(a->temporary, 2052, L"%ls.tmp", a->file);
     swprintf(lockpath, 2056, L"%ls.lock", a->file);
@@ -135,6 +176,7 @@ int pc_achievements_open(PcAchievements *a, const PcAchievementDef *defs, size_t
         a->lock = NULL;
         return fail(a, "Profile is busy or its folder cannot be written.");
     }
+#endif
     a->defs = defs;
     a->def_count = count;
     a->notice = notice;
@@ -149,8 +191,12 @@ int pc_achievements_open(PcAchievements *a, const PcAchievementDef *defs, size_t
 
 void pc_achievements_close(PcAchievements *a)
 {
+#ifdef __linux__
+    if (a->open) close(a->lock_fd);
+#else
     if (a->lock) CloseHandle((HANDLE)a->lock);
     a->lock = NULL;
+#endif
     a->open = 0;
 }
 

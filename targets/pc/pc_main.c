@@ -99,6 +99,8 @@
 #include "pc_addons.h"
 #include "pc_achievements_game.h"
 #include "pc_recomp.h"
+#include "pc_net.h"
+#include "pc_nat.h"
 #include "pc_wide.h"
 #include "pc_frontend.h"
 #include "pc_brain.h"
@@ -149,6 +151,9 @@ static int use_window, window_hidden;
 static volatile LONG quit_asked;
 static int no_logs;
 static uint32_t input_pad[3];
+static int online_session, online_start_asked, online_failed;
+static char online_save_path[1200];
+static int online_inputs(uint32_t pads[2]);
 static PcAchievements local_achievements;
 static PcAchievementGame local_game;
 static PrWideMap wide_map;
@@ -175,46 +180,12 @@ static void achievement_notice(const PcAchievementDef *def, void *unused)
     fflush(stdout);
 }
 
+#include "pc_sample.h"
 static void achievement_frame(void)
 {
     PcAchievementSample s;
-    unsigned i, mask = 0;
-    if (!local_achievements_on || !pc_frontend_started()) return;
-    memset(&s, 0, sizeof(s));
-    s.state = pt_mem_r8(pt_ram, 0x98dc);
-    s.stage = pt_mem_r8(pt_ram, 0x98e2);
-    s.substage = pt_mem_r16(pt_ram, 0x98e4);
-    s.mode = pt_mem_r8(pt_ram, 0x98ec);
-    /* $98ED is the selected difficulty 1..4. $9985 is adaptive enemy
-       difficulty and must NOT be used for completion achievements. */
-    s.difficulty = pt_mem_r8(pt_ram, 0x98ed);
-    s.difficulty = s.difficulty >= 1 && s.difficulty <= 4 ? s.difficulty - 1 : 99;
-    s.flags = (pt_mem_r16(pt_ram, 0x98e6) << 16) | pt_mem_r16(pt_ram, 0x98e8);
-    s.scene = (pt_mem_r16(pt_ram, 0x9a24) << 16) | pt_mem_r16(pt_ram, 0x9a26);
-    s.scene_step = pt_mem_r8(pt_ram, 0x9b02);
-    /* Current save's progress bit 14 (FF8040 + 200 + 14/8). The ROM's
-       natural ending-2 routine sets it; never inspect an Arcade cheat flag. */
-    s.arena_unlocked = (pt_mem_r8(pt_ram, 0x8109) & 0x40u) != 0;
-    s.ending = pt_mem_r8(pt_ram, 0x98f2);
-    /* Actor records: object ID at +0, signed health at +136. Sax is ID 74;
-       its spawn records recur in Central Park and the other music encounters. */
-    for (i = 1; i <= 15; ++i) {
-        unsigned b = 0x8610 + i * 256;
-        if (pt_mem_r16(pt_ram, b) == 74) {
-            if ((int16_t)pt_mem_r16(pt_ram, b + 136) > 0) ++s.sax_alive;
-            else ++s.sax_dead;
-        }
-    }
-    for (i = 1; i <= 7; ++i) {
-        unsigned b = 0x7068 + i * 32;
-        unsigned type = pt_mem_r8(pt_ram, 0x80a8 + i * 12);
-        if ((pt_mem_r8(pt_ram, b + 1) & 1u) && type >= 1 && type <= 3) {
-            mask |= 1u << i;
-            if (type == 1) s.low_thrones |= 1u << i;
-        }
-    }
-    s.thrones = mask;
-    for (i = 1; i <= 3; ++i) s.player_active |= pt_mem_r16(pt_ram, 0x8610 + i * 256) != 0;
+    if (!local_achievements_on || !pc_frontend_started() || online_session) return;
+    s = pc_sample_game();
     s.human_input = use_window && (input_pad[0] || input_pad[1] || input_pad[2]);
     if (local_achievements_unsafe || pc_scum_cheats() || pc_scum_stage_served()) pc_recomp_assisted();
     s.assisted = pc_achievement_assistance_blocks(local_achievements_unsafe,
@@ -357,6 +328,14 @@ static int shot_every, shot_free;
    window while the controls give player 3 a pad or a key (pc_controls.h). */
 static void pads_for_frame(int frame)
 {
+    if (online_session) {
+        uint32_t pads[2] = {0,0};
+        online_inputs(pads);
+        pc_io_set_pad(0,pads[0]);pc_io_set_pad(1,pads[1]);pc_io_set_pad(2,0);
+        for(int p=0;p<3;p++)pc_io_set_three_button(p,0);
+        pc_io_set_present(2,0);
+        return;
+    }
     pc_io_log_time(pc_clock_now());
     pc_io_set_present(2, route_pad3 != NULL || (use_window && pc_input_player_present(2)));
     if (route_frame) {
@@ -669,7 +648,7 @@ static void title_update(void)
 {
     char text[300];
     /* The title says square pixels in small letters, as it always has. */
-    snprintf(text, sizeof(text), "Paprium%s - sprites: %s - %s - %s - filter %s%s%s", local_achievement_path ? " [BETA 8.0 - local achievements]" : "", render_options.limits == PR_LIMITS_CART ? "cart limits" : "no limit",
+    snprintf(text, sizeof(text), "Paprium%s - sprites: %s - %s - %s - filter %s%s%s", online_session ? " [BETA 8.2 - online experimental]" : local_achievement_path ? " [BETA 8.2 - local achievements]" : "", render_options.limits == PR_LIMITS_CART ? "cart limits" : "no limit",
              pc_window_shape() == PC_SHAPE_SQUARE ? "square pixels" : shape_titles[pc_window_shape()], pc_window_renderer(), pc_window_filter_label(),
              paused ? " - PAUSED" : "", pc_window_vsync_dropped() ? " - vsync off" : "");
     pc_window_set_title(text);
@@ -1059,6 +1038,17 @@ static void menu_command(int command, int arg)
 {
     char text[2000], value[64], later[100];
     int saved;
+    if (online_session) {
+        switch(command) {
+        case PC_MENU_DO_SOFT_RESET: case PC_MENU_DO_CONSOLE_RESET:
+        case PC_MENU_DO_CHEAT: case PC_MENU_DO_STAGE: case PC_MENU_DO_ARCADE_MODE:
+        case PC_MENU_DO_ARCADE_COINS: case PC_MENU_DO_ATTRACT: case PC_MENU_DO_THREE_PLAYERS:
+        case PC_MENU_DO_SIX_BUTTON: case PC_MENU_DO_CONSOLE: case PC_MENU_DO_X32:
+        case PC_MENU_DO_MEGACD: case PC_MENU_DO_CPUMATE:
+            tell("Online: console, cheats and resets are locked for this session.");return;
+        default: break;
+        }
+    }
     switch (command) {
     case PC_MENU_DO_WIDESCREEN:
         pc_frontend_toggle_widescreen();
@@ -1392,6 +1382,12 @@ static void menu_follow(void)
 static void window_events(void)
 {
     uint32_t actions = pc_input_poll(input_pad);
+    pc_net_pump(pc_frontend_active() || pc_controls_screen_open() || paused);
+    if(pc_net_state()==PC_NET_IDLE||pc_net_state()==PC_NET_FAILED)pc_nat_cancel();
+    if(pc_net_take_start()) {
+        online_start_asked=frontend_reset_asked=1;
+        pc_frontend_resume();
+    }
     say_actions(actions);
     if (actions & PC_ACTION_MENU)
         pc_menu_open_first();
@@ -1447,6 +1443,39 @@ static void window_events(void)
     if (actions)
         title_update();
     menu_refresh();
+}
+
+/* A wait still services the same window and sends heartbeats. A menu on one
+ * machine freezes the peer when its small input buffer empties. */
+static int online_inputs(uint32_t pads[2])
+{
+    uint64_t digest=fnv(pt_ram,sizeof(pt_ram),FNV0);
+    uint64_t clock=pc_clock_now();uint32_t cart_bytes=0;
+    const uint8_t *cart_ram=pc_cart_low(&cart_bytes);
+    int result;ULONGLONG wait_start=GetTickCount64(),shown=0;
+    digest=fnv(&clock,sizeof(clock),digest);digest=fnv(cart_ram,cart_bytes,digest);
+    for(;;) {
+        uint32_t sample=input_pad[0];
+        if(use_window)window_events();else pc_net_pump(0);
+        if(quit_asked) {run_done=1;pc_tick_stop_request();return 0;}
+        if(!use_window) {
+            unsigned bits=0;uint32_t frame=pc_net_frame();
+            for(int i=0;i<pad_n;i++)if(frame>=(uint32_t)pad_rows[i].first&&frame<=(uint32_t)pad_rows[i].last)bits|=pad_rows[i].mask;
+            sample=pad_of_route(bits);
+        } else sample=input_pad[0];
+        result=paused&&use_window?0:pc_net_step(sample,digest,pads);
+        if(result>0)return 1;
+        if(result<0) {
+            online_failed=1;run_done=1;pc_tick_stop_request();
+            if(use_window&&!window_hidden)MessageBoxA((HWND)pc_window_native(),pc_net_error(),"Paprium - online session ended",MB_OK|MB_ICONINFORMATION);
+            return 0;
+        }
+        if(use_window&&GetTickCount64()-shown>=33) {
+            if(GetTickCount64()-wait_start>500)pc_window_show_text(pc_net_peer_menu()?"Online: the other player opened a menu.":"Online: waiting for the other player...",120);
+            pc_window_redraw();shown=GetTickCount64();
+        }
+        Sleep(1);
+    }
 }
 
 static int window_shot_due(uint32_t frame)
@@ -1726,7 +1755,7 @@ void pc_machine_frame_end(uint32_t frame)
         save_check();
     }
     pc_stall_part(PC_STALL_WORK);
-    pads_for_frame((int)frame + 1);
+    if(!frontend_reset_asked)pads_for_frame((int)frame + 1);
     if (quit_asked) {
         run_done = 1;
         pc_tick_stop_request();
@@ -2451,6 +2480,8 @@ int main(int argc, char **argv)
     static char rom_full[1100], save_full[1100];
     const char *rom_path = NULL, *pad_path = NULL, *route_path = NULL, *route_arg = NULL, *save_path = NULL, *save_raw = NULL, *save_out = NULL, *image_check = NULL, *dump_path = NULL;
     const char *config_path = NULL, *key_script_path = NULL, *sound_device = NULL, *test_renderer_fail = NULL, *cheats_arg = NULL, *stage_arg = NULL;
+    const char *online_join_arg=NULL, *online_code_arg=NULL;
+    unsigned online_host_arg=0, online_delay_arg=6;
     const char *arcade_args[4] = {NULL, NULL, NULL, NULL};      /* --arcade-mode, --arcade-coins, --attract-only, --three-players */
     static const char *const arcade_lines[4] = {"arcade_mode", "arcade_coins", "attract_only", "three_players"};
     const char *console_args[16];
@@ -2470,6 +2501,18 @@ int main(int argc, char **argv)
 
     for (i = 1; i < argc; i++) {
         if (!strcmp(argv[i], "--rom")) rom_path = argv[++i];
+        else if (!strcmp(argv[i], "--online-host")&&i+1<argc) {
+            char *end;const char *value=argv[++i];unsigned long n=strtoul(value,&end,10);
+            if(!*value||*end||n<1024||n>65535)return 2;
+            online_host_arg=(unsigned)n;
+        }
+        else if (!strcmp(argv[i], "--online-join")&&i+1<argc) online_join_arg=argv[++i];
+        else if (!strcmp(argv[i], "--online-code")&&i+1<argc) online_code_arg=argv[++i];
+        else if (!strcmp(argv[i], "--online-buffer")&&i+1<argc) {
+            char *end;const char *value=argv[++i];unsigned long n=strtoul(value,&end,10);
+            if(!*value||*end||n<2||n>12)return 2;
+            online_delay_arg=(unsigned)n;
+        }
         else if (!strcmp(argv[i], "--local-achievements") && i + 1 < argc) local_achievement_path = argv[++i];
         else if (!strcmp(argv[i], "--run-dir")) run_dir = argv[++i];
         else if (!strcmp(argv[i], "--frames")) frames_wanted = atoi(argv[++i]);
@@ -2830,6 +2873,28 @@ int main(int argc, char **argv)
             printf("Scum!: the EA 4-Way Play on ports 1 and 2, players 1, 2 and 3 in its sockets A, B and C\n");
     }
 
+    /* A peer must use the exact same runtime, translated DLL and ROM. Network
+       sessions always power-cycle to the standard six-button two-player console. */
+    {
+        char id[PC_NET_ID+1],hash[65],exe[1200],dll[1200];size_t bytes=0;
+        uint8_t *content;
+        pc_sha256_hex(file,rom_size,hash);memcpy(id,hash,64);
+        if(!GetModuleFileNameA(NULL,exe,sizeof(exe)))return 2;
+        content=read_file(exe,&bytes);if(!content)return 2;
+        pc_sha256_hex(content,bytes,hash);free(content);memcpy(id+64,hash,64);
+#if defined(PT_GAME_FROM_DLL)
+        if(!interpreter_only) {
+            beside_program(dll,sizeof(dll),game_dll_path?game_dll_path:PC_GAME_DLL_DEFAULT);
+            content=read_file(dll,&bytes);if(!content)return 2;
+            pc_sha256_hex(content,bytes,hash);free(content);
+        } else memset(hash,'0',64);
+#else
+        memset(hash,'0',64);
+#endif
+        memcpy(id+128,hash,64);id[PC_NET_ID]=0;
+        pc_net_configure(id,save);
+    }
+
     if (local_achievement_path) {
         char hash[65];
         size_t count;
@@ -2969,13 +3034,25 @@ int main(int argc, char **argv)
     }
 
     stall_log_start();
-    pads_for_frame(0);
+    if(online_host_arg||online_join_arg) {
+        int ok=online_host_arg?pc_net_host(online_host_arg,online_delay_arg):pc_net_join(online_join_arg,online_code_arg);
+        if(!ok) {fprintf(stderr,"%s\n",pc_net_error());return 2;}
+        if(online_host_arg) {printf("ONLINE HOST port=%u code=%s\n",online_host_arg,pc_net_code());fflush(stdout);}
+        while(pc_net_state()!=PC_NET_READY&&!quit_asked) {
+            if(use_window) {window_events();pc_window_redraw();}else pc_net_pump(0);
+            if(pc_net_state()==PC_NET_FAILED) {fprintf(stderr,"%s\n",pc_net_error());return 2;}
+            Sleep(2);
+        }
+        if(quit_asked)return 0;
+        if(!online_start_asked) {online_start_asked=frontend_reset_asked=1;pc_net_take_start();pc_frontend_resume();}
+    }
+    if(!frontend_reset_asked)pads_for_frame(0);
     pt_reset(c);
     pc = IMG_R32(4);
     t0 = pc_fiber_host_time();
     run_stack_top = (uintptr_t)__builtin_frame_address(0);
     for (;;) {
-        pc = pt_run(c, pc, 0xFFFFFFFEu);
+        if(!frontend_reset_asked)pc = pt_run(c, pc, 0xFFFFFFFEu);
         if (run_done)
             break;
         if (frontend_reset_asked) {
@@ -2984,8 +3061,27 @@ int main(int argc, char **argv)
             PcArcade arcade;
             PcMachine mach;
             frontend_reset_asked = 0;
-            save_check();
-            pc_cart_save_copy(save, sizeof(save));
+            if(online_start_asked) {
+                online_start_asked=0;online_session=1;
+                /* The normal profile and its backups are never destinations for
+                   a guest's copy of the host's SRAM, or for experimental play. */
+                beside_settings(online_save_path,sizeof(online_save_path),pc_net_role()?"online-guest.sav":"online-host.sav");
+                save_store_path=online_save_path;save_failed=0;
+                {uint8_t prior[PC_SAVE_BYTES];pc_save_load(save_store_path,prior);}
+                memcpy(save,pc_net_save(),sizeof(save));memcpy(save_last,save,sizeof(save_last));
+                memset(&config.console,0,sizeof(config.console));
+                config.cheats=config.arcade_stage=config.arcade_mode=config.arcade_coins=0;
+                config.attract_only=config.three_players=0;
+                memset(config.three_button,0,sizeof(config.three_button));
+                memset(three_button_arg,0,sizeof(three_button_arg));
+                memset(input_pad,0,sizeof(input_pad));
+                pt_switches=pt_switches_next=0;
+                cart.options=cart.step=0;cart.no_bank=0;
+                local_achievements_on=0;pc_recomp_shutdown();
+                printf("ONLINE START player=%d buffer=%u frames; normal saves and achievements untouched\n",pc_net_role()+1,pc_net_delay());fflush(stdout);
+            } else {
+                save_check();pc_cart_save_copy(save, sizeof(save));
+            }
             cart.save = save;
             cart.save_size = sizeof(save);
             pc_audio_close();
@@ -3020,6 +3116,11 @@ int main(int argc, char **argv)
             pt_low_from_ram = 0;
             pt_reset(c);
             pc = IMG_R32(4);
+            if(online_session) {
+                frames_done=0;pc_net_launch();pads_for_frame(0);
+                if(use_window)title_update();
+                if(run_done)break;
+            }
             if (paced) pace_reset();
             printf("FRONTEND RESET window=%p\n", pc_window_native());
             fflush(stdout);
@@ -3058,6 +3159,8 @@ int main(int argc, char **argv)
         break;
     }
     t1 = pc_fiber_host_time();
+    pc_net_close();
+    pc_nat_shutdown();
     pc_recomp_shutdown();
     pc_achievements_close(&local_achievements);
     if (achievement_log) fclose(achievement_log);
@@ -3161,6 +3264,7 @@ int main(int argc, char **argv)
             ExitProcess(4);
         }
     }
+    if(online_failed) {printf("RESULT: FAIL: online session ended\n");fflush(stdout);ExitProcess(7);}
     printf("RESULT: PASS\n");
     fflush(stdout);
     if (soft_reset_asked)

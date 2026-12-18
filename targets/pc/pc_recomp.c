@@ -29,7 +29,7 @@ void pc_recomp_start(PcAchievements *p, int loaded_save)
     profile = p;
     assisted = 0;
     memset(live, 0, sizeof(live));
-    rl_ach_set_info("papriumpc-achievements", "0.8.0-beta");
+    rl_ach_set_info("papriumpc-achievements", "0.8.2-beta");
     rl_ach_init("", NULL, NULL);
     if (loaded_save) rl_ach_save_loaded();
     for (i = 0; p && i < p->def_count; ++i) {

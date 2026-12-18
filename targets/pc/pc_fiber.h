@@ -10,6 +10,9 @@
 #include <stddef.h>
 #include <stdint.h>
 
+#ifdef __linux__
+#include "../linux/fiber.h"
+#else
 #define PC_FIBER_CALL __attribute__((stdcall))
 typedef void *PcFiber;
 
@@ -46,4 +49,6 @@ static inline uint64_t pc_fiber_host_time(void)
     return (uint64_t)t;
 }
 
+static inline void pc_fiber_delete(PcFiber f) { DeleteFiber(f); }
+#endif
 #endif /* PC_FIBER_H */

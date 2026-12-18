@@ -2,13 +2,15 @@
 
 <a href="https://recomplauncher.com/game/papriumpc-achievements"><picture><source media="(prefers-color-scheme: dark)" srcset="https://recomplauncher.com/assets/press/launcher/badge-light.svg"><img alt="Get it on RecompLauncher" src="https://recomplauncher.com/assets/press/launcher/badge-dark.svg" height="48"></picture></a>
 
-**Version: BETA 8.0.**
+**Development source: BETA 8.2 Windows preview and a native Linux prototype.**
+The published BETA 8.0 binary release is unchanged. No BETA 8.2 or Linux release is provided by this source update.
+See [Linux setup and limitations](docs/LINUX.md) and [experimental Windows online](docs/ONLINE.md).
 
 [Português](README.pt-PT.md) · [Credits and copyright](CREDITS.md) · [GPL-3.0-or-later](LICENSE) · [Build guide](docs/BUILD.md)
 
-An unofficial Windows launcher and achievement extension of
+An unofficial launcher and achievement extension of
 [Paprium on PC by Marsupial Solutions LLC](https://github.com/thekoalakoa/paprium-pc).
-The project name remains **PapriumPC-Achievements**; BETA 8.0 is the release version.
+The project name remains **PapriumPC-Achievements**; BETA 8.2 remains the Windows development version. Linux does not have a separate release version yet.
 
 The temporary **Teleports** menu, prepared final trials and **Assisted achievement test** setting have been removed from the application and source. Old `achievement_test=on` preferences are ignored. They cannot activate a test profile or automatic health/pills/lives cheats.
 
@@ -21,7 +23,9 @@ Existing normal saves and local achievement records keep their paths and format.
 3. Press Play. **F10** opens Continue, Options, Achievements, About and Exit in the same window.
 4. RecompLauncher normal installation and Easy Setup use this same launcher. The locally retained ROM/build cache is reused after updates.
 
-Native Windows only; Linux, Proton, Steam Deck and macOS have not been tested.
+The downloadable release is for native Windows. The source also contains an experimental native Linux x86-64 port using SDL3, with Vulkan presentation by default and OpenGL/software alternatives. It shares the 51 achievement rules, cartridge saves and firmware with Windows; it does not use Wine or Proton.
+
+Linux currently needs the full developer workspace and locally prepared resources. It is not a standalone installer or a validated RecompLauncher Easy Setup package. See [the Linux development guide](docs/LINUX.md). Steam Deck, Linux online play and a complete Linux campaign remain unvalidated.
 
 ## Achievements and settings
 
@@ -36,7 +40,7 @@ The original port's manual cheat options remain available, but using them blocks
 
 **Experimental 16:9 remains Off by default.** Enable it under F10 → Options → Video. Some scenes fall back to 4:3 and scene-specific sprite/map defects are still possible. Use 4:3 for the original presentation. This release does not change rendering or game mechanics.
 
-Standalone data uses `%LOCALAPPDATA%\Paprium PC Local`. RecompLauncher-managed data uses its existing `recompdata` directory. Back up your normal data before moving installations. See [integration details](docs/RECOMPLAUNCHER.md), [English unlock guide](ACHIEVEMENTS_GUIDE_EN.txt) and [Portuguese guide](GUIA_CONQUISTAS_PT.txt).
+On Windows, standalone data uses `%LOCALAPPDATA%\Paprium PC Local`. RecompLauncher-managed data uses its existing `recompdata` directory. Linux normally uses `~/.local/share/Cappuccin0PT/PapriumPC-Achievements/`; `--frontend-data` and `RECOMPLAUNCHER_DATA` can override it. Windows profiles are not migrated automatically. Back up your normal data before moving installations. See [integration details](docs/RECOMPLAUNCHER.md), [English unlock guide](ACHIEVEMENTS_GUIDE_EN.txt) and [Portuguese guide](GUIA_CONQUISTAS_PT.txt).
 
 ## Authors and attribution
 
@@ -44,7 +48,7 @@ Standalone data uses `%LOCALAPPDATA%\Paprium PC Local`. RecompLauncher-managed d
 
 **Copyright (C) 2026 Marsupial Solutions LLC. GPL-3.0-or-later.**
 
-**Launcher and local achievements by [Cappuccin0PT](https://github.com/Cappuccin0PT).**
+**Launcher, local achievements and native Linux adaptation by [Cappuccin0PT](https://github.com/Cappuccin0PT).**
 
 The original PC port, translator, runtime and console/cartridge implementation are credited to the original team.
 This extension is based on upstream commit

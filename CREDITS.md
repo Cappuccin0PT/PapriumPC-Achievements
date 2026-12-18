@@ -14,13 +14,17 @@ are credited to the original team. Their copyright and licence notices remain in
 
 ## Launcher and local achievement extension
 
-Launcher and achievements by **[Cappuccin0PT](https://github.com/Cappuccin0PT)**.
+Launcher, achievements, native Linux adaptation and experimental direct-online integration by **[Cappuccin0PT](https://github.com/Cappuccin0PT)**.
+
+Automatic UPnP NAT and Discord invitation-text integration by Cappuccin0PT.
+MiniUPnPc by Thomas Bernard, BSD-3-Clause; see the preserved third-party notice.
 
 Copyright (C) 2026 Cappuccin0PT — local launcher and achievement modifications.
 These source-code modifications are GPL-3.0-or-later, consistently with the upstream project.
 This attribution does not claim authorship or ownership of the original port or game.
 
-Current version: **BETA 8.0**. The temporary teleport and assisted-test features were retired after the testing phase.
+Development source: **BETA 8.2 Windows preview and native Linux prototype**. Published binary release: **BETA 8.0**, unchanged.
+The temporary teleport and assisted-test features were retired after the testing phase.
 
 ## Firmware and third-party source
 

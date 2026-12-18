@@ -13,12 +13,30 @@
 #include <windows.h>
 #include <wchar.h>
 #include <stdlib.h>
+#include <shellapi.h>
+
+/* A browser-supplied URI is data, never a source of runtime command-line flags.
+   Only the exact registered activation form (or a sole URI) is accepted. */
+static int valid_activation(void)
+{
+    int count=0,uri=-1;wchar_t **args=CommandLineToArgvW(GetCommandLineW(),&count);
+    if(!args)return 0;
+    for(int i=1;i<count;i++)if(!_wcsnicmp(args[i],L"connectpapi:",12)) {if(uri>=0){LocalFree(args);return 0;}uri=i;}
+    if(uri>=0) {
+        int form=(count==2&&uri==1)||(count==5&&uri==4&&!wcscmp(args[1],L"--frontend")&&!wcscmp(args[2],L"--frontend-data"));
+        const wchar_t *url=args[uri];
+        if(!form||wcslen(url)>255||_wcsnicmp(url,L"connectpapi://",14)) {LocalFree(args);return 0;}
+        for(const wchar_t *p=url;*p;p++)if(!((*p>=L'a'&&*p<=L'z')||(*p>=L'A'&&*p<=L'Z')||(*p>=L'0'&&*p<=L'9')||wcschr(L":/.?=",*p))) {LocalFree(args);return 0;}
+    }
+    LocalFree(args);return 1;
+}
 
 int WINAPI wWinMain(HINSTANCE instance,HINSTANCE previous,PWSTR arguments,int show)
 {
     wchar_t runtime[32768];
     STARTUPINFOW startup={0};PROCESS_INFORMATION child={0};DWORD result=2;
     (void)instance;(void)previous;(void)show;
+    if(!valid_activation())return 2;
     DWORD length=GetModuleFileNameW(NULL,runtime,32768);
     if(!length||length>=32768)return 2;
     wchar_t *slash=wcsrchr(runtime,L'\\');if(!slash)return 2;

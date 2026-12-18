@@ -117,3 +117,31 @@ Included under the GPL option for this particular game in section 2 of its
 Recomp Achievements License 1.0; see `third_party/recomp-achievements/LICENSE`.
 rcheevos and cJSON retain their MIT licences in their respective subfolders.
 Sources are unmodified; account/HTTP RetroAchievements support is disabled.
+
+## MiniUPnPc 2.3.5 (BETA 8.2 local online preview)
+
+UPnP IGD client by Thomas Bernard, Copyright (c) 2005-2026 Thomas Bernard.
+BSD-3-Clause. Pinned to tag `miniupnpc_2_3_5`, commit
+`e1db7c47295d38b2b416c892779dae9afa434016` from
+[miniupnp/miniupnp](https://github.com/miniupnp/miniupnp).
+
+The necessary unmodified C sources, headers, upstream build description and
+notices are in `third_party/miniupnpc/`. `PIN.json` records their hashes, checked
+before compiling. The library is statically linked into `pc_port.exe`; its full
+BSD notice is also shipped as `licences/MINIUPNPC_LICENSE.txt`.
+Platform strings are generated deterministically by `pc_build.py`.
+The port's separate `pc_nat_socket.h` adapter bounds Windows connection/read
+waits without modifying upstream sources. NAT worker and adapter changes by
+Cappuccin0PT are GPL-3.0-or-later, alongside the rest of the port extension.
+
+Discord invitation sharing in this version only formats text for the clipboard.
+No Discord SDK, account integration, messaging bot or Discord code is included.
+
+## Native Linux development dependencies
+
+The Linux prototype uses system-installed SDL3, Pango/Cairo, libturbojpeg and
+OpenSSL/libcrypto, as listed in `targets/linux/build.py` and `docs/LINUX.md`.
+Their binaries and sources are not vendored by this update; their original
+licences and notices continue to apply. Existing firmware, sound-core, SDK and
+game-media attributions also apply to the native Linux adaptation. No ROM,
+translated game shared library or local media is part of the public source.

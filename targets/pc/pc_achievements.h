@@ -32,8 +32,13 @@ typedef struct PcAchievements {
     const PcAchievementDef *defs;
     size_t def_count, record_count;
     PcAchievementRecord records[PC_ACH_MAX_RECORDS];
+#ifdef __linux__
+    char file[2048], temporary[2052];
+    int lock_fd;
+#else
     wchar_t file[2048], temporary[2052];
     void *lock;
+#endif
     PcAchievementNotice live_event; /* after durable storage; also for live re-earns */
     PcAchievementNotice notice;
     void *notice_data;

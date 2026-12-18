@@ -10,6 +10,7 @@
 #include <windows.h>
 #else
 #include <errno.h>
+#include <unistd.h>
 #endif
 
 #include "pc_save.h"
@@ -214,6 +215,8 @@ static int flush_to_disk(FILE *f)
 #ifdef _WIN32
     if (_commit(_fileno(f)) != 0)
         return -1;
+#elif defined(__linux__)
+    if (fsync(fileno(f))) return -1;
 #endif
     return 0;
 }
