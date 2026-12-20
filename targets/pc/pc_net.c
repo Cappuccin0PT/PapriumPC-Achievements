@@ -117,8 +117,8 @@ int pc_net_make_invite(const char *ip,int discord,int portuguese,char *out,size_
     if(n<0||n>=(int)sizeof(endpoint)||!pc_net_parse(endpoint,key,&address))return 0;
     snprintf(url,sizeof(url),"connectpapi://%s:%u?code=%s",address.ip,address.port,address.code);
     if(!discord)n=snprintf(out,capacity,"%s",url);
-    else if(portuguese)n=snprintf(out,capacity,"Vamos jogar Paprium? (BETA 8.2 Online Preview)\n\n`%s`\n\nAbre Paprium > Online, cola o convite e escolhe Entrar na sessão.\nAmbos precisam da BETA 8.2 e da sua própria ROM suportada.",url);
-    else n=snprintf(out,capacity,"Join me in Paprium! (BETA 8.2 Online Preview)\n\n`%s`\n\nOpen Paprium > Online, paste the invitation and choose Join session.\nBoth players need BETA 8.2 and their own supported ROM.",url);
+    else if(portuguese)n=snprintf(out,capacity,"Vamos jogar Paprium? (BETA 9 - Online experimental)\n\n`%s`\n\nAbre Paprium > Online, cola o convite e escolhe Entrar na sessão.\nAmbos precisam da BETA 9 e da sua própria ROM suportada.",url);
+    else n=snprintf(out,capacity,"Join me in Paprium! (BETA 9 - Online experimental)\n\n`%s`\n\nOpen Paprium > Online, paste the invitation and choose Join session.\nBoth players need BETA 9 and their own supported ROM.",url);
     if(n<0||(size_t)n>=capacity) {out[0]=0;return 0;}
     return 1;
 }
@@ -200,7 +200,9 @@ void pc_net_pump(int menu_open) {
     if(state==PC_NET_CONNECTING) {
         fd_set writefds,errors;struct timeval t={0,0};int err=0,len=sizeof(err);
         FD_ZERO(&writefds);FD_ZERO(&errors);FD_SET(peer,&writefds);FD_SET(peer,&errors);
-        if(select(0,NULL,&writefds,&errors,&t)>0) {
+        int result=select(0,NULL,&writefds,&errors,&t);
+        if(result==SOCKET_ERROR){fail("Cannot check connection status. Please reconnect.");return;}
+        if(result>0) {
             if(getsockopt(peer,SOL_SOCKET,SO_ERROR,(char*)&err,&len)||err) {fail("Connection refused. Check the IP, port, firewall and router.");return;}
             hello();
         } else if(now-born>15000)fail("Connection timed out. Check the IP, port, firewall and router.");

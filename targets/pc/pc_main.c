@@ -648,7 +648,7 @@ static void title_update(void)
 {
     char text[300];
     /* The title says square pixels in small letters, as it always has. */
-    snprintf(text, sizeof(text), "Paprium%s - sprites: %s - %s - %s - filter %s%s%s", online_session ? " [BETA 8.2 - online experimental]" : local_achievement_path ? " [BETA 8.2 - local achievements]" : "", render_options.limits == PR_LIMITS_CART ? "cart limits" : "no limit",
+    snprintf(text, sizeof(text), "Paprium%s - sprites: %s - %s - %s - filter %s%s%s", online_session ? " [BETA 9 - online experimental]" : local_achievement_path ? " [BETA 9 - local achievements]" : "", render_options.limits == PR_LIMITS_CART ? "cart limits" : "no limit",
              pc_window_shape() == PC_SHAPE_SQUARE ? "square pixels" : shape_titles[pc_window_shape()], pc_window_renderer(), pc_window_filter_label(),
              paused ? " - PAUSED" : "", pc_window_vsync_dropped() ? " - vsync off" : "");
     pc_window_set_title(text);
@@ -700,6 +700,7 @@ static uintptr_t run_stack_top;
 
 static const char *const renderer_names[] = {"opengl", "direct3d", "direct3d11", "direct3d12", "auto"};
 static const char *const renderer_titles[] = {"OpenGL", "Direct3D 9", "Direct3D 11", "Direct3D 12", "Auto (SDL's choice)"};
+#define RENDERER_COUNT ((int)(sizeof renderer_names / sizeof renderer_names[0]))
 
 /* The Console menu's two lists, the Pocket core's: the names are the settings file's (pc_console.h), the titles what the menu shows, in the same order. */
 static const char *const console_names[] = PC_CONSOLE_NAMES, *const console_titles[] = PC_CONSOLE_TITLES;
@@ -753,21 +754,31 @@ static void menu_refresh(void)
         pc_menu_add_item(m, "16:9 scenery (experimental - may have visual defects)", "", PC_MENU_DO_WIDESCREEN, 0, pc_frontend_widescreen() ? PC_MENU_TICK : 0);
     if (pc_frontend_enabled())
         pc_menu_add_item(m, "Enable side overlay", "", PC_MENU_DO_SIDE_OVERLAY, 0, pc_frontend_side_overlay() ? PC_MENU_TICK : 0);
-    for (k = 0; k < PC_LOOKS; k++) {
+    if (pc_frontend_enabled()) {
+        pc_menu_add_item(m, pc_filter_title(pc_window_filter()), "", PC_MENU_DO_FILTER, pc_window_filter(), 0);
+    } else for (k = 0; k < PC_LOOKS; k++) {
         snprintf(label, sizeof(label), "Filter: %s", pc_filter_title(k));
         pc_menu_add_item(m, label, "", PC_MENU_DO_FILTER, k, (pc_window_filter() == k ? PC_MENU_TICK : 0) | (pc_filter_needs_gl(k) && !gl ? PC_MENU_GREY : 0));
     }
-    pc_menu_add_item(m, "Next filter", key_of(PC_PORT_FILTER), PC_MENU_DO_ACTION, PC_ACTION_FILTER, 0);
+    if (!pc_frontend_enabled())
+        pc_menu_add_item(m, "Next filter", key_of(PC_PORT_FILTER), PC_MENU_DO_ACTION, PC_ACTION_FILTER, 0);
     pc_menu_add_item(m, "Full screen", key_of(PC_PORT_FULLSCREEN), PC_MENU_DO_ACTION, PC_ACTION_FULLSCREEN,
                      PC_MENU_LINE | (pc_window_is_fullscreen() ? PC_MENU_TICK : 0));
     /* Aspect Ratio: the Pocket core's Original and Corrected, then the program's own 4:3, the default, and square pixels (pc_window.h). The shape key
        goes through them in this order, as the filter key goes through the filters. */
     for (k = 0; k < PC_SHAPES; k++) {
         static const int order[PC_SHAPES] = {PC_SHAPE_ORIGINAL, PC_SHAPE_CORRECTED, PC_SHAPE_4_3, PC_SHAPE_SQUARE};
+        if (pc_frontend_enabled()) {
+            if (pc_window_shape() == order[k]) {
+                pc_menu_add_item(m, shape_titles[order[k]], "", PC_MENU_DO_SHAPE, order[k], 0);
+            }
+            continue;
+        }
         snprintf(label, sizeof(label), "Aspect Ratio: %s", shape_titles[order[k]]);
         pc_menu_add_item(m, label, "", PC_MENU_DO_SHAPE, order[k], (k == 0 ? PC_MENU_LINE : 0) | (pc_window_shape() == order[k] ? PC_MENU_TICK : 0));
     }
-    pc_menu_add_item(m, "Next aspect ratio", key_of(PC_PORT_SHAPE), PC_MENU_DO_ACTION, PC_ACTION_SHAPE, 0);
+    if (!pc_frontend_enabled())
+        pc_menu_add_item(m, "Next aspect ratio", key_of(PC_PORT_SHAPE), PC_MENU_DO_ACTION, PC_ACTION_SHAPE, 0);
     pc_menu_add_item(m, "The cart's sprite limits", key_of(PC_PORT_LIMITS), PC_MENU_DO_ACTION, PC_ACTION_LIMITS,
                      render_options.limits == PR_LIMITS_CART ? PC_MENU_TICK : 0);
     if (!pc_frontend_enabled())
@@ -775,12 +786,16 @@ static void menu_refresh(void)
     menu_renderer_list = pc_menu_add_menu("Renderer", 0);
     pc_menu_add_item(m, "Renderer, from the next start", "", PC_MENU_DO_NOTHING, menu_renderer_list, PC_MENU_OPENS);
     pc_menu_add_item(m, "Vsync, from the next start", "", PC_MENU_DO_VSYNC, 0, settings->vsync ? PC_MENU_TICK : 0);
-    for (k = 0; k < 5; k++)
+    for (k = 0; k < RENDERER_COUNT; k++)
         pc_menu_add_item(menu_renderer_list, renderer_titles[k], "", PC_MENU_DO_RENDERER, k, !strcmp(settings->renderer, renderer_names[k]) ? PC_MENU_TICK : 0);
 
     m = pc_menu_add_menu("Sound", 1);
     pc_menu_add_item(m, "Mute", key_of(PC_PORT_MUTE), PC_MENU_DO_ACTION, PC_ACTION_MUTE, pc_audio_muted() ? PC_MENU_TICK : 0);
-    for (k = 100; k > 0; k -= 25) {
+    if (pc_frontend_enabled()) {
+        int volume = pc_audio_volume();
+        snprintf(label, sizeof(label), "%d %%", volume);
+        pc_menu_add_item(m, label, "", PC_MENU_DO_VOLUME, volume, 0);
+    } else for (k = 100; k > 0; k -= 25) {
         snprintf(label, sizeof(label), "Volume %d %%", k);
         pc_menu_add_item(m, label, "", PC_MENU_DO_VOLUME, k, (k == 100 ? PC_MENU_LINE : 0) | (pc_audio_volume() == k ? PC_MENU_TICK : 0));
     }
@@ -1091,7 +1106,7 @@ static void menu_command(int command, int arg)
         break;
     }
     case PC_MENU_DO_RENDERER:
-        if (arg < 0 || arg >= 5)
+        if (arg < 0 || arg >= RENDERER_COUNT)
             break;
         snprintf(settings->renderer, sizeof(settings->renderer), "%s", renderer_names[arg]);
         saved = setting_save("renderer", renderer_names[arg]);

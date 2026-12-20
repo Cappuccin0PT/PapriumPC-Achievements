@@ -1,4 +1,4 @@
-# RecompLauncher support — BETA 8.0
+# RecompLauncher support — BETA 9
 
 **The 51 achievement rules have NOT been validated through full real gameplay.**
 This is an unofficial derivative of the original Paprium PC port. The release is a pre-release.
@@ -24,8 +24,11 @@ RecompLauncher uses `recompdata` inside the install folder. Saves, achievement p
 preferences and logs stay there; generated ROM/code stay in its `cache` subfolder.
 The four manifest save entries preserve the game save, achievement profile and two settings
 files. Cache files are not cloud saves. Do not copy game code or ROMs into public reports.
-Standalone defaults remain `%LOCALAPPDATA%/Paprium PC Local`. There is no automatic import,
-reset or merge of earlier saves. Use a copy of your own save for testing.
+Standalone Windows launches also default to the installation's `recompdata`.
+When that folder has no profile, the launcher moves known files from
+`%LOCALAPPDATA%/Paprium PC Local`, falling back to the original Paprium PC profile
+and rebuilding its game DLL. Custom data paths and established profiles stay isolated.
+Easy Setup receives migration progress on stdout. Back up recompdata before replacing the installation.
 
 The public executable is `Paprium.exe` for both `prepare` and `start`. It inherits the local SDK pipe/environment, forwards arguments and output, waits for the runtime and its reset descendants, and closes its child process tree if cancelled.
 The internal runtime remains `pc_port.exe`. Do not rename that runtime:

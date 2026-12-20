@@ -2,15 +2,15 @@
 
 <a href="https://recomplauncher.com/game/papriumpc-achievements"><picture><source media="(prefers-color-scheme: dark)" srcset="https://recomplauncher.com/assets/press/launcher/badge-light.svg"><img alt="Get it on RecompLauncher" src="https://recomplauncher.com/assets/press/launcher/badge-dark.svg" height="48"></picture></a>
 
-**Development source: BETA 8.2 Windows preview and a native Linux prototype.**
-The published BETA 8.0 binary release is unchanged. No BETA 8.2 or Linux release is provided by this source update.
+**Development source: BETA 9 Windows preview and a native Linux prototype.**
+**Online multiplayer is experimental.** Use the same Windows build on both PCs.
 See [Linux setup and limitations](docs/LINUX.md) and [experimental Windows online](docs/ONLINE.md).
 
 [Português](README.pt-PT.md) · [Credits and copyright](CREDITS.md) · [GPL-3.0-or-later](LICENSE) · [Build guide](docs/BUILD.md)
 
 An unofficial launcher and achievement extension of
 [Paprium on PC by Marsupial Solutions LLC](https://github.com/thekoalakoa/paprium-pc).
-The project name remains **PapriumPC-Achievements**; BETA 8.2 remains the Windows development version. Linux does not have a separate release version yet.
+The project name remains **PapriumPC-Achievements**; BETA 9 remains the Windows development version. Linux does not have a separate release version yet.
 
 The temporary **Teleports** menu, prepared final trials and **Assisted achievement test** setting have been removed from the application and source. Old `achievement_test=on` preferences are ignored. They cannot activate a test profile or automatic health/pills/lives cheats.
 
@@ -40,7 +40,7 @@ The original port's manual cheat options remain available, but using them blocks
 
 **Experimental 16:9 remains Off by default.** Enable it under F10 → Options → Video. Some scenes fall back to 4:3 and scene-specific sprite/map defects are still possible. Use 4:3 for the original presentation. This release does not change rendering or game mechanics.
 
-On Windows, standalone data uses `%LOCALAPPDATA%\Paprium PC Local`. RecompLauncher-managed data uses its existing `recompdata` directory. Linux normally uses `~/.local/share/Cappuccin0PT/PapriumPC-Achievements/`; `--frontend-data` and `RECOMPLAUNCHER_DATA` can override it. Windows profiles are not migrated automatically. Back up your normal data before moving installations. See [integration details](docs/RECOMPLAUNCHER.md), [English unlock guide](ACHIEVEMENTS_GUIDE_EN.txt) and [Portuguese guide](GUIA_CONQUISTAS_PT.txt).
+Windows uses `recompdata` beside Paprium.exe by default. An empty installation imports the previous local profile automatically. Back up this folder before replacing the installation. Linux normally uses `~/.local/share/Cappuccin0PT/PapriumPC-Achievements/`. Both support `--frontend-data` and `RECOMPLAUNCHER_DATA`. See [integration details](docs/RECOMPLAUNCHER.md), [English unlock guide](ACHIEVEMENTS_GUIDE_EN.txt) and [Portuguese guide](GUIA_CONQUISTAS_PT.txt).
 
 ## Authors and attribution
 

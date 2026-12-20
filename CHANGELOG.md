@@ -1,5 +1,11 @@
 # Changelog
 
+## BETA 9 - Windows
+
+- Experimental online play. Keyboard navigation skips unavailable actions. Paste replaces the selected field and accepts Discord-formatted links. Connection errors take priority over stale status messages.
+- Portable recompdata migration and compact video and volume selectors.
+- Keep a backup of recompdata before replacing the game folder. Internet gameplay remains unverified.
+
 ## Unreleased - native Linux prototype
 
 - Add a native Linux x86-64 SDL3 launcher/player with Vulkan presentation by default, OpenGL/software alternatives, PT/EN menus, F10 options, audio and three gamepads. CRT effects use CPU approximations of the Windows filters.

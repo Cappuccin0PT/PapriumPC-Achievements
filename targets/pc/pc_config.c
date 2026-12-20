@@ -141,7 +141,7 @@ static int one_setting(const char *name, const char *value, PcConfig *c)
     if (!strcmp(name, "vsync")) return on_off(value, &c->vsync);
     if (!strcmp(name, "fullscreen")) return on_off(value, &c->fullscreen);
     if (!strcmp(name, "renderer")) {
-        if (strcmp(value, "opengl") && strcmp(value, "direct3d") && strcmp(value, "direct3d11") && strcmp(value, "direct3d12") && strcmp(value, "auto"))
+        if (strcmp(value, "opengl") && strcmp(value, "direct3d") && strcmp(value, "direct3d11") && strcmp(value, "direct3d12") && strcmp(value, "auto") && strcmp(value, "vulkan"))
             return 0;
         strcpy(c->renderer, value);
         return 1;

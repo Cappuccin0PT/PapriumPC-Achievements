@@ -1,7 +1,6 @@
-# BETA 8.2: experimental direct online multiplayer
+# BETA 9: experimental direct online multiplayer
 
-This Windows preview is available as development source. No binary release is
-created by this source update, and the BETA 8.0 release is unchanged. A complete
+Online multiplayer is experimental. A complete
 Internet campaign has not been validated. Online play is not implemented in the
 native Linux prototype; Linux online work is deferred.
 
@@ -75,7 +74,7 @@ included. Numeric IPv4 only; hostnames and IPv6 are not supported in this previe
 URL and quick instructions. Paste it into a private Discord message yourself;
 the launcher does not send messages or access Discord accounts. Discord may not
 make custom URI schemes clickable, so the copied message explains how to paste
-the link into Paprium's Online screen. Both players need the same BETA 8.2 build
+the link into Paprium's Online screen. Both players need the same BETA 9 build
 and their own ROM. This is separate from native Discord game invites/Rich Presence.
 
 The host chooses an input buffer from 2 to 12 frames before creating the session

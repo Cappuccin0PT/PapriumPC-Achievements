@@ -1,12 +1,12 @@
 # PapriumPC-Achievements
 
-**Código em desenvolvimento: prévia Windows BETA 8.2 e protótipo Linux nativo.**
-A distribuição binária BETA 8.0 mantém-se. Esta atualização do código não publica uma release 8.2 ou Linux.
+**Código em desenvolvimento: prévia Windows BETA 9 e protótipo Linux nativo.**
+**O modo online é experimental.** Usa a mesma versão Windows nos dois computadores.
 Consulta o [guia Linux](docs/LINUX.md) e o [online experimental Windows](docs/ONLINE.md).
 
 [English](README.md) · [Créditos](CREDITS.md) · [GPL-3.0-or-later](LICENSE)
 
-Launcher e extensão de conquistas não oficial, baseada no [Paprium on PC de Marsupial Solutions LLC](https://github.com/thekoalakoa/paprium-pc). O nome do projeto mantém-se **PapriumPC-Achievements**. A versão de desenvolvimento Windows continua a ser BETA 8.2; o Linux ainda não tem uma versão de distribuição própria.
+Launcher e extensão de conquistas não oficial, baseada no [Paprium on PC de Marsupial Solutions LLC](https://github.com/thekoalakoa/paprium-pc). O nome do projeto mantém-se **PapriumPC-Achievements**. A versão de desenvolvimento Windows continua a ser BETA 9; o Linux ainda não tem uma versão de distribuição própria.
 
 Foram removidos o menu **Teleportes**, os testes finais preparados e a opção **Assisted achievement test**, incluindo o código que alterava a memória e ativava automaticamente vida, comprimidos e vidas infinitas. A preferência antiga `achievement_test=on` é ignorada.
 
@@ -23,7 +23,9 @@ A interface inclui PT/EN, ícones, progresso local, avisos de desbloqueio e som 
 
 O **16:9 continua experimental e desligado por defeito**. Algumas salas usam 4:3 e podem existir defeitos de cenário/sprites. Usa 4:3 para a apresentação original. Esta versão não altera o renderer nem as mecânicas do jogo.
 
-No Windows, os dados standalone mantêm-se em `%LOCALAPPDATA%\Paprium PC Local`; no RecompLauncher, na pasta de dados existente.
+No Windows, o arranque direto usa `recompdata` junto a `Paprium.exe`. O RecompLauncher continua a indicar a pasta de dados. Guarda uma cópia de `recompdata` antes de apagar ou substituir a instalação. Não partilhes esta pasta com terceiros.
+
+Se a pasta padrão ainda não tiver um perfil, o launcher move os dados reconhecidos de `%LOCALAPPDATA%\Paprium PC Local`. Na ausência destes dados, procura a versão antiga em `%LOCALAPPDATA%\Paprium PC` e recompila a partir da ROM em vez de usar a DLL antiga. A barra «Atualizar» só aparece durante a migração. Perfis existentes e pastas personalizadas ficam separados. Se a operação for interrompida, abre novamente o launcher para retomar.
 
 ## Linux nativo em desenvolvimento
 

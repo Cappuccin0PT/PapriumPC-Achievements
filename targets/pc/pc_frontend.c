@@ -20,6 +20,8 @@
 #include <wchar.h>
 #include "pc_frontend.h"
 #include "pc_window.h"
+#include "pc_filter.h"
+#include "pc_config.h"
 #include "pc_controls.h"
 #include "pc_audio.h"
 #include "pc_menu.h"
@@ -39,7 +41,7 @@ enum { HIT_PLAY=1, HIT_OPTIONS, HIT_ACHIEVEMENTS, HIT_ABOUT, HIT_EXIT,
        HIT_NET_IP, HIT_NET_PORT, HIT_NET_ADDRESS, HIT_NET_CODE,
        HIT_NET_HOST, HIT_NET_JOIN, HIT_NET_COPY, HIT_NET_CANCEL,
        HIT_NET_REGISTER, HIT_NET_UNREGISTER, HIT_NET_BUFFER, HIT_NET_DISCORD, HIT_NET_NAT,
-       HIT_CATEGORY=100, HIT_SETTING=200 };
+       HIT_CATEGORY=100, HIT_SETTING=200, HIT_MINUS=1000, HIT_PLUS=2000 };
 typedef struct Hit { SDL_Rect r; int id; } Hit;
 typedef struct Text { char value[700]; int size, wrap, w, h; SDL_Texture *texture; } Text;
 static int enabled, active, started, ready, model_ready, lang, page, chosen;
@@ -131,6 +133,7 @@ static void wide(const char *s, wchar_t *out, int n) { MultiByteToWideChar(CP_UT
 static void utf8(const wchar_t *s, char *out, int n) { WideCharToMultiByte(CP_UTF8,0,s,-1,out,n,NULL,NULL); }
 static void path(wchar_t *out, const wchar_t *a, const wchar_t *b) { _snwprintf(out,PATHN-1,L"%ls\\%ls",a,b);out[PATHN-1]=0; }
 static int exists(const wchar_t *s) { DWORD a=GetFileAttributesW(s);return a!=INVALID_FILE_ATTRIBUTES && !(a&FILE_ATTRIBUTE_DIRECTORY); }
+#include "pc_migrate.h"
 static void load_notice_sound(void)
 {
  wchar_t file[PATHN];char name[PATHN*3];SDL_AudioSpec spec;Uint32 bytes;
@@ -235,6 +238,7 @@ static void button(int id,int a,int b,const char *name,int selected,int disabled
  unsigned c=disabled?0x65626bu:WHITE;
  if(selected&&!disabled) {fill(a-20,b+3,7,67,PINK,255);c=WHITE;}
  label(a,b,name,64,c,560);if(!disabled)hit(a-25,b-8,590,83,id);
+ if(id==HIT_ONLINE)label(a+230,b+24,"EXPERIMENTAL",23,disabled?MUTED:PINK,290);
 }
 static void description(size_t n,char *out,size_t cap)
 {
@@ -342,6 +346,43 @@ const char *pc_frontend_translate_ascii(const char *value)
  out[n]=0;return out;
 }
 
+static int selector(int cmd)
+{
+ return cmd==PC_MENU_DO_FILTER||cmd==PC_MENU_DO_SHAPE||cmd==PC_MENU_DO_VOLUME;
+}
+static int step_option(int row,int dir)
+{
+ const char *key;int cmd,arg;unsigned look;
+ if(pc_menu_item_info(option_menu,row,&key,&cmd,&arg,&look)||!selector(cmd)||(look&PC_MENU_GREY))return 0;
+ if(cmd==PC_MENU_DO_FILTER){
+  int gl=!strcmp(pc_window_renderer(),"opengl");
+  arg=pc_window_filter();
+  if(arg>=PC_LOOKS)arg=dir>0?-1:0;
+  do {arg=(arg+dir+PC_LOOKS)%PC_LOOKS;} while(!gl&&pc_filter_needs_gl(arg));
+ }else if(cmd==PC_MENU_DO_VOLUME){
+  int v=pc_audio_volume();
+  arg=dir>0?(v>=100?25:(v/25+1)*25):(v<=25?100:(v-1)/25*25);
+ }else{
+  static const int order[]={PC_SHAPE_ORIGINAL,PC_SHAPE_CORRECTED,PC_SHAPE_4_3,-1,PC_SHAPE_SQUARE};
+  int current=wide_background?-1:pc_window_shape();
+  int n=(int)(sizeof order/sizeof order[0]);
+  for(int j=0;j<n;j++)if(order[j]==current){arg=order[(j+dir+n)%n];break;}
+  if(arg<0){pc_menu_dispatch(PC_MENU_DO_WIDESCREEN,0);return 1;}
+  if(wide_background)pc_frontend_toggle_widescreen();
+ }
+ pc_menu_dispatch(cmd,arg);return 1;
+}
+static void selector_text(int center,int b,const char *value,int size,unsigned ink,int maxw)
+{
+ Text *t=text_image(value,size,0);
+ if(!t->texture||!t->w)return;
+ int width=x(maxw)-x(0);
+ SDL_Rect r={0,0,t->w,t->h};
+ if(r.w>width){r.h=r.h*width/r.w;r.w=width;}
+ r.x=x(center)-r.w/2;r.y=y(b+20)-r.h/2;
+ SDL_SetTextureColorMod(t->texture,(ink>>16)&255,(ink>>8)&255,ink&255);
+ SDL_RenderCopy(owner,t->texture,NULL,&r);
+}
 void pc_frontend_draw(void *renderer,const PcPicture *picture,int w,int h)
 {
  wchar_t file[PATHN];char text[700];SDL_Rect target;
@@ -462,7 +503,7 @@ void pc_frontend_draw(void *renderer,const PcPicture *picture,int w,int h)
    else nat_text=words("UPnP indisponível ou regra não verificada. Podes usar LAN/VPN ou configurar a porta manualmente.","UPnP unavailable or mapping not verified. Use LAN/VPN or configure the port manually.");
   } else if(!net_nat_enabled)nat_text=words("NAT automático desligado: usa o IP da LAN/VPN ou uma porta já configurada.","Automatic NAT off: use the LAN/VPN IP or a port you already configured.");
   label(680,927,nat_text,20,nat.state==PC_NAT_FAILED?0xffa3bf:MUTED,1080);
-  const char *message=net_message[0]?net_message:s==PC_NET_FAILED?pc_net_error():s==PC_NET_LISTENING?words("À espera do amigo. Copia o link ou a mensagem para o Discord.","Waiting for your friend. Copy the link or the Discord message."):s==PC_NET_CONNECTING||s==PC_NET_HANDSHAKE?words("A ligar e verificar os ficheiros...","Connecting and checking files..."):words("LAN/VPN: usa o IP local. Internet: usa o IP público; CGNAT pode exigir VPN.","LAN/VPN: use the local IP. Internet: use the public IP; CGNAT may require a VPN.");
+  const char *message=s==PC_NET_FAILED?pc_net_error():net_message[0]?net_message:s==PC_NET_LISTENING?words("À espera do amigo. Copia o link ou a mensagem para o Discord.","Waiting for your friend. Copy the link or the Discord message."):s==PC_NET_CONNECTING||s==PC_NET_HANDSHAKE?words("A ligar e verificar os ficheiros...","Connecting and checking files..."):words("LAN/VPN: usa o IP local. Internet: usa o IP público; CGNAT pode exigir VPN.","LAN/VPN: use the local IP. Internet: use the public IP; CGNAT may require a VPN.");
   label(680,979,message,20,s==PC_NET_FAILED?0xffa3bf:WHITE,1080);
   if(net_focus>=0)label(680,1033,words("Escrever · Ctrl+V colar · Ctrl+A limpar · Tab mudar campo","Type · Ctrl+V paste · Ctrl+A clear · Tab change field"),16,MUTED,1100);
   if(net_keyboard) {
@@ -475,7 +516,7 @@ void pc_frontend_draw(void *renderer,const PcPicture *picture,int w,int h)
   for(size_t i=0;i<definition_count;i++) {const PcAchievementRecord *r=profile?pc_achievements_find(profile,definitions[i].id):NULL;if(r&&r->unlocked_at)unlocked++;}
   label(675,120,words("Conquistas","Achievements"),58,WHITE,0);
   snprintf(text,sizeof(text),"%u / %u %s",unlocked,(unsigned)definition_count,words("desbloqueadas","unlocked"));label(680,201,text,30,MUTED,0);
-  label(1120,208,words("BETA 8.2 · Conquistas locais e RecompLauncher","BETA 8.2 · Local and RecompLauncher achievements"),22,PINK,680);
+  label(1120,208,words("BETA 9 · Conquistas locais e RecompLauncher","BETA 9 · Local and RecompLauncher achievements"),22,PINK,680);
   fill(680,251,1110,4,0x413b46,255);if(definition_count)fill(680,251,(int)(1110*unlocked/definition_count),4,PINK,255);
   for(int slot=0;slot<6;slot++) {
    size_t n=(size_t)ach_page*6+slot;if(n>=definition_count)break;
@@ -507,7 +548,25 @@ void pc_frontend_draw(void *renderer,const PcPicture *picture,int w,int h)
   for(int i=option_scroll;i<count&&shown<10;i++,shown++) {
    const char *key;int command,arg;unsigned look;int b=278+shown*64;
    pc_menu_item_info(option_menu,i,&key,&command,&arg,&look);
-   if(hover==HIT_SETTING+i||(option_column&&i==option_cursor))fill(970,b-6,825,59,0x2d2330,210);
+   int focused=hover==HIT_SETTING+i||hover==HIT_MINUS+i||hover==HIT_PLUS+i||(option_column&&i==option_cursor);
+   if(focused)fill(970,b-6,825,59,0x2d2330,210);
+   if(selector(command)){
+    const char *name=command==PC_MENU_DO_VOLUME?"Volume":command==PC_MENU_DO_FILTER?words("Filtro","Filter"):words("Proporção","Aspect ratio");
+    const char *raw=pc_menu_item_label(option_menu,i);
+    const char *value=command==PC_MENU_DO_SHAPE&&wide_background?"16:9":pc_frontend_translate(raw);
+    label(1020,b,name,26,WHITE,0);
+    fill(1210,b-2,575,46,0x09080d,210);
+    fill(1290,b-2,415,46,focused?0x492038:0x28232c,235);
+    if(focused)fill(1290,b+42,415,2,PINK,255);
+    selector_text(1497,b,value,25,WHITE,395);
+    selector_text(1250,b,"‹",38,hover==HIT_MINUS+i?WHITE:PINK,45);
+    selector_text(1750,b,"›",38,hover==HIT_PLUS+i?WHITE:PINK,45);
+    if(!(look&PC_MENU_GREY)){
+     hit(1210,b-7,80,60,HIT_MINUS+i);hit(1705,b-7,90,60,HIT_PLUS+i);
+     hit(970,b-7,825,60,HIT_SETTING+i);
+    }
+    continue;
+   }
    if(look&PC_MENU_TICK)label(980,b,"✓",27,PINK,0);
    label(1020,b,pc_frontend_translate(pc_menu_item_label(option_menu,i)),26,look&PC_MENU_GREY?0x68636e:WHITE,720);
    if(look&PC_MENU_OPENS)label(1770,b,"›",28,PINK,0);
@@ -518,7 +577,7 @@ void pc_frontend_draw(void *renderer,const PcPicture *picture,int w,int h)
  }
  if(page==ABOUT) {
   label(675,135,words("Sobre este projeto","About this project"),58,WHITE,0);
-  label(680,220,words("BETA 8.2 · Conquistas locais e RecompLauncher","BETA 8.2 · Local and RecompLauncher achievements"),24,PINK,1100);
+  label(680,220,words("BETA 9 · Conquistas locais e RecompLauncher","BETA 9 · Local and RecompLauncher achievements"),24,PINK,1100);
   label(680,270,"Made by Marsupial Solutions LLC:",35,WHITE,1000);
   label(680,332,"bJam, Freya, Isa, Spec and Koalakoa.",34,WHITE,1000);
   label(680,438,"Copyright (C) 2026 Marsupial Solutions LLC.",28,MUTED,1050);
@@ -534,6 +593,18 @@ void pc_frontend_draw(void *renderer,const PcPicture *picture,int w,int h)
 
 static void show_home(void) {page=HOME;depth=0;option_scroll=0;}
 static void choose_file(void);
+static int online_available(int id)
+{
+ int state=pc_net_state(),busy=state>=PC_NET_LISTENING&&state<=PC_NET_PLAYING;
+ switch(id){
+ case HIT_NET_PORT:case HIT_NET_ADDRESS:case HIT_NET_CODE:
+ case HIT_NET_BUFFER:case HIT_NET_NAT:return !busy;
+ case HIT_NET_HOST:case HIT_NET_JOIN:return !busy&&!started;
+ case HIT_NET_COPY:case HIT_NET_DISCORD:return busy&&!pc_net_role();
+ case HIT_NET_CANCEL:return busy;
+ default:return 1;
+ }
+}
 static void activate(int id)
 {
  if(id==HIT_PT||id==HIT_EN) {lang=id==HIT_EN;save_preferences();return;}
@@ -543,6 +614,7 @@ static void activate(int id)
  if(id==HIT_ACHIEVEMENTS) {page=ACHIEVEMENTS;ach_page=0;return;}
  if(id==HIT_ABOUT) {page=ABOUT;return;}
  if(id==HIT_ONLINE&&model_ready) {page=ONLINE;net_focus=-1;SDL_StartTextInput();return;}
+ if(id>=HIT_NET_IP&&id<=HIT_NET_NAT&&!online_available(id))return;
  if(id>=HIT_NET_IP&&id<=HIT_NET_CODE) {net_focus=id-HIT_NET_IP;net_cursor=net_focus;return;}
  if(id>=HIT_NET_HOST&&id<=HIT_NET_NAT) {
   int s=pc_net_state(),busy=s>=PC_NET_LISTENING&&s<=PC_NET_PLAYING;
@@ -580,9 +652,14 @@ static void activate(int id)
  if(id==HIT_BACK) {if(page==OPTIONS&&depth) {option_menu=stack[--depth];option_scroll=0;}else show_home();return;}
  if(id==HIT_PREV) {if(page==ACHIEVEMENTS&&ach_page)ach_page--;else if(page==OPTIONS&&option_scroll>=10)option_scroll-=10;return;}
  if(id==HIT_NEXT) {if(page==ACHIEVEMENTS&&(size_t)(ach_page+1)*6<definition_count)ach_page++;else if(page==OPTIONS&&option_scroll+10<pc_menu_items(option_menu))option_scroll+=10;return;}
+ if(id>=HIT_MINUS){
+  option_cursor=id-(id>=HIT_PLUS?HIT_PLUS:HIT_MINUS);option_column=1;
+  step_option(option_cursor,id>=HIT_PLUS?1:-1);return;
+ }
  if(id>=HIT_SETTING) {
   int n=id-HIT_SETTING;const char *key;int command,arg;unsigned look;
   if(pc_menu_item_info(option_menu,n,&key,&command,&arg,&look)||look&PC_MENU_GREY)return;
+  if(selector(command)){option_cursor=n;option_column=1;step_option(n,1);return;}
   if(look&PC_MENU_OPENS) {if(depth<16)stack[depth++]=option_menu;option_menu=arg;option_scroll=option_cursor=0;option_column=1;return;}
   if(command==PC_MENU_DO_ACHIEVEMENTS) {page=ACHIEVEMENTS;return;}
   if(command==PC_MENU_DO_ABOUT) {page=ABOUT;return;}
@@ -614,10 +691,11 @@ int pc_frontend_event(const void *event,int menu_key)
   if(page==ONLINE) {
    net_keyboard=1;
    static const int ids[]={HIT_NET_IP,HIT_NET_PORT,HIT_NET_ADDRESS,HIT_NET_CODE,HIT_NET_HOST,HIT_NET_JOIN,HIT_NET_COPY,HIT_NET_DISCORD,HIT_NET_CANCEL,HIT_NET_REGISTER,HIT_NET_UNREGISTER,HIT_NET_BUFFER,HIT_NET_NAT};
-   int busy=pc_net_state()>=PC_NET_LISTENING&&pc_net_state()<=PC_NET_PLAYING;
    if(k==SDL_SCANCODE_TAB||k==SDL_SCANCODE_UP||k==SDL_SCANCODE_DOWN) {
     int step=k==SDL_SCANCODE_UP||(k==SDL_SCANCODE_TAB&&(e->key.keysym.mod&KMOD_SHIFT))?-1:1;
-    net_cursor=(net_cursor+step+13)%13;net_focus=net_cursor<4&&(!busy||net_cursor==0)?net_cursor:-1;
+    int total=(int)(sizeof ids/sizeof ids[0]);
+    do {net_cursor=(net_cursor+step+total)%total;} while(!online_available(ids[net_cursor]));
+    net_focus=net_cursor<4?net_cursor:-1;
    } else if(k==SDL_SCANCODE_RETURN||k==SDL_SCANCODE_KP_ENTER) {
     activate(net_cursor<4?(net_cursor<2?HIT_NET_HOST:HIT_NET_JOIN):ids[net_cursor]);
    } else if(net_focus>=0) {
@@ -628,7 +706,16 @@ int pc_frontend_event(const void *event,int menu_key)
     else if(k==SDL_SCANCODE_A&&(e->key.keysym.mod&KMOD_CTRL))field[0]=0;
     else if(k==SDL_SCANCODE_V&&(e->key.keysym.mod&KMOD_CTRL)) {
      char *clip=SDL_GetClipboardText();
-     if(clip) {for(char *p=clip;*p&&n+1<cap;p++)if((unsigned char)*p>=33&&(unsigned char)*p<127)field[n++]=*p;field[n]=0;SDL_free(clip);}
+     if(clip) {
+      char *p=clip;
+      while(*p&&((unsigned char)*p<=32||*p=='`'))p++;
+      size_t len=strlen(p);
+      while(len&&((unsigned char)p[len-1]<=32||p[len-1]=='`'))len--;
+      if(len&&len<cap&&!memchr(p,'\n',len)&&!memchr(p,'\r',len)){
+       memcpy(field,p,len);field[len]=0;net_message[0]=0;
+      }else snprintf(net_message,sizeof(net_message),"%s",words("Cola apenas o link ou o valor do campo.","Paste only the link or field value."));
+      SDL_free(clip);
+     }
     }
    }
    return 1;
@@ -640,7 +727,9 @@ int pc_frontend_event(const void *event,int menu_key)
    if(k==SDL_SCANCODE_DOWN)chosen=(chosen+1)%count;
    if(k==SDL_SCANCODE_RETURN||k==SDL_SCANCODE_KP_ENTER||k==SDL_SCANCODE_SPACE) {static const int ids[]={HIT_PLAY,HIT_OPTIONS,HIT_ACHIEVEMENTS,HIT_ABOUT,HIT_ONLINE,HIT_EXIT};activate(ids[chosen]);}
   } else if(page==OPTIONS) {
-   if(k==SDL_SCANCODE_LEFT)option_column=0;
+   if(k==SDL_SCANCODE_TAB)option_column=!option_column;
+   else if(option_column&&(k==SDL_SCANCODE_LEFT||k==SDL_SCANCODE_RIGHT)&&step_option(option_cursor,k==SDL_SCANCODE_LEFT?-1:1))return 1;
+   else if(k==SDL_SCANCODE_LEFT)option_column=0;
    else if(k==SDL_SCANCODE_RIGHT)option_column=1;
    else if(k==SDL_SCANCODE_RETURN||k==SDL_SCANCODE_KP_ENTER||k==SDL_SCANCODE_SPACE) {
     if(!option_column)option_column=1;else activate(HIT_SETTING+option_cursor);
@@ -774,8 +863,9 @@ int pc_frontend_bootstrap(int *argc,char ***argv)
  if(data_arg) {
   wide(data_arg,given,PATHN);DWORD length=GetFullPathNameW(given,PATHN,data_folder,NULL);
   if(!length||length>=PATHN) {fprintf(stderr,"Cannot resolve the data folder path.\n");return 2;}
- } else {GetEnvironmentVariableW(L"LOCALAPPDATA",base,PATHN);path(data_folder,base,L"Paprium PC Local");}
- CreateDirectoryW(data_folder,NULL);
+ } else path(data_folder,program,L"recompdata");
+ path(base,program,L"recompdata");
+ if(!portable_setup(base,prepare_only,hidden))return 2;
  path(cache_folder,data_folder,L"cache");CreateDirectoryW(cache_folder,NULL);path(work_folder,cache_folder,L"Paprium PC");
  path(rom_file,work_folder,L"paprium.bin");path(dll_file,work_folder,L"pc_game.dll");path(config_file,data_folder,L"paprium_pc.cfg");
  path(achievement_file,data_folder,L"conquistas.dat");path(ui_file,data_folder,L"frontend_ui.cfg");
@@ -801,7 +891,7 @@ int pc_frontend_bootstrap(int *argc,char ***argv)
    return 2;
   }
   FILE *done=_wfopen(marker,L"wb");if(!done)return 2;
-  int written=fputs("PapriumPC-Achievements BETA 8.2\n",done)>=0;
+  int written=fputs("PapriumPC-Achievements BETA 9\n",done)>=0;
   if(fclose(done)||!written) {DeleteFileW(marker);return 2;}
   int unchanged=recorded&&GetFileAttributesExW(record,GetFileExInfoStandard,&after)&&
    before.nFileSizeHigh==after.nFileSizeHigh&&before.nFileSizeLow==after.nFileSizeLow&&
@@ -830,6 +920,7 @@ int pc_frontend_bootstrap(int *argc,char ***argv)
  if(direct_play) {started=1;active=0;}
  if(ready&&!preview)goto prepared;
  if(auto_select) {wide(auto_select,given,PATHN);start_prepare(given);}
+ else if(!preview&&!ready&&exists(rom_file))start_prepare(NULL);
  unsigned ticks=0;
  for(;;) {
   SDL_Event e;

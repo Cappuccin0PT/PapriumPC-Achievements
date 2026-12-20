@@ -152,6 +152,8 @@ static int try_renderer(const char *name, const PcWindowOptions *o, int w, int h
             return -1;
         }
     }
+    if (!strcmp(name, "vulkan"))
+        flags |= SDL_WINDOW_VULKAN;
     window = SDL_CreateWindow("Paprium", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, w, h, flags);
     if (!window) {
         snprintf(why, why_size, "no window: %s", SDL_GetError());

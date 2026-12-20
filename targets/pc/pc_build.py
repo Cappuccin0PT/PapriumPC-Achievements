@@ -403,6 +403,14 @@ def build_player_program(tree, out_dir, sdl_dir, rom_sha256, image_check, sound_
     exe = os.path.join(out_dir, exe_name)
     link_shipped(objects, exe, [exe_def, '-mwindows', '-Wl,-Map,' + exe + '.map'] + sdl_link_args(sdl_dir) + ['-lwinmm'])
     shutil.copy2(sdl_dll(sdl_dir), os.path.join(out_dir, 'SDL2.dll'))
+    # SDL2-compat uses the SDL3 renderer backends, including Vulkan.
+    sdl3 = os.path.join(os.path.dirname(sdl_dll(sdl_dir)), 'SDL3.dll')
+    if os.path.isfile(sdl3):
+        shutil.copy2(sdl3, os.path.join(out_dir, 'SDL3.dll'))
+        # MSYS2 UCRT64's SDL3 imports libiconv even on a clean Windows install.
+        iconv = os.path.join(os.path.dirname(sdl3), 'libiconv-2.dll')
+        if os.path.isfile(iconv):
+            shutil.copy2(iconv, os.path.join(out_dir, 'libiconv-2.dll'))
     return exe
 
 
