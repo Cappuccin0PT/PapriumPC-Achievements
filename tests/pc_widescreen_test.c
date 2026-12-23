@@ -60,9 +60,60 @@ int main(void)
  /* Reframing never samples the poisoned background beyond the old viewport. */
  for(unsigned y=0;y<64;y++)for(unsigned x=0;x<64;x++)map.background[y*64+x]=x<40?1:2;
  for(unsigned x=0;x<40;x++)map.background[x]=2; /* cropped top border */
+ frame.start.regs[11]=3; /* line-scrolled planes still need reframing */
  assert((pr_plane_world(&frame.start,&map,0,425,1,0)&15u)==1);
+ frame.start.regs[11]=0;
+ /* A live animated background wins over stale source data. */
+ frame.start.vram[0xe001]=2;
+ assert((pr_plane_world(&frame.start,&map,0,53,1,53)&15u)==3);
+ frame.start.vram[0xe07f]=1;
+ assert((pr_plane_world(&frame.start,&map,0,52,1,53)&15u)==1);
+ frame.start.vram[0xe07f]=0;
+ frame.start.vram[0xe001]=0;
+ /* Half-ring ambiguity must not map the left extension to negative X. */
+ map.camera_x=64;frame.start.vram[0xf400]=0xfe;frame.start.vram[0xf401]=0xc0;
+ assert((pr_plane_world(&frame.start,&map,100,0,0,53)&15u)==1);
+ map.camera_x=0;frame.start.vram[0xf400]=frame.start.vram[0xf401]=0;
  map.foreground[20*64+12]=2; /* a RAM edit not yet transferred to the VDP */
  assert((pr_plane_world(&frame.start,&map,100,160,0,0)&15u)==1);
+ /* At a sub-tile camera offset the live tile must continue across both seams. */
+ frame.start.vram[0xf400]=3;frame.start.vram[0xf401]=255;
+ map.camera_x=1;
+ map.world[40*64+12]=2;
+ assert((pr_plane_world(&frame.start,&map,100,320,0,0)&15u)==1);
+ assert((pr_plane_world(&frame.start,&map,100,327,0,0)&15u)==1);
+ map.world[40*64+12]=1;
+ map.camera_x=9;frame.start.vram[0xf401]=247;
+ map.world[64+12]=2;
+ assert((pr_plane_world(&frame.start,&map,100,8,0,9)&15u)==1);
+ map.world[64+12]=1;
+ map.camera_x=0;frame.start.vram[0xf400]=frame.start.vram[0xf401]=0;
+ /* Output line zero samples backdrop line 27, including its row scroll. */
+ frame.start.regs[11]=3;frame.start.vram[0xf403]=8;
+ assert((pr_plane_world(&frame.start,&map,0,0,1,0)&15u)==1);
+ frame.start.vram[0xf403]=0;frame.start.regs[11]=0;
+ /* The panorama only has a 64 by 64 backdrop. */
+ frame.start.regs[16]=3;pr_render(&frame,&opt,&wide);assert(!wide.wide_background);
+ frame.start.regs[16]=0x31;pr_render(&frame,&opt,&wide);assert(!wide.wide_background);
+ frame.start.regs[16]=1;
+ /* Intercom-style empty border: crop 32 pixels, keep interior openings. */
+ int edge;
+ map.camera_x=64;
+ for(int i=0;i<4*64;i++)map.world[i]=0x4000;
+ assert(pr_world_layout(&frame.start,&map,&edge)&&edge==32);
+ for(int i=4*64;i<12*64;i++)map.world[i]=0x4000;
+ map.camera_x=132;
+ assert(pr_world_layout(&frame.start,&map,&edge)&&edge==36);
+ map.camera_x=64;
+ for(int i=4*64;i<12*64;i++)map.world[i]=1;
+ map.world[0]=1;
+ assert(pr_world_layout(&frame.start,&map,&edge)&&edge==53);
+ for(int i=0;i<4*64;i++)map.world[i]=1;
+ map.camera_x=192;
+ for(int i=68*64;i<72*64;i++)map.world[i]=0x4000;
+ assert(pr_world_layout(&frame.start,&map,&edge)&&edge==74);
+ for(int i=68*64;i<72*64;i++)map.world[i]=1;
+ map.camera_x=0;
  /* A room illustrated for 320px must fall back, not reveal its black mask. */
  memset(frame.start.vram+96,0x44,32);
  for(unsigned x=40;x<256;x++)for(unsigned y=0;y<64;y++)map.world[x*64+y]=3;

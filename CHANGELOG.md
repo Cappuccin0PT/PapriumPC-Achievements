@@ -1,5 +1,10 @@
 # Changelog
 
+## BETA 9.1 - Windows
+
+- Create a session or paste a link or Discord invitation, then confirm before joining. Manual network controls remain under Advanced settings. Online play is experimental.
+- Improved widescreen scenery at room edges, camera transitions and scrolling backgrounds. The experimental 16:9 notice stays in the options menu and no longer covers gameplay.
+
 ## BETA 9 - Windows
 
 - Experimental online play. Keyboard navigation skips unavailable actions. Paste replaces the selected field and accepts Discord-formatted links. Connection errors take priority over stale status messages.

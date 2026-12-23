@@ -413,6 +413,12 @@ void pr_render_kept(const PcFrame *frame, const PrOptions *options, PrMemory *me
         if (want_layer)
             memcpy(out->sprite_layer[line], sprite_now, width);
 
+        /* Register writes can change the video mode during a frame.
+           Discard the whole panorama if a line cannot use its source maps. */
+        if(out->wide_background && (!h40 || (c.state.regs[11]&4u) ||
+           c.state.regs[17] || c.state.regs[18] ||
+           (c.state.regs[16]&3u)==3u || (c.state.regs[16]&0x30u)==0x30u))
+            out->wide_background=0;
         if(out->wide_background) {
             for(unsigned wx=0;wx<PC_WIDE_W;wx++){
                 uint8_t a=0,b=0,sprite=wide_sprite[wx];

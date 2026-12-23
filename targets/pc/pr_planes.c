@@ -54,10 +54,34 @@ static int guard_column(const PcVdpState *s,const PrWideMap *map,int column)
        transparent foreground column is not an art boundary. */
     return s->cram[((entry>>13)&3u)*16+nibble]==0;
 }
+/* Some rooms start with empty foreground columns. Only trim a continuous
+   border of blank tile zero, never an isolated opening inside the room. */
+static int empty_edge(const PrWideMap *map,int col)
+{
+    unsigned top=(unsigned)map->camera_y>>3;
+    for(unsigned row=0;row<29;row++)
+        if(map->world[col*64+((top+row)&63u)]&2047u)return 0;
+    return 1;
+}
 int pr_world_layout(const PcVdpState *s,const PrWideMap *map,int *shift)
 {
     int left=map->scene_left,right=map->scene_right,first=map->camera_x/8,last=(map->camera_x+319)/8;
-    if(first<0 || last>=256)return 0;
+    if(left<0 || right>2048 || map->camera_x<left || map->camera_x+320>right)return 0;
+    unsigned i=0;
+    while(i<32 && !s->vram[i])i++;
+    if(i==32){
+        int lo=left/8,hi=(right+7)/8;
+        {
+            int col=lo;
+            while(col<first && empty_edge(map,col))col++;
+            if(col-lo>=2 && !empty_edge(map,col))left=col*8;
+        }
+        {
+            int col=hi;
+            while(col>last+1 && empty_edge(map,col-1))col--;
+            if(hi-col>=2 && !empty_edge(map,col-1))right=col*8;
+        }
+    }
     for(int col=first-1;col>=left/8;col--)if(guard_column(s,map,col)){left=(col+1)*8;break;}
     for(int col=last+1;col<(right+7)/8;col++)if(guard_column(s,map,col)){right=col*8;break;}
     if(right-left<(int)PC_WIDE_W)return 0;
@@ -71,7 +95,23 @@ uint8_t pr_plane_world(const PcVdpState *s,const PrWideMap *map,int line,int x,i
 {
     unsigned base=plane?((s->regs[4]&7u)<<13):((s->regs[2]&0x38u)<<10);
     int foreground=base==map->foreground_base;
-    int scroll=(int)pr_h_scroll(s,line,plane);
+    /* A full-width, uniformly scrolling hardware plane already contains
+       enough pixels for the panorama. Keep its live animation and scale.
+       Wrap continuously like the original, including when the view
+       straddles the last and first columns during a camera pan. */
+    if(!foreground && (s->regs[16]&3u)==1 && !(s->regs[11]&7u)){
+        unsigned px=((unsigned)(x-shift)-pr_h_scroll(s,line,plane))&511u;
+        unsigned py=(unsigned)line+s->vsram[plane];
+        unsigned rows=plane_cells[(s->regs[16]>>4)&3u];
+        unsigned addr=base+(((py>>3)&(rows-1))*64+(px>>3))*2;
+        uint8_t pixels[8];
+        draw_tile(pixels,s->vram,pr_word(s->vram,addr),py&7u);
+        return pixels[px&7u];
+    }
+    /* A line-scrolled backdrop must sample its scroll and tile on the same
+       source row, including when the upper and lower borders are cropped. */
+    int source_line=foreground?line:(line*320+112*((int)PC_WIDE_W-320))/(int)PC_WIDE_W;
+    int scroll=(int)pr_h_scroll(s,source_line,plane);
     int source;
     if(foreground) source=x-shift-scroll;
     else {
@@ -82,8 +122,7 @@ uint8_t pr_plane_world(const PcVdpState *s,const PrWideMap *map,int line,int x,i
         source=x*320/(int)PC_WIDE_W-scroll;
     }
     unsigned sx=(unsigned)source;
-    unsigned sy=(unsigned)line+s->vsram[plane];
-    if(!foreground)sy=(unsigned)((line*320+(224*((int)PC_WIDE_W-320)/2))/(int)PC_WIDE_W)+s->vsram[plane];
+    unsigned sy=(unsigned)source_line+s->vsram[plane];
     unsigned w=plane_cells[s->regs[16]&3u],h=plane_cells[(s->regs[16]>>4)&3u];
     if(foreground) {
         /* H/V scroll keep only the hardware ring's coordinate bits. Restore
@@ -99,17 +138,28 @@ uint8_t pr_plane_world(const PcVdpState *s,const PrWideMap *map,int line,int x,i
         int game_x=x-shift;
         int vx=(-scroll)&511;
         int camera_delta=(vx-(map->camera_x&511)+256)&511;camera_delta-=256;
-        int world_x=map->camera_x+camera_delta+game_x;
+        /* Deep Storage can place the hardware view half a ring away from
+           the camera. Pick the valid copy before adding the side margin. */
+        int origin=map->camera_x+camera_delta;
+        if(origin<0)origin+=512;
+        if(origin>2048-320)origin-=512;
+        int world_x=origin+game_x;
         /* Visible cells can include dynamic doors or other live map edits.
            Only the original viewport's source cache is known to be current;
            beyond it use the complete cartridge map, not stale ring columns. */
-        if(game_x>=0 && game_x<320) {
+        /* Use one entry for the whole tile, even when only one pixel of
+           a moving door or animated edge is in the hardware viewport. */
+        int tile_start=game_x-(int)(sx&7u);
+        if(tile_start<320 && tile_start+8>0) {
             unsigned hardware_y=(unsigned)line+s->vsram[plane];
             entry=pr_word(s->vram,base+(((hardware_y>>3)&(h-1u))*w+cx)*2u);
         }
         else if(world_x>=0 && world_x<2048)entry=map->world[((unsigned)world_x>>3)*64u+cy];
         else entry=0;
-    } else entry=map->background[cy*64u+cx];
+    } else {
+        if(cx>=64 || cy>=64)return 0;
+        entry=map->background[cy*64u+cx];
+    }
     uint8_t pixels[8];draw_tile(pixels,s->vram,entry,sy&7u);
     return pixels[sx&7u];
 }

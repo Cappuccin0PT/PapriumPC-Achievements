@@ -1,4 +1,4 @@
-# BETA 9: experimental direct online multiplayer
+# BETA 9.1: experimental direct online multiplayer
 
 Online multiplayer is experimental. A complete
 Internet campaign has not been validated. Online play is not implemented in the
@@ -10,14 +10,8 @@ native Linux prototype; Linux online work is deferred.
    Each player supplies their own supported ROM. Both need the same runtime,
    ROM and generated game DLL; mismatches are refused before play.
 2. Before starting an offline game, select **Online** on the launcher.
-3. Host: leave **Automatic NAT (UPnP): On** for Internet hosting, check the
-   **TCP port** (default **27888**), then select **Create session**. Wait for the
-   verified-mapping status and automatic public IPv4. Use **Copy link** or
-   **Discord invitation** and share it with your friend. For LAN/VPN, switch
-   automatic NAT off and use your LAN/VPN IPv4 instead.
-4. Guest: paste the entire invitation in **Join using IPv4:port or a full invitation**,
-   then select **Join session**. Alternatively enter `IPv4:port` and paste the
-   host's 32-character **Session code** separately.
+3. Choose **Create session**. Once ready, use **Copy invitation** or **Copy for Discord** and share the invitation privately.
+4. Your friend chooses **Paste invitation** (Ctrl+V also works), then **Join session**. The full Discord message works too. **Advanced settings** contains manual IPv4, TCP port (default 27888), session code, buffer, Windows links and UPnP.
 5. After compatibility checks, both games restart together in the same windows.
    The host controls player 1, the guest player 2. **Both use their own local
    Player 1 keyboard/controller bindings**; the guest does not need a second pad.
@@ -70,11 +64,11 @@ enter the reachable public IPv4 and forward the chosen TCP port to the host PC.
 The guest does not need to forward a port. No relay/public-room service is
 included. Numeric IPv4 only; hostnames and IPv6 are not supported in this preview.
 
-**Discord invitation** copies a PT/EN message containing the actual connection
+**Copy for Discord** copies a PT/EN message containing the actual connection
 URL and quick instructions. Paste it into a private Discord message yourself;
 the launcher does not send messages or access Discord accounts. Discord may not
 make custom URI schemes clickable, so the copied message explains how to paste
-the link into Paprium's Online screen. Both players need the same BETA 9 build
+the link into Paprium's Online screen. Both players need the same BETA 9.1 build
 and their own ROM. This is separate from native Discord game invites/Rich Presence.
 
 The host chooses an input buffer from 2 to 12 frames before creating the session
@@ -112,11 +106,8 @@ Exchange invitations privately with the friend you intend to play with.
 1. Nos dois PCs, extrai a pasta completa, abre `Paprium.exe` e prepara a tua ROM.
    Usa exatamente a mesma build nos dois lados.
 2. Antes de carregar em Jogar, abre **Online**.
-3. Quem cria: deixa **NAT automático (UPnP): Ligado**, confirma a porta TCP
-   (27888 por defeito) e carrega em **Criar sessão**. Aguarda a regra verificada
-   e o preenchimento do IP público. Usa **Copiar link** ou **Convite Discord**.
-4. Quem entra: cola o convite completo no campo de entrada e carrega em
-   **Entrar na sessão**. Também podes escrever `IP:porta` e colar o código à parte.
+3. Escolhe **Criar sessão**. Aguarda a preparação do convite e usa **Copiar convite** ou **Copiar para Discord**. Partilha o convite em privado.
+4. O outro jogador escolhe **Colar convite** ou usa Ctrl+V e confirma em **Entrar na sessão**. Pode colar a mensagem completa do Discord. Em **Opções avançadas** ficam o IPv4, a porta TCP (27888 por defeito), o código da sessão, a margem, os links do Windows e o UPnP.
 5. O jogo reinicia nos dois PCs: anfitrião = jogador 1; convidado = jogador 2.
    Ambos usam os seus comandos locais do **Jogador 1**. Usa Start/Enter para
    entrar no co-op através do próprio jogo.
@@ -136,13 +127,12 @@ Com CGNAT ou outro NAT a montante poderá ser necessária uma VPN ou configuraç
 manual. Permite o jogo no firewall se o Windows pedir. A ligação entre duas
 casas ainda precisa de teste real.
 
-**Convite Discord** copia uma mensagem pronta, na língua selecionada, com o link
+**Copiar para Discord** copia uma mensagem pronta, na língua selecionada, com o link
 e instruções. Cola-a tu numa mensagem privada; o launcher não envia mensagens
 em teu nome. O amigo pode colar o link no jogo mesmo que não seja clicável no Discord.
 
 Os saves online são separados e as conquistas ficam desativadas no online
-desta experiência. O offline mantém o seu funcionamento. A BETA 8.0 publicada,
-a ROM original e o progresso normal não são substituídos por esta prévia.
+desta experiência. O offline mantém o seu funcionamento. Faz uma cópia de segurança de `recompdata` antes de atualizar.
 
 ## Developer validation
 

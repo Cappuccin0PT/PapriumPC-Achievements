@@ -117,8 +117,8 @@ int pc_net_make_invite(const char *ip,int discord,int portuguese,char *out,size_
     if(n<0||n>=(int)sizeof(endpoint)||!pc_net_parse(endpoint,key,&address))return 0;
     snprintf(url,sizeof(url),"connectpapi://%s:%u?code=%s",address.ip,address.port,address.code);
     if(!discord)n=snprintf(out,capacity,"%s",url);
-    else if(portuguese)n=snprintf(out,capacity,"Vamos jogar Paprium? (BETA 9 - Online experimental)\n\n`%s`\n\nAbre Paprium > Online, cola o convite e escolhe Entrar na sessão.\nAmbos precisam da BETA 9 e da sua própria ROM suportada.",url);
-    else n=snprintf(out,capacity,"Join me in Paprium! (BETA 9 - Online experimental)\n\n`%s`\n\nOpen Paprium > Online, paste the invitation and choose Join session.\nBoth players need BETA 9 and their own supported ROM.",url);
+    else if(portuguese)n=snprintf(out,capacity,"Vamos jogar Paprium? (BETA 9.1 - Online experimental)\n\n`%s`\n\nAbre Paprium > Online, cola o convite e escolhe Entrar na sessão.\nAmbos precisam da BETA 9.1 e da sua própria ROM suportada.",url);
+    else n=snprintf(out,capacity,"Join me in Paprium! (BETA 9.1 - Online experimental)\n\n`%s`\n\nOpen Paprium > Online, paste the invitation and choose Join session.\nBoth players need BETA 9.1 and their own supported ROM.",url);
     if(n<0||(size_t)n>=capacity) {out[0]=0;return 0;}
     return 1;
 }
