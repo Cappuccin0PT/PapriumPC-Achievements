@@ -754,8 +754,8 @@ void pc_window_present(const PcPicture *p)
     {
         SDL_Rect game;
         int top = strip(out_h);
-        if (look == PC_LOOK_OFF) place(p->width, out_w, out_h - top, &game);
-        else fill_place(p->width, out_w, out_h - top, &game);
+        if (look == PC_LOOK_OFF) place(view_width(p), out_w, out_h - top, &game);
+        else fill_place(view_width(p), out_w, out_h - top, &game);
         pc_frontend_draw_sides(renderer, out_w, out_h, game.x, game.w, top);
     }
     if (!pc_frontend_enabled() || pc_menu_page_open()) draw_menu(out_w, out_h);

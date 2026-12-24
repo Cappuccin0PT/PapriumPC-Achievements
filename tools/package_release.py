@@ -10,7 +10,7 @@ from pathlib import Path
 import argparse,hashlib,json,re,shutil,struct,subprocess,sys,zipfile
 p=argparse.ArgumentParser(description=__doc__)
 for arg in ['build','original','firmware','sdl','out']:p.add_argument('--'+arg,required=True,type=Path)
-p.add_argument('--menu-media',type=Path,help='Approved logo.png, background.jpg and up to 900 contiguous silent preview JPEG frames')
+p.add_argument('--menu-media',type=Path,help='Approved logo.png, background.jpg, optional side-overlay.png and up to 900 contiguous silent preview JPEG frames')
 p.add_argument('--icon',type=Path,help='Original .ico used to build Paprium.exe; included as a branding build input in source.zip')
 p.add_argument('--label',help='Archive label, for example BETA-8.1-ONLINE-PREVIEW')
 p.add_argument('--include-untracked',action='store_true',help='Local previews: include non-ignored new source files as well as tracked files')
@@ -43,12 +43,17 @@ if a.menu_media:
     assert 1<=len(preview)<=900,'Expected 1..900 contiguous preview frames'
     assert [f.name for f in preview]==[f'frame_{i:04d}.jpg' for i in range(1,len(preview)+1)],'Preview frame numbering has gaps'
     selected=['logo.png','background.jpg',*[f'demo/{f.name}' for f in preview]]
+    if (a.menu_media/'side-overlay.png').is_file():
+        selected.append('side-overlay.png')
     for name in selected:
         source=a.menu_media/name
         assert source.is_file(),('Missing menu media',name)
         target=dest/'ui'/name;target.parent.mkdir(parents=True,exist_ok=True)
         shutil.copy2(source,target)
     media_note='Approved Paprium logo, background and silent gameplay preview are included.\nTheir rights remain with their respective owners, including WaterMelon.\nThese media are not relicensed under GPL or the CC0 badge dedication.\nNo sprite portrait pack, side artwork or Xbox notification audio is included.'
+    if 'side-overlay.png' in selected:
+        media_note=media_note.replace('No sprite portrait pack, side artwork or Xbox notification audio is included.',
+                                     'Optional side artwork included. No sprite portrait pack or Xbox notification audio is included.')
 write(dest/'ui/README.txt','Original symbolic badge geometry: CC0-1.0.\n'+media_note+'\n')
 vendor=root/'third_party/recomp-achievements'
 for src,name in [(vendor/'LICENSE','RECOMP_ACHIEVEMENTS_LICENSE.txt'),(vendor/'sdk/third_party/rcheevos/LICENSE','RCHEEVOS_LICENSE.txt'),(vendor/'sdk/third_party/cjson/LICENSE','CJSON_LICENSE.txt')]:shutil.copy2(src,dest/'licences'/name)

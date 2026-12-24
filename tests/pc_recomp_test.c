@@ -56,7 +56,7 @@ int main(int argc,char **argv)
     if(!strcmp(argv[2],"pipe")) {
         assert(WaitForSingleObject(finished,5000)==WAIT_OBJECT_0);
         assert(strstr(received,"\"game\":\"papriumpc-achievements\""));
-    assert(strstr(received,"\"version\":\"0.9.1-beta\""));
+    assert(strstr(received,"\"version\":\"0.9.1-beta.1\""));
         assert(strstr(received,"\"t\":\"save_loaded\""));
         assert(occurrences(received,"\"name\":\"boss_01\"")==2);
         assert(occurrences(received,"\"earlier\":true")==1);

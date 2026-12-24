@@ -22,7 +22,7 @@ ui/
   icons/unlocked/<id>.png       unlocked icons, same stable IDs
 ```
 
-The side-art renderer samples only `[0,0,239,1080]` and `[1677,0,243,1080]` from the reference.
+The Windows packager includes side-overlay.png when present in the supplied --menu-media directory. The side-art renderer samples only `[0,0,239,1080]` and `[1677,0,243,1080]` from the reference.
 The grey TV frame, central screenshot and central CRT effect are never drawn.
 The option is off by default and stored as `side_overlay=on/off` in the user's `frontend_ui.cfg`.
 

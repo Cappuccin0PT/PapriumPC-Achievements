@@ -220,7 +220,8 @@ void pc_frontend_toggle_side_overlay(void)
 }
 void pc_frontend_draw_sides(void *renderer,int w,int h,int game_x,int game_width,int top)
 {
- if(wide_background||!enabled||!started||active||!side_overlay||pc_controls_screen_open()||pc_menu_page_open())return;
+ if(!enabled||!started||active||!side_overlay||pc_controls_screen_open()||pc_menu_page_open())return;
+ if(game_x<=0&&game_x+game_width>=w)return;
  owner=(SDL_Renderer*)renderer;
  if(!side_art_tried) {wchar_t file[PATHN];path(file,program,L"ui\\side-overlay.png");side_art=load_image(file);side_art_tried=1;}
  if(!side_art||h<=top)return;
@@ -602,7 +603,7 @@ void pc_frontend_draw(void *renderer,const PcPicture *picture,int w,int h)
   for(size_t i=0;i<definition_count;i++) {const PcAchievementRecord *r=profile?pc_achievements_find(profile,definitions[i].id):NULL;if(r&&r->unlocked_at)unlocked++;}
   label(675,120,words("Conquistas","Achievements"),58,WHITE,0);
   snprintf(text,sizeof(text),"%u / %u %s",unlocked,(unsigned)definition_count,words("desbloqueadas","unlocked"));label(680,201,text,30,MUTED,0);
-  label(1120,208,words("BETA 9.1 · Conquistas locais e RecompLauncher","BETA 9.1 · Local and RecompLauncher achievements"),22,PINK,680);
+  label(1120,208,words("BETA 9.1.1 · Conquistas locais e RecompLauncher","BETA 9.1.1 · Local and RecompLauncher achievements"),22,PINK,680);
   fill(680,251,1110,4,0x413b46,255);if(definition_count)fill(680,251,(int)(1110*unlocked/definition_count),4,PINK,255);
   for(int slot=0;slot<6;slot++) {
    size_t n=(size_t)ach_page*6+slot;if(n>=definition_count)break;
@@ -663,7 +664,7 @@ void pc_frontend_draw(void *renderer,const PcPicture *picture,int w,int h)
  }
  if(page==ABOUT) {
   label(675,135,words("Sobre este projeto","About this project"),58,WHITE,0);
-  label(680,220,words("BETA 9.1 · Conquistas locais e RecompLauncher","BETA 9.1 · Local and RecompLauncher achievements"),24,PINK,1100);
+  label(680,220,words("BETA 9.1.1 · Conquistas locais e RecompLauncher","BETA 9.1.1 · Local and RecompLauncher achievements"),24,PINK,1100);
   label(680,270,"Made by Marsupial Solutions LLC:",35,WHITE,1000);
   label(680,332,"bJam, Freya, Isa, Spec and Koalakoa.",34,WHITE,1000);
   label(680,438,"Copyright (C) 2026 Marsupial Solutions LLC.",28,MUTED,1050);
@@ -998,7 +999,7 @@ int pc_frontend_bootstrap(int *argc,char ***argv)
    return 2;
   }
   FILE *done=_wfopen(marker,L"wb");if(!done)return 2;
-  int written=fputs("PapriumPC-Achievements BETA 9.1\n",done)>=0;
+  int written=fputs("PapriumPC-Achievements BETA 9.1.1\n",done)>=0;
   if(fclose(done)||!written) {DeleteFileW(marker);return 2;}
   int unchanged=recorded&&GetFileAttributesExW(record,GetFileExInfoStandard,&after)&&
    before.nFileSizeHigh==after.nFileSizeHigh&&before.nFileSizeLow==after.nFileSizeLow&&

@@ -1,5 +1,11 @@
 # Changelog
 
+## BETA 9.1.1 - Windows
+
+- Restored the optional side artwork in the Windows package. Enable it under F10 > Options > Video.
+- Draw the overlay only in the actual side margins, including when experimental 16:9 falls back to 4:3. Full-width scenes stay unobstructed.
+- Online play remains experimental. Both players need the same build.
+
 ## BETA 9.1 - Windows
 
 - Create a session or paste a link or Discord invitation, then confirm before joining. Manual network controls remain under Advanced settings. Online play is experimental.
