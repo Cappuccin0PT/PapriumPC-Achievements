@@ -1,5 +1,11 @@
 # Changelog
 
+## BETA 9.2 - Windows
+
+- Create session now offers Local network or Online. Join LAN lists up to four waiting games on the same private subnet. Select a row to join without typing an IP or code.
+- Paste and join accepts a link or a full Discord invitation. Ctrl+V on the main menu lets you review the invitation before pressing Enter.
+- Multiplayer remains experimental. Both players need the same build and their own compatible ROM. Use LAN hosting only on a trusted network.
+
 ## BETA 9.1.2 - Windows
 
 - Online play now shows only the current ping in milliseconds in the lower left. The large session banner has been removed.

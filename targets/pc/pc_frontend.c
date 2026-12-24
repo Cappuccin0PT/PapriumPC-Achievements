@@ -40,7 +40,8 @@ enum { HIT_PLAY=1, HIT_OPTIONS, HIT_ACHIEVEMENTS, HIT_ABOUT, HIT_EXIT,
        HIT_PT, HIT_EN, HIT_BACK, HIT_PREV, HIT_NEXT, HIT_ONLINE,
        HIT_NET_IP, HIT_NET_PORT, HIT_NET_ADDRESS, HIT_NET_CODE,
        HIT_NET_HOST, HIT_NET_JOIN, HIT_NET_COPY, HIT_NET_CANCEL,
-       HIT_NET_REGISTER, HIT_NET_UNREGISTER, HIT_NET_BUFFER, HIT_NET_DISCORD, HIT_NET_NAT, HIT_NET_MORE, HIT_NET_PASTE, HIT_NET_CLEAR, HIT_NET_RESUME,
+       HIT_NET_REGISTER, HIT_NET_UNREGISTER, HIT_NET_BUFFER, HIT_NET_DISCORD, HIT_NET_NAT, HIT_NET_MORE, HIT_NET_PASTE, HIT_NET_CLEAR, HIT_NET_QUICK_JOIN, HIT_NET_LOCAL, HIT_NET_INTERNET,
+       HIT_NET_BROWSE, HIT_NET_ROOM, HIT_NET_RESUME=HIT_NET_ROOM+PC_LAN_ROWS,
        HIT_CATEGORY=100, HIT_SETTING=200, HIT_MINUS=1000, HIT_PLUS=2000 };
 typedef struct Hit { SDL_Rect r; int id; } Hit;
 typedef struct Text { char value[700]; int size, wrap, w, h; SDL_Texture *texture; } Text;
@@ -77,6 +78,8 @@ static unsigned net_buffer=6;
 static int net_nat_enabled=1;
 static unsigned nat_used_generation;
 static char net_message[400];
+enum { NET_MAIN, NET_CHOOSE, NET_ROOMS };
+static int net_panel;
 static const char *words(const char *pt,const char *en);
 static void path(wchar_t *out,const wchar_t *a,const wchar_t *b);
 static void online_public_address(const PcNatInfo *nat)
@@ -410,6 +413,11 @@ static void simple_online(int s,const PcNatInfo *nat)
   title=words("Partida local em curso","Local game in progress");
   hint=words("Para jogar online, reabre o jogo e escolhe Online antes de jogar.","Restart the game and choose Online before starting local play.");
   online_button(HIT_NET_RESUME,700,460,1000,words("Continuar","Resume"));
+ }else if(pc_lan_hosting()){
+  title=words("Sessão local criada","LAN session created");
+  hint=words("No outro PC, escolhe Online → Juntar à rede local e seleciona esta partida.","On the other PC, choose Online → Join LAN and select this game.");
+  label(700,475,words("À espera do segundo jogador…","Waiting for the second player…"),30,WHITE,990);
+  online_button(HIT_NET_CANCEL,700,600,1000,words("Cancelar sessão","Cancel session"));
  }else if(waiting){
   title=words("À espera do outro jogador","Waiting for the other player");
   int checking=net_nat_enabled&&(nat->state==PC_NAT_DISCOVERING||nat->state==PC_NAT_CHECKING);
@@ -424,6 +432,37 @@ static void simple_online(int s,const PcNatInfo *nat)
   title=words("A ligar…","Connecting…");
   hint=words("A verificar se os dois jogadores têm a mesma versão.","Checking that both players have the same version.");
   online_button(HIT_NET_CANCEL,700,475,1000,words("Cancelar ligação","Cancel connection"));
+ }else if(net_panel==NET_CHOOSE){
+  title=words("Criar sessão","Create session");
+  hint=words("Onde queres jogar?","Where do you want to play?");
+  online_button(HIT_NET_LOCAL,700,460,1000,words("Rede local","Local network"));
+  label(725,538,words("Qualquer pessoa na mesma rede privada pode entrar sem convite.","Anyone on the same private network can join without an invitation."),21,MUTED,970);
+  online_button(HIT_NET_INTERNET,700,605,1000,words("Online","Online"));
+  label(725,683,words("Envia um convite privado ao teu amigo pela Internet.","Send your friend a private invitation over the Internet."),21,MUTED,970);
+  online_button(HIT_NET_CLEAR,700,770,1000,words("Voltar","Back"));
+ }else if(net_panel==NET_ROOMS){
+  title=words("Partidas na rede local","LAN games");
+  hint=words("Seleciona uma partida para entrar. A lista atualiza-se automaticamente.","Select a game to join. The list refreshes automatically.");
+  pc_lan_refresh();
+  label(725,445,words("Partida","Game"),22,MUTED,230);
+  label(970,445,words("Anfitrião","Host"),22,MUTED,370);
+  label(1360,445,words("Jogadores","Players"),22,MUTED,160);
+  int rows=0;
+  for(int i=0;i<PC_LAN_ROWS;i++){
+   const PcNetAddress *room=pc_lan_row(i);
+   if(!room)continue;
+   char address[40];int top=485+rows++*78;
+   snprintf(address,sizeof(address),"%s:%u",room->ip,room->port);
+   online_button(HIT_NET_ROOM+i,700,top,1000,"Paprium");
+   label(970,top+18,address,25,WHITE,380);
+   label(1380,top+18,"1 / 2",25,WHITE,125);
+   label(1540,top+18,words("Entrar ›","Join ›"),25,PINK,150);
+  }
+  if(!rows){
+   label(725,530,words("A procurar partidas…","Looking for games…"),30,WHITE,950);
+   label(725,600,words("No outro PC, escolhe Criar sessão → Rede local.","On the other PC, choose Create session → Local network."),23,MUTED,950);
+  }
+  online_button(HIT_NET_CLEAR,700,825,1000,words("Voltar","Back"));
  }else if(net_invited){
   title=words("Convite recebido","Invitation received");
   hint=words("Entra apenas se conheces quem enviou o convite.","Only join if you know who sent the invitation.");
@@ -432,15 +471,15 @@ static void simple_online(int s,const PcNatInfo *nat)
   online_button(HIT_NET_CLEAR,700,670,1000,words("Voltar","Back"));
  }else{
   title=words("Como queres jogar?","How do you want to play?");
-  hint=words("Cria uma sessão para convidar um amigo ou cola o convite que recebeste.","Host a game for a friend or paste the invitation they sent you.");
-  online_button(HIT_NET_HOST,700,460,1000,words("Criar sessão","Create session"));
-  label(725,538,net_nat_enabled?words("O jogo tenta configurar a porta do router automaticamente.","The game will try to open the router port automatically."):words("Configuração manual de rede.","Manual network setup."),21,MUTED,980);
-  online_button(HIT_NET_PASTE,700,605,1000,words("Colar convite","Paste invitation"));
-  label(725,683,words("Usa o link ou a mensagem do Discord. Também podes usar Ctrl+V.","Use the link or the Discord message. Ctrl+V also works."),21,MUTED,980);
+  hint=words("Cria uma sessão ou entra na partida de um amigo.","Create a session or join a friend's game.");
+  online_button(HIT_NET_HOST,700,440,1000,words("Criar sessão","Create session"));
+  online_button(HIT_NET_BROWSE,700,535,1000,words("Juntar à rede local","Join LAN"));
+  online_button(HIT_NET_QUICK_JOIN,700,630,1000,words("Colar e entrar","Paste and join"));
+  label(725,708,words("Copia o convite do teu amigo. Para confirmar primeiro, usa Ctrl+V.","Copy your friend's invitation. To confirm first, press Ctrl+V."),21,MUTED,980);
  }
  label(700,302,title,42,WHITE,1050);
  label(700,374,hint,24,WHITE,1030);
- if(!started&&(waiting||s==PC_NET_IDLE||s==PC_NET_FAILED))
+ if(net_panel==NET_MAIN&&!pc_lan_hosting()&&!started&&(waiting||s==PC_NET_IDLE||s==PC_NET_FAILED))
   online_button(HIT_NET_MORE,700,770,1000,words("Opções avançadas","Advanced settings"));
  if(s==PC_NET_FAILED||net_message[0])
   label(700,858,s==PC_NET_FAILED?pc_net_error():net_message,23,0xffb3c9,1040);
@@ -460,7 +499,7 @@ static void paste_invitation(void)
  if(pc_net_state()==PC_NET_FAILED)pc_net_close();
  net_focus=-1;net_message[0]=0;
  if(!url[0]||!pc_net_parse(url,NULL,&parsed)||!parsed.code[0]){
-  net_invited=0;
+  net_invited=0;net_cursor=HIT_NET_QUICK_JOIN;
   snprintf(net_message,sizeof net_message,"%s",words("Convite inválido. Copia o link completo ou a mensagem do Discord.","Invalid invitation. Copy the full link or Discord message."));
   return;
  }
@@ -613,7 +652,7 @@ void pc_frontend_draw(void *renderer,const PcPicture *picture,int w,int h)
   for(size_t i=0;i<definition_count;i++) {const PcAchievementRecord *r=profile?pc_achievements_find(profile,definitions[i].id):NULL;if(r&&r->unlocked_at)unlocked++;}
   label(675,120,words("Conquistas","Achievements"),58,WHITE,0);
   snprintf(text,sizeof(text),"%u / %u %s",unlocked,(unsigned)definition_count,words("desbloqueadas","unlocked"));label(680,201,text,30,MUTED,0);
-  label(1120,208,words("BETA 9.1.2 · Conquistas locais e RecompLauncher","BETA 9.1.2 · Local and RecompLauncher achievements"),22,PINK,680);
+  label(1120,208,words("BETA 9.2 · Conquistas locais e RecompLauncher","BETA 9.2 · Local and RecompLauncher achievements"),22,PINK,680);
   fill(680,251,1110,4,0x413b46,255);if(definition_count)fill(680,251,(int)(1110*unlocked/definition_count),4,PINK,255);
   for(int slot=0;slot<6;slot++) {
    size_t n=(size_t)ach_page*6+slot;if(n>=definition_count)break;
@@ -674,7 +713,7 @@ void pc_frontend_draw(void *renderer,const PcPicture *picture,int w,int h)
  }
  if(page==ABOUT) {
   label(675,135,words("Sobre este projeto","About this project"),58,WHITE,0);
-  label(680,220,words("BETA 9.1.2 · Conquistas locais e RecompLauncher","BETA 9.1.2 · Local and RecompLauncher achievements"),24,PINK,1100);
+  label(680,220,words("BETA 9.2 · Conquistas locais e RecompLauncher","BETA 9.2 · Local and RecompLauncher achievements"),24,PINK,1100);
   label(680,270,"Made by Marsupial Solutions LLC:",35,WHITE,1000);
   label(680,332,"bJam, Freya, Isa, Spec and Koalakoa.",34,WHITE,1000);
   label(680,438,"Copyright (C) 2026 Marsupial Solutions LLC.",28,MUTED,1050);
@@ -711,6 +750,33 @@ static void activate(int id)
  if(id==HIT_ACHIEVEMENTS) {page=ACHIEVEMENTS;ach_page=0;return;}
  if(id==HIT_ABOUT) {page=ABOUT;return;}
  if(id==HIT_ONLINE&&model_ready) {page=ONLINE;net_more=0;net_focus=-1;net_cursor=HIT_NET_HOST;net_keyboard=1;return;}
+ int local_host=id==HIT_NET_LOCAL;
+ if(page==ONLINE&&(id==HIT_BACK||id==HIT_NET_CLEAR)&&net_panel!=NET_MAIN){
+  if(net_panel==NET_ROOMS)pc_net_close();
+  net_cursor=net_panel==NET_ROOMS?HIT_NET_BROWSE:HIT_NET_HOST;
+  net_panel=NET_MAIN;net_message[0]=0;return;
+ }
+ if(id==HIT_NET_HOST||id==HIT_NET_BROWSE){
+  if(!model_ready||!online_available(HIT_NET_HOST))return;
+  if(net_more){net_more=0;SDL_StopTextInput();}
+  net_focus=-1;net_message[0]=0;net_invited=0;
+  if(pc_net_state()==PC_NET_FAILED)pc_net_close();
+  if(id==HIT_NET_HOST){net_panel=NET_CHOOSE;net_cursor=HIT_NET_LOCAL;}
+  else if(pc_lan_browse()){net_panel=NET_ROOMS;net_cursor=HIT_NET_ROOM;}
+  return;
+ }
+ if(local_host||id==HIT_NET_INTERNET){
+  if(net_panel!=NET_CHOOSE)return;
+  net_panel=NET_MAIN;id=HIT_NET_HOST;
+ }
+ if(id>=HIT_NET_ROOM&&id<HIT_NET_RESUME){
+  const PcNetAddress *room=pc_lan_row(id-HIT_NET_ROOM);
+  if(net_panel!=NET_ROOMS||!room)return;
+  char addr[32],code[33];
+  snprintf(addr,sizeof(addr),"%s:%u",room->ip,room->port);
+  strcpy(code,room->code);net_panel=NET_MAIN;net_cursor=HIT_NET_CANCEL;
+  pc_net_join(addr,code);return;
+ }
  if(page==ONLINE&&id==HIT_BACK&&(net_more||net_invited)){
   if(net_more)id=HIT_NET_MORE;else id=HIT_NET_CLEAR;
  }
@@ -721,7 +787,12 @@ static void activate(int id)
  }
  if(id==HIT_NET_RESUME){pc_frontend_resume();return;}
  if(id==HIT_NET_CLEAR){net_invited=0;net_message[0]=0;net_cursor=HIT_NET_HOST;return;}
- if(id==HIT_NET_PASTE){if(online_available(HIT_NET_JOIN))paste_invitation();return;}
+ if(id==HIT_NET_PASTE||id==HIT_NET_QUICK_JOIN){
+  if(!model_ready||!online_available(HIT_NET_JOIN))return;
+  paste_invitation();
+  if(id==HIT_NET_PASTE||!net_invited)return;
+  id=HIT_NET_JOIN;
+ }
  if(id>=HIT_NET_IP&&id<=HIT_NET_NAT&&!online_available(id))return;
  if(id>=HIT_NET_IP&&id<=HIT_NET_CODE) {net_focus=id-HIT_NET_IP;net_cursor=id;return;}
  if(id>=HIT_NET_HOST&&id<=HIT_NET_NAT) {
@@ -739,8 +810,9 @@ static void activate(int id)
      if(pc_save_check(save,sizeof(save))==PC_SAVE_NOT_A_SAVE) {snprintf(net_message,sizeof(net_message),"Online host save failed validation. Restore its backup before hosting.");return;}
      pc_net_seed(save);
     }
-    net_cursor=HIT_NET_COPY;
-    if(pc_net_host((unsigned)port,net_buffer)&&net_nat_enabled&&!pc_nat_start((unsigned)port))
+    net_cursor=local_host?HIT_NET_CANCEL:HIT_NET_COPY;
+    if(local_host)pc_lan_host((unsigned)port,net_buffer);
+    else if(pc_net_host((unsigned)port,net_buffer)&&net_nat_enabled&&!pc_nat_start((unsigned)port))
      snprintf(net_message,sizeof(net_message),"%s",words("A limpeza UPnP anterior ainda está a decorrer. Cancela e volta a criar a sessão.","Previous UPnP cleanup is still running. Cancel and create the session again."));
    }
   } else if(id==HIT_NET_JOIN&&!busy&&!started){net_invited=0;pc_net_join(net_address,net_code);}
@@ -797,11 +869,15 @@ int pc_frontend_event(const void *event,int menu_key)
   int k=e->key.keysym.scancode;
   if(k==SDL_SCANCODE_F11) {pc_window_toggle_fullscreen();return 1;}
   if(k==SDL_SCANCODE_ESCAPE) {if(page!=HOME)activate(HIT_BACK);else if(started)pc_frontend_resume();return 1;}
+  if((page==HOME||(page==ONLINE&&!net_more&&net_panel==NET_MAIN))&&k==SDL_SCANCODE_V&&(e->key.keysym.mod&KMOD_CTRL)){
+   if(!e->key.repeat&&model_ready&&online_available(HIT_NET_JOIN)){
+    if(page==HOME)activate(HIT_ONLINE);
+    net_keyboard=1;activate(HIT_NET_PASTE);
+   }
+   return 1;
+  }
   if(page==ONLINE) {
    net_keyboard=1;
-   if(!net_more&&k==SDL_SCANCODE_V&&(e->key.keysym.mod&KMOD_CTRL)){
-    activate(HIT_NET_PASTE);return 1;
-   }
    if(k==SDL_SCANCODE_TAB||k==SDL_SCANCODE_UP||k==SDL_SCANCODE_DOWN||k==SDL_SCANCODE_LEFT||k==SDL_SCANCODE_RIGHT){
     int step=k==SDL_SCANCODE_UP||k==SDL_SCANCODE_LEFT||(k==SDL_SCANCODE_TAB&&(e->key.keysym.mod&KMOD_SHIFT))?-1:1;
     int pos=0;
@@ -1009,7 +1085,7 @@ int pc_frontend_bootstrap(int *argc,char ***argv)
    return 2;
   }
   FILE *done=_wfopen(marker,L"wb");if(!done)return 2;
-  int written=fputs("PapriumPC-Achievements BETA 9.1.2\n",done)>=0;
+  int written=fputs("PapriumPC-Achievements BETA 9.2\n",done)>=0;
   if(fclose(done)||!written) {DeleteFileW(marker);return 2;}
   int unchanged=recorded&&GetFileAttributesExW(record,GetFileExInfoStandard,&after)&&
    before.nFileSizeHigh==after.nFileSizeHigh&&before.nFileSizeLow==after.nFileSizeLow&&

@@ -39,7 +39,7 @@ with tempfile.TemporaryDirectory(prefix='paprium-net-') as name:
         guest=None;proxy=None;stop=threading.Event()
         try:
             deadline=time.monotonic()+8
-            while not codefile.exists():
+            while not codefile.exists() or codefile.stat().st_size != 32:
                 assert host.poll() is None,'host exited before listening'
                 assert time.monotonic()<deadline,'host did not start'
                 time.sleep(.01)

@@ -1,4 +1,4 @@
-# BETA 9.1.2: experimental direct online multiplayer
+# BETA 9.2: experimental direct online multiplayer
 
 Online multiplayer is experimental. A complete
 Internet campaign has not been validated. Online play is not implemented in the
@@ -10,8 +10,10 @@ native Linux prototype; Linux online work is deferred.
    Each player supplies their own supported ROM. Both need the same runtime,
    ROM and generated game DLL; mismatches are refused before play.
 2. Before starting an offline game, select **Online** on the launcher.
-3. Choose **Create session**. Once ready, use **Copy invitation** or **Copy for Discord** and share the invitation privately.
-4. Your friend chooses **Paste invitation** (Ctrl+V also works), then **Join session**. The full Discord message works too. **Advanced settings** contains manual IPv4, TCP port (default 27888), session code, buffer, Windows links and UPnP.
+3. Choose how to play.
+   - **Local network** — Choose **Create session > Local network** on one PC. On the other, select **Join LAN** and pick the host in the table. Anyone on the same private subnet can join. Use a trusted network. Discovery uses UDP 27889 and gameplay uses TCP 27888 by default. LAN hosting does not request UPnP. Skip step 4.
+   - **Internet** — Choose **Create session > Online**. Once ready, use **Copy invitation** or **Copy for Discord** and share the invitation privately.
+4. Your friend copies the link or the full Discord message and selects **Online > Paste and join**. To review first, press **Ctrl+V** on the main menu and **Enter** to join. **Advanced settings** contains manual IPv4, TCP port (default 27888), session code, buffer, Windows links and UPnP.
 5. After compatibility checks, both games restart together in the same windows.
    The host controls player 1, the guest player 2. **Both use their own local
    Player 1 keyboard/controller bindings**; the guest does not need a second pad.
@@ -68,7 +70,7 @@ included. Numeric IPv4 only; hostnames and IPv6 are not supported in this previe
 URL and quick instructions. Paste it into a private Discord message yourself;
 the launcher does not send messages or access Discord accounts. Discord may not
 make custom URI schemes clickable, so the copied message explains how to paste
-the link into Paprium's Online screen. Both players need the same BETA 9.1.2 build
+the link into Paprium's Online screen. Both players need the same BETA 9.2 build
 and their own ROM. This is separate from native Discord game invites/Rich Presence.
 
 The host chooses an input buffer from 2 to 12 frames before creating the session
@@ -106,8 +108,10 @@ Exchange invitations privately with the friend you intend to play with.
 1. Nos dois PCs, extrai a pasta completa, abre `Paprium.exe` e prepara a tua ROM.
    Usa exatamente a mesma build nos dois lados.
 2. Antes de carregar em Jogar, abre **Online**.
-3. Escolhe **Criar sessão**. Aguarda a preparação do convite e usa **Copiar convite** ou **Copiar para Discord**. Partilha o convite em privado.
-4. O outro jogador escolhe **Colar convite** ou usa Ctrl+V e confirma em **Entrar na sessão**. Pode colar a mensagem completa do Discord. Em **Opções avançadas** ficam o IPv4, a porta TCP (27888 por defeito), o código da sessão, a margem, os links do Windows e o UPnP.
+3. Escolhe como jogar.
+   - **Rede local** — Num PC, escolhe **Criar sessão > Rede local**. No outro, escolhe **Juntar à rede local** e seleciona o anfitrião na tabela. Qualquer pessoa na mesma sub-rede privada pode entrar. Usa uma rede de confiança. A pesquisa usa UDP 27889 e o jogo usa TCP 27888 por defeito, sem pedir UPnP. Salta o passo 4.
+   - **Internet** — Escolhe **Criar sessão > Online**. Aguarda a preparação do convite e usa **Copiar convite** ou **Copiar para Discord**. Partilha o convite em privado.
+4. O outro jogador copia o link ou a mensagem completa do Discord e escolhe **Online > Colar e entrar**. Para confirmar primeiro, usa **Ctrl+V** no menu principal e **Enter** para entrar. Em **Opções avançadas** ficam o IPv4, a porta TCP (27888 por defeito), o código da sessão, a margem, os links do Windows e o UPnP.
 5. O jogo reinicia nos dois PCs: anfitrião = jogador 1; convidado = jogador 2.
    Ambos usam os seus comandos locais do **Jogador 1**. Usa Start/Enter para
    entrar no co-op através do próprio jogo.

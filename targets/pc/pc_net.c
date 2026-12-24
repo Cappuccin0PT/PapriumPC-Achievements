@@ -35,7 +35,34 @@ static uint32_t r32(const uint8_t *p) {return (uint32_t)p[0]<<24|(uint32_t)p[1]<
 static void w32(uint8_t *p,uint32_t v) {p[0]=(uint8_t)(v>>24);p[1]=(uint8_t)(v>>16);p[2]=(uint8_t)(v>>8);p[3]=(uint8_t)v;}
 static uint64_t r64(const uint8_t *p) {return (uint64_t)r32(p)<<32|r32(p+4);}
 static void w64(uint8_t *p,uint64_t v) {w32(p,(uint32_t)(v>>32));w32(p+4,(uint32_t)v);}
+/* LAN hosts announce only while waiting. Use the datagram source as the
+ * endpoint, never an address supplied by an announcement. */
+#define LAN_PORT 27889
+#define LAN_TTL 3500
+static SOCKET lan=INVALID_SOCKET;
+static INTERFACE_INFO adapters[64];
+static unsigned adapter_count;
+static ULONGLONG next_beacon,seen[PC_LAN_ROWS];
+static PcNetAddress rooms[PC_LAN_ROWS];
+static int private_ip(uint32_t ip) {
+    ip=ntohl(ip);
+    return (ip>>24)==10||(ip>>20)==0xac1||(ip>>16)==0xc0a8||(ip>>16)==0xa9fe;
+}
+static int same_lan(uint32_t ip) {
+    if(!private_ip(ip))return 0;
+    for(unsigned i=0;i<adapter_count;i++) {
+        uint32_t mask=adapters[i].iiNetmask.AddressIn.sin_addr.s_addr;
+        uint32_t own=adapters[i].iiAddress.AddressIn.sin_addr.s_addr;
+        if(!((own^ip)&mask)&&(ip&~mask)&&(ip&~mask)!=~mask)return 1;
+    }
+    return 0;
+}
+static void pc_lan_stop(void) {
+    if(lan!=INVALID_SOCKET){closesocket(lan);lan=INVALID_SOCKET;}
+    memset(seen,0,sizeof(seen));adapter_count=0;
+}
 static void sockets_close(void) {
+    pc_lan_stop();
     if(peer!=INVALID_SOCKET) {closesocket(peer);peer=INVALID_SOCKET;}
     if(listener!=INVALID_SOCKET) {closesocket(listener);listener=INVALID_SOCKET;}
 }
@@ -117,8 +144,8 @@ int pc_net_make_invite(const char *ip,int discord,int portuguese,char *out,size_
     if(n<0||n>=(int)sizeof(endpoint)||!pc_net_parse(endpoint,key,&address))return 0;
     snprintf(url,sizeof(url),"connectpapi://%s:%u?code=%s",address.ip,address.port,address.code);
     if(!discord)n=snprintf(out,capacity,"%s",url);
-    else if(portuguese)n=snprintf(out,capacity,"Vamos jogar Paprium? (BETA 9.1.2 - Online experimental)\n\n`%s`\n\nAbre Paprium > Online, cola o convite e escolhe Entrar na sessão.\nAmbos precisam da BETA 9.1.2 e da sua própria ROM suportada.",url);
-    else n=snprintf(out,capacity,"Join me in Paprium! (BETA 9.1.2 - Online experimental)\n\n`%s`\n\nOpen Paprium > Online, paste the invitation and choose Join session.\nBoth players need BETA 9.1.2 and their own supported ROM.",url);
+    else if(portuguese)n=snprintf(out,capacity,"Vamos jogar Paprium? (BETA 9.2 - Online experimental)\n\n`%s`\n\nCopia esta mensagem e escolhe Online > Colar e entrar no Paprium.\nAmbos precisam da BETA 9.2 e da sua própria ROM suportada.",url);
+    else n=snprintf(out,capacity,"Join me in Paprium! (BETA 9.2 - Online experimental)\n\n`%s`\n\nCopy this message and select Online > Paste and join in Paprium.\nBoth players need BETA 9.2 and their own supported ROM.",url);
     if(n<0||(size_t)n>=capacity) {out[0]=0;return 0;}
     return 1;
 }
@@ -139,6 +166,76 @@ int pc_net_host(unsigned port,unsigned frames) {
     a.sin_family=AF_INET;a.sin_port=htons((u_short)port);a.sin_addr.s_addr=INADDR_ANY;
     if(bind(listener,(struct sockaddr*)&a,sizeof(a))||listen(listener,1)||!nonblocking(listener))return fail("Cannot host on this port. Close another session or choose a different port.");
     state=PC_NET_LISTENING;return 1;
+}
+static int lan_open(int host) {
+    struct sockaddr_in addr={0};
+    DWORD bytes=0;
+    u_long on=1;
+    int yes=1;
+    lan=socket(AF_INET,SOCK_DGRAM,IPPROTO_UDP);
+    if(lan==INVALID_SOCKET||ioctlsocket(lan,FIONBIO,&on)||
+       WSAIoctl(lan,SIO_GET_INTERFACE_LIST,NULL,0,adapters,sizeof(adapters),&bytes,NULL,NULL))
+        return fail("Could not start LAN discovery.");
+    for(unsigned i=0;i<bytes/sizeof(*adapters);i++) {
+        INTERFACE_INFO a=adapters[i];
+        if((a.iiFlags&IFF_UP)&&(a.iiFlags&IFF_BROADCAST)&&a.iiNetmask.AddressIn.sin_addr.s_addr&&
+           private_ip(a.iiAddress.AddressIn.sin_addr.s_addr))adapters[adapter_count++]=a;
+    }
+    if(!adapter_count)return fail("No private IPv4 network found.");
+    if(host) {
+        next_beacon=0;
+        if(setsockopt(lan,SOL_SOCKET,SO_BROADCAST,(char*)&yes,sizeof(yes)))return fail("Cannot announce LAN session.");
+    } else {
+        addr.sin_family=AF_INET;addr.sin_port=htons(LAN_PORT);
+        if(bind(lan,(struct sockaddr*)&addr,sizeof(addr)))return fail("Cannot listen on UDP port 27889.");
+    }
+    return 1;
+}
+int pc_lan_host(unsigned port,unsigned frames) {
+    return pc_net_host(port,frames)&&lan_open(1);
+}
+int pc_lan_hosting(void) {return state==PC_NET_LISTENING&&lan!=INVALID_SOCKET;}
+int pc_lan_browse(void) {
+    if(state!=PC_NET_IDLE&&state!=PC_NET_FAILED)return 0;
+    return begin(0)&&lan_open(0);
+}
+static void announce(ULONGLONG now) {
+    uint8_t msg[40];
+    struct sockaddr_in dest={0};
+    if(now<next_beacon)return;
+    next_beacon=now+1000;
+    memcpy(msg,"PPL1",4);w32(msg+4,server_port);memcpy(msg+8,key,32);
+    dest.sin_family=AF_INET;dest.sin_port=htons(LAN_PORT);
+    for(unsigned i=0;i<adapter_count;i++) {
+        dest.sin_addr.s_addr=adapters[i].iiAddress.AddressIn.sin_addr.s_addr|
+                             ~adapters[i].iiNetmask.AddressIn.sin_addr.s_addr;
+        sendto(lan,(char*)msg,sizeof(msg),0,(struct sockaddr*)&dest,sizeof(dest));
+    }
+}
+const PcNetAddress *pc_lan_row(int i) {
+    if(i<0||i>=PC_LAN_ROWS||!seen[i]||GetTickCount64()-seen[i]>=LAN_TTL)return NULL;
+    return &rooms[i];
+}
+void pc_lan_refresh(void) {
+    if(lan==INVALID_SOCKET||state!=PC_NET_IDLE)return;
+    for(int count=0;count<16;count++) {
+        uint8_t msg[41];struct sockaddr_in from={0};int size=sizeof(from);
+        char ip[16],code[33];PcNetAddress room;
+        int n=recvfrom(lan,(char*)msg,sizeof(msg),0,(struct sockaddr*)&from,&size);
+        if(n<0)break;
+        if(n!=40||memcmp(msg,"PPL1",4)||!same_lan(from.sin_addr.s_addr)||
+           !inet_ntop(AF_INET,&from.sin_addr,ip,sizeof(ip)))continue;
+        memcpy(code,msg+8,32);code[32]=0;
+        if(!pc_net_parse(ip,code,&room)||!room.code[0])continue;
+        room.port=r32(msg+4);
+        if(room.port<1024||room.port>65535)continue;
+        int slot=-1;
+        for(int i=0;i<PC_LAN_ROWS;i++) {
+            if(!pc_lan_row(i)){if(slot<0)slot=i;continue;}
+            if(rooms[i].port==room.port&&!strcmp(rooms[i].ip,ip)){slot=i;break;}
+        }
+        if(slot>=0){rooms[slot]=room;seen[slot]=GetTickCount64();}
+    }
 }
 int pc_net_join(const char *address,const char *code) {
     PcNetAddress parsed;struct sockaddr_in a={0};int result;
@@ -191,8 +288,14 @@ void pc_net_pump(int menu_open) {
     ULONGLONG now=GetTickCount64();local_menu=!!menu_open;
     if(state==PC_NET_IDLE||state==PC_NET_FAILED)return;
     if(state==PC_NET_LISTENING) {
-        peer=accept(listener,NULL,NULL);
+        if(pc_lan_hosting())announce(now);
+        struct sockaddr_in from={0};int size=sizeof(from);
+        peer=accept(listener,(struct sockaddr*)&from,&size);
         if(peer==INVALID_SOCKET) {if(WSAGetLastError()!=WSAEWOULDBLOCK)fail("The server could not accept a player.");return;}
+        if(pc_lan_hosting()){
+            if(!same_lan(from.sin_addr.s_addr)){closesocket(peer);peer=INVALID_SOCKET;return;}
+            pc_lan_stop();
+        }
         closesocket(listener);listener=INVALID_SOCKET;
         if(!nonblocking(peer)) {fail("Could not configure the connection.");return;}
         hello();

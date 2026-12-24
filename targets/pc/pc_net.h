@@ -16,6 +16,12 @@ int pc_net_make_invite(const char *ip,int discord,int portuguese,char *out,size_
 void pc_net_configure(const char identity[PC_NET_ID], const uint8_t save[PC_NET_SAVE]);
 void pc_net_seed(const uint8_t save[PC_NET_SAVE]);
 int pc_net_host(unsigned port, unsigned delay);
+#define PC_LAN_ROWS 4
+int pc_lan_host(unsigned port,unsigned frames);
+int pc_lan_hosting(void);
+int pc_lan_browse(void);
+const PcNetAddress *pc_lan_row(int index);
+void pc_lan_refresh(void);
 int pc_net_join(const char *address, const char *code);
 void pc_net_pump(int menu_open);
 void pc_net_close(void);

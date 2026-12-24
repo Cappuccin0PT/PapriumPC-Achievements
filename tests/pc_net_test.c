@@ -32,8 +32,8 @@ int main(int argc,char **argv) {
             char url[256],message[1024],tiny[8];PcNetAddress address;
             assert(pc_net_make_invite("127.0.0.1",0,0,url,sizeof(url)));
             assert(pc_net_parse(url,NULL,&address)&&!strcmp(address.code,pc_net_code()));
-            assert(pc_net_make_invite("127.0.0.1",1,0,message,sizeof(message))&&strstr(message,url)&&strstr(message,"Join session"));
-            assert(pc_net_make_invite("127.0.0.1",1,1,message,sizeof(message))&&strstr(message,url)&&strstr(message,"Entrar"));
+            assert(pc_net_make_invite("127.0.0.1",1,0,message,sizeof(message))&&strstr(message,url)&&strstr(message,"Paste and join"));
+            assert(pc_net_make_invite("127.0.0.1",1,1,message,sizeof(message))&&strstr(message,url)&&strstr(message,"Colar e entrar"));
             assert(!pc_net_make_invite("127.0.0.1",1,0,tiny,sizeof(tiny))&&!tiny[0]);
         }
         FILE *f=fopen(argv[3],"wb");if(!f)return 3;fprintf(f,"%s",pc_net_code());fclose(f);
