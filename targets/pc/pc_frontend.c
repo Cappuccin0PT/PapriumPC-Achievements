@@ -474,8 +474,18 @@ void pc_frontend_draw(void *renderer,const PcPicture *picture,int w,int h)
  SDL_SetRenderDrawBlendMode(owner,SDL_BLENDMODE_BLEND);
  if(!active) {
   if(pc_net_state()==PC_NET_PLAYING) {
-   snprintf(text,sizeof(text),"ONLINE · P%d · %u ms · %u %s",pc_net_role()+1,pc_net_ping(),pc_net_delay(),words("frames de margem","buffer frames"));
-   fill(12,1028,990,40,0x000000,215);label(24,1033,text,23,WHITE,970);
+   snprintf(text,sizeof(text),"%u ms",pc_net_ping());
+   Text *ping=text_image(text,16,0);
+   if(ping->texture){
+    SDL_Rect pos={x(16)+1,h-y(12)-ping->h+1,ping->w,ping->h};
+    SDL_SetTextureAlphaMod(ping->texture,190);
+    SDL_SetTextureColorMod(ping->texture,0,0,0);
+    SDL_RenderCopy(owner,ping->texture,NULL,&pos);
+    pos.x--;pos.y--;
+    SDL_SetTextureColorMod(ping->texture,255,255,255);
+    SDL_RenderCopy(owner,ping->texture,NULL,&pos);
+    SDL_SetTextureAlphaMod(ping->texture,255);
+   }
   }
   if(SDL_GetTicks64()<notice_until&&notice_index<definition_count) {
    size_t n=notice_index;
@@ -603,7 +613,7 @@ void pc_frontend_draw(void *renderer,const PcPicture *picture,int w,int h)
   for(size_t i=0;i<definition_count;i++) {const PcAchievementRecord *r=profile?pc_achievements_find(profile,definitions[i].id):NULL;if(r&&r->unlocked_at)unlocked++;}
   label(675,120,words("Conquistas","Achievements"),58,WHITE,0);
   snprintf(text,sizeof(text),"%u / %u %s",unlocked,(unsigned)definition_count,words("desbloqueadas","unlocked"));label(680,201,text,30,MUTED,0);
-  label(1120,208,words("BETA 9.1.1 · Conquistas locais e RecompLauncher","BETA 9.1.1 · Local and RecompLauncher achievements"),22,PINK,680);
+  label(1120,208,words("BETA 9.1.2 · Conquistas locais e RecompLauncher","BETA 9.1.2 · Local and RecompLauncher achievements"),22,PINK,680);
   fill(680,251,1110,4,0x413b46,255);if(definition_count)fill(680,251,(int)(1110*unlocked/definition_count),4,PINK,255);
   for(int slot=0;slot<6;slot++) {
    size_t n=(size_t)ach_page*6+slot;if(n>=definition_count)break;
@@ -664,7 +674,7 @@ void pc_frontend_draw(void *renderer,const PcPicture *picture,int w,int h)
  }
  if(page==ABOUT) {
   label(675,135,words("Sobre este projeto","About this project"),58,WHITE,0);
-  label(680,220,words("BETA 9.1.1 · Conquistas locais e RecompLauncher","BETA 9.1.1 · Local and RecompLauncher achievements"),24,PINK,1100);
+  label(680,220,words("BETA 9.1.2 · Conquistas locais e RecompLauncher","BETA 9.1.2 · Local and RecompLauncher achievements"),24,PINK,1100);
   label(680,270,"Made by Marsupial Solutions LLC:",35,WHITE,1000);
   label(680,332,"bJam, Freya, Isa, Spec and Koalakoa.",34,WHITE,1000);
   label(680,438,"Copyright (C) 2026 Marsupial Solutions LLC.",28,MUTED,1050);
@@ -999,7 +1009,7 @@ int pc_frontend_bootstrap(int *argc,char ***argv)
    return 2;
   }
   FILE *done=_wfopen(marker,L"wb");if(!done)return 2;
-  int written=fputs("PapriumPC-Achievements BETA 9.1.1\n",done)>=0;
+  int written=fputs("PapriumPC-Achievements BETA 9.1.2\n",done)>=0;
   if(fclose(done)||!written) {DeleteFileW(marker);return 2;}
   int unchanged=recorded&&GetFileAttributesExW(record,GetFileExInfoStandard,&after)&&
    before.nFileSizeHigh==after.nFileSizeHigh&&before.nFileSizeLow==after.nFileSizeLow&&

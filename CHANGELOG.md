@@ -1,5 +1,10 @@
 # Changelog
 
+## BETA 9.1.2 - Windows
+
+- Online play now shows only the current ping in milliseconds in the lower left. The large session banner has been removed.
+- Online play remains experimental. Both players need the same build.
+
 ## BETA 9.1.1 - Windows
 
 - Restored the optional side artwork in the Windows package. Enable it under F10 > Options > Video.

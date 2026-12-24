@@ -1,4 +1,4 @@
-# RecompLauncher support — BETA 9.1.1
+# RecompLauncher support — BETA 9.1.2
 
 **The 51 achievement rules have NOT been validated through full real gameplay.**
 This is an unofficial derivative of the original Paprium PC port. The release is a pre-release.
