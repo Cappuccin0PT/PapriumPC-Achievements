@@ -152,6 +152,41 @@ void pc_audio_pace(uint32_t behind_pairs)
 void pc_audio_paused(int paused) { paused_now = paused; }
 
 /* ---- the machine's side */
+/* Same thread as the renderer. Measure only accepted stereo frames, without
+ * touching the device callback or the samples sent to it. */
+static int meter_enabled;
+typedef struct MeterBand {
+    double b, a1, a2, z1[2], z2[2], power;
+} MeterBand;
+static MeterBand meter[PC_METER_BANDS];
+
+void pc_audio_meter_enable(int enabled)
+{
+    meter_enabled = enabled;
+    memset(meter, 0, sizeof meter);
+    if (!enabled) return;
+    /* Constant-Q bandpass filters on the 48 kHz mixer output. */
+    static const double hz[PC_METER_BANDS] = {50,80,125,200,315,500,800,1250,2000,3150,5000,8000,12500};
+    for (unsigned k = 0; k < PC_METER_BANDS; ++k) {
+        double w = 6.283185307179586 * hz[k] / 48000.0;
+        double alpha = sin(w) / 4.0;
+        meter[k].b = alpha / (1 + alpha);
+        meter[k].a1 = -2 * cos(w) / (1 + alpha);
+        meter[k].a2 = (1 - alpha) / (1 + alpha);
+    }
+}
+
+void pc_audio_meter_read(float level[PC_METER_BANDS])
+{
+    double gain = audio_open_now && !muted && !paused_now ? volume_percent / 100.0 : 0;
+    for (unsigned k = 0; k < PC_METER_BANDS; ++k) {
+        double rms = sqrt(meter[k].power) * gain / 32768.0;
+        /* -60 to -12 dBFS per band, allowing headroom for the full mix. */
+        double v = rms > 0.001 ? (60 + 20 * log10(rms)) / 48 : 0;
+        level[k] = (float)(v > 1 ? 1 : v);
+    }
+}
+
 void pc_audio_push(const int16_t *pairs, uint32_t n)
 {
     uint32_t h, t, room, i;
@@ -168,6 +203,25 @@ void pc_audio_push(const int16_t *pairs, uint32_t n)
     for (i = 0; i < n; i++) {
         ring[(h + i) & RING_MASK][0] = pairs[2u * i];
         ring[(h + i) & RING_MASK][1] = pairs[2u * i + 1u];
+    }
+    if (meter_enabled && n) {
+        double attack = 1 - exp(-(double)n / 960.0);
+        double release = 1 - exp(-(double)n / 4800.0);
+        for (unsigned k = 0; k < PC_METER_BANDS; ++k) {
+            MeterBand *m = &meter[k];
+            double power = 0;
+            for (i = 0; i < n; ++i) {
+                for (unsigned c = 0; c < 2; ++c) {
+                    double in = pairs[2*i+c] * m->b;
+                    double out = in + m->z1[c];
+                    m->z1[c] = m->z2[c] - m->a1 * out;
+                    m->z2[c] = -in - m->a2 * out;
+                    power += out * out;
+                }
+            }
+            double delta = power / (2.0*n) - m->power;
+            m->power += (delta > 0 ? attack : release) * delta;
+        }
     }
     __atomic_store_n(&ring_head, h + n, __ATOMIC_RELEASE);
 }

@@ -271,6 +271,11 @@ void pc_cart_copy_boot_page(uint8_t *low_page, uint32_t bytes)
         low_page[BUS_RAM_END + i] = 0;
 }
 
+unsigned pc_cart_music_track(void)
+{
+    return S.ready && S.playing ? S.track : 0;
+}
+
 const uint8_t *pc_cart_low(uint32_t *ram_bytes)
 {
     if (ram_bytes)

@@ -1,4 +1,4 @@
-# BETA 9.2: experimental direct online multiplayer
+# BETA 9.2.1: experimental direct online multiplayer
 
 Online multiplayer is experimental. A complete
 Internet campaign has not been validated. Online play is not implemented in the
@@ -70,7 +70,7 @@ included. Numeric IPv4 only; hostnames and IPv6 are not supported in this previe
 URL and quick instructions. Paste it into a private Discord message yourself;
 the launcher does not send messages or access Discord accounts. Discord may not
 make custom URI schemes clickable, so the copied message explains how to paste
-the link into Paprium's Online screen. Both players need the same BETA 9.2 build
+the link into Paprium's Online screen. Both players need the same BETA 9.2.1 build
 and their own ROM. This is separate from native Discord game invites/Rich Presence.
 
 The host chooses an input buffer from 2 to 12 frames before creating the session

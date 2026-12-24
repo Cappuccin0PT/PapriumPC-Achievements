@@ -41,6 +41,9 @@ int pc_audio_muted(void);
 /* The volume, 0 to 100, from now on. Applied on the device's side only, as mute is: the game's sound, and its file, are the same at any volume. */
 void pc_audio_set_volume(int volume);
 int pc_audio_volume(void);
+void pc_audio_meter_enable(int enabled);
+#define PC_METER_BANDS 13
+void pc_audio_meter_read(float level[PC_METER_BANDS]);
 
 /* Optional notification PCM, 48 kHz stereo S16. Set before opening a device;
    the caller keeps the immutable buffer alive until the device is closed.

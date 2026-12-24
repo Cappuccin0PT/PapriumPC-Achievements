@@ -648,7 +648,7 @@ static void title_update(void)
 {
     char text[300];
     /* The title says square pixels in small letters, as it always has. */
-    snprintf(text, sizeof(text), "Paprium%s - sprites: %s - %s - %s - filter %s%s%s", online_session ? " [BETA 9.2 - online experimental]" : local_achievement_path ? " [BETA 9.2 - local achievements]" : "", render_options.limits == PR_LIMITS_CART ? "cart limits" : "no limit",
+    snprintf(text, sizeof(text), "Paprium%s - sprites: %s - %s - %s - filter %s%s%s", online_session ? " [BETA 9.2.1 - online experimental]" : local_achievement_path ? " [BETA 9.2.1 - local achievements]" : "", render_options.limits == PR_LIMITS_CART ? "cart limits" : "no limit",
              pc_window_shape() == PC_SHAPE_SQUARE ? "square pixels" : shape_titles[pc_window_shape()], pc_window_renderer(), pc_window_filter_label(),
              paused ? " - PAUSED" : "", pc_window_vsync_dropped() ? " - vsync off" : "");
     pc_window_set_title(text);
@@ -795,6 +795,7 @@ static void menu_refresh(void)
         int volume = pc_audio_volume();
         snprintf(label, sizeof(label), "%d %%", volume);
         pc_menu_add_item(m, label, "", PC_MENU_DO_VOLUME, volume, 0);
+        pc_menu_add_item(m, "VU meter and track title", "", PC_MENU_DO_VU_METER, 0, pc_frontend_vu_meter() ? PC_MENU_TICK : 0);
     } else for (k = 100; k > 0; k -= 25) {
         snprintf(label, sizeof(label), "Volume %d %%", k);
         pc_menu_add_item(m, label, "", PC_MENU_DO_VOLUME, k, (k == 100 ? PC_MENU_LINE : 0) | (pc_audio_volume() == k ? PC_MENU_TICK : 0));
@@ -1067,6 +1068,9 @@ static void menu_command(int command, int arg)
     switch (command) {
     case PC_MENU_DO_WIDESCREEN:
         pc_frontend_toggle_widescreen();
+        break;
+    case PC_MENU_DO_VU_METER:
+        pc_frontend_toggle_vu_meter();
         break;
     case PC_MENU_DO_SIDE_OVERLAY:
         pc_frontend_toggle_side_overlay();

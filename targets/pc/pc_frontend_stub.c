@@ -12,6 +12,8 @@ void pc_frontend_bind(PcAchievements *p){(void)p;}
 void pc_frontend_model_ready(void){}
 void pc_frontend_notice(unsigned i){(void)i;}
 int pc_frontend_side_overlay(void){return 0;}
+int pc_frontend_vu_meter(void){return 0;}
+void pc_frontend_toggle_vu_meter(void){}
 void pc_frontend_toggle_side_overlay(void){}
 void pc_frontend_draw_sides(void *r,int w,int h,int x,int gw,int top){(void)r;(void)w;(void)h;(void)x;(void)gw;(void)top;}
 int pc_frontend_event(const void *e,int k){(void)e;(void)k;return 0;}

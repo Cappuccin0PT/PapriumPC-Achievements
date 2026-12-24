@@ -1,5 +1,11 @@
 # Changelog
 
+## BETA 9.2.1 - Windows
+
+- Added an optional pixel art VU meter with 13 frequency bands and the current track title. The display responds to the game mix, including sound effects.
+- Enable it under Options > Sound. The setting is off by default and persists between sessions.
+- Online play remains experimental. Both players need the same build.
+
 ## BETA 9.2 - Windows
 
 - Create session now offers Local network or Online. Join LAN lists up to four waiting games on the same private subnet. Select a row to join without typing an IP or code.

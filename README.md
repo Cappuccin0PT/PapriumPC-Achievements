@@ -2,7 +2,9 @@
 
 <a href="https://recomplauncher.com/game/papriumpc-achievements"><picture><source media="(prefers-color-scheme: dark)" srcset="https://recomplauncher.com/assets/press/launcher/badge-light.svg"><img alt="Get it on RecompLauncher" src="https://recomplauncher.com/assets/press/launcher/badge-dark.svg" height="48"></picture></a>
 
-**Development source: BETA 9.2 Windows preview and a native Linux prototype.**
+**Development source: BETA 9.2.1 Windows preview and a native Linux prototype.**
+On Windows, enable **Options > Sound > VU meter and track title** for a 13-band pixel art display in the lower left. It is off by default.
+
 **Online multiplayer is experimental.** Use the same Windows build on both PCs.
 See [Linux setup and limitations](docs/LINUX.md) and [experimental Windows online](docs/ONLINE.md).
 
@@ -10,7 +12,7 @@ See [Linux setup and limitations](docs/LINUX.md) and [experimental Windows onlin
 
 An unofficial launcher and achievement extension of
 [Paprium on PC by Marsupial Solutions LLC](https://github.com/thekoalakoa/paprium-pc).
-The project name remains **PapriumPC-Achievements**; BETA 9.2 remains the Windows development version. Linux does not have a separate release version yet.
+The project name remains **PapriumPC-Achievements**; BETA 9.2.1 remains the Windows development version. Linux does not have a separate release version yet.
 
 The temporary **Teleports** menu, prepared final trials and **Assisted achievement test** setting have been removed from the application and source. Old `achievement_test=on` preferences are ignored. They cannot activate a test profile or automatic health/pills/lives cheats.
 

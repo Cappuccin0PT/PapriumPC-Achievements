@@ -1,12 +1,14 @@
 # PapriumPC-Achievements
 
-**Código em desenvolvimento: prévia Windows BETA 9.2 e protótipo Linux nativo.**
+**Código em desenvolvimento: prévia Windows BETA 9.2.1 e protótipo Linux nativo.**
+No Windows, ativa **Opções > Som > VU Meter e nome da música** para ver o título e as 13 barras em pixel art no canto inferior esquerdo. A opção vem desligada por predefinição.
+
 **O modo online é experimental.** Usa a mesma versão Windows nos dois computadores.
 Consulta o [guia Linux](docs/LINUX.md) e o [online experimental Windows](docs/ONLINE.md).
 
 [English](README.md) · [Créditos](CREDITS.md) · [GPL-3.0-or-later](LICENSE)
 
-Launcher e extensão de conquistas não oficial, baseada no [Paprium on PC de Marsupial Solutions LLC](https://github.com/thekoalakoa/paprium-pc). O nome do projeto mantém-se **PapriumPC-Achievements**. A versão de desenvolvimento Windows continua a ser BETA 9.2; o Linux ainda não tem uma versão de distribuição própria.
+Launcher e extensão de conquistas não oficial, baseada no [Paprium on PC de Marsupial Solutions LLC](https://github.com/thekoalakoa/paprium-pc). O nome do projeto mantém-se **PapriumPC-Achievements**. A versão de desenvolvimento Windows continua a ser BETA 9.2.1; o Linux ainda não tem uma versão de distribuição própria.
 
 Foram removidos o menu **Teleportes**, os testes finais preparados e a opção **Assisted achievement test**, incluindo o código que alterava a memória e ativava automaticamente vida, comprimidos e vidas infinitas. A preferência antiga `achievement_test=on` é ignorada.
 

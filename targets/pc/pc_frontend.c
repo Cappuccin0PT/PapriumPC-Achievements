@@ -24,6 +24,8 @@
 #include "pc_config.h"
 #include "pc_controls.h"
 #include "pc_audio.h"
+#include "pc_cart.h"
+#include "pc_font.h"
 #include "pc_menu.h"
 #include "pc_achievements_game.h"
 #include "pc_net.h"
@@ -54,7 +56,7 @@ static Text texts[TEXTS]; static unsigned next_text;
 static SDL_Renderer *owner;
 static SDL_Texture *wallpaper, *logo, *video, *game_image, *icons[128][2];
 static SDL_Texture *side_art;
-static int side_overlay, side_art_tried, wide_background;
+static int side_overlay, side_art_tried, wide_background, vu_meter;
 static int video_index=-1, video_frames, game_w, game_h;
 static uint64_t video_at;
 static uint64_t notice_until;
@@ -211,7 +213,14 @@ static void save_preferences(void)
 {
  wchar_t temporary[PATHN];_snwprintf(temporary,PATHN-1,L"%ls.tmp",ui_file);
  FILE *f=_wfopen(temporary,L"wb");if(!f)return;
- fprintf(f,"language=%s\nside_overlay=%s\nwidescreen=%s\nnat_auto=%s\n",lang?"en":"pt",side_overlay?"on":"off",wide_background?"on":"off",net_nat_enabled?"on":"off");fclose(f);MoveFileExW(temporary,ui_file,MOVEFILE_REPLACE_EXISTING|MOVEFILE_WRITE_THROUGH);
+ fprintf(f,"language=%s\nside_overlay=%s\nwidescreen=%s\nnat_auto=%s\nvu_meter=%s\n",lang?"en":"pt",side_overlay?"on":"off",wide_background?"on":"off",net_nat_enabled?"on":"off",vu_meter?"on":"off");fclose(f);MoveFileExW(temporary,ui_file,MOVEFILE_REPLACE_EXISTING|MOVEFILE_WRITE_THROUGH);
+}
+int pc_frontend_vu_meter(void) {return vu_meter;}
+void pc_frontend_toggle_vu_meter(void)
+{
+ vu_meter=!vu_meter;
+ pc_audio_meter_enable(vu_meter);
+ save_preferences();
 }
 int pc_frontend_side_overlay(void) {return side_overlay;}
 int pc_frontend_widescreen(void) {return wide_background;}
@@ -265,6 +274,7 @@ const char *pc_frontend_translate(const char *s)
  static const struct {const char *en,*pt;} map[]={
   {"Game","Jogo"},{"Video","Vídeo"},{"Sound","Som"},{"Controls","Controlos"},{"Scum!","Extras"},{"Console","Consola"},{"Help","Ajuda"},
   {"Enable side overlay","Ativar overlay lateral"},
+  {"VU meter and track title","VU Meter e nome da música"},
   {"16:9 scenery (experimental - may have visual defects)","Cenário 16:9 (experimental - pode ter defeitos visuais)"},
   {"Pause","Pausa"},{"Soft Reset","Reiniciar jogo"},{"Console Reset","Reiniciar consola"},{"Quit","Sair"},{"Full screen","Ecrã inteiro"},
   {"Mute","Sem som"},{"Controls screen","Configurar controlos"},{"Menu bar","Menu"},{"Menu bar in a window","Barra de menu na janela"},
@@ -505,6 +515,122 @@ static void paste_invitation(void)
  }
  strcpy(net_address,url);net_code[0]=0;net_invited=1;net_cursor=HIT_NET_JOIN;
 }
+/* Track IDs from paprium-pocket/docs/paprium.cue (MisterPezz82, GPLv3).
+ * The cue index is the cartridge ID, not the album's running order. */
+static const char *music_title(unsigned id)
+{
+ static const char *const titles[64]={
+  [1]="90's Acid Dub Character Select",
+  [2]="90's Dance",
+  [3]="1988 Commercial",
+  [4]="Asian Chill",
+  [5]="Bad Dudes vs Paprium",
+  [6]="Blade FM",
+  [7]="Bone Crusher",
+  [11]="Club Shuffle",
+  [12]="Continue",
+  [14]="Cool Groove",
+  [15]="Cyberpunk Ninja",
+  [16]="Cyberpunk Funk",
+  [17]="Cyber Interlude",
+  [18]="Cyborg Invasion",
+  [19]="Dark Alley",
+  [20]="Dark & Power Mad",
+  [21]="Intro",
+  [22]="Dark Rock",
+  [23]="Drumbass Boss",
+  [24]="Dubstep Groove",
+  [25]="Electro Acid Funk",
+  [27]="Evolve",
+  [28]="Funk Enhanced Mix",
+  [29]="Game Over",
+  [30]="Gothic",
+  [32]="Hard Rock",
+  [33]="Hardcore BP1",
+  [34]="Hardcore BP2",
+  [35]="Hardcore BP3",
+  [36]="Score",
+  [37]="House",
+  [38]="Indie Shuffle",
+  [39]="Indie Break Beat",
+  [40]="Jazzy Shuffle",
+  [42]="Neo Metal",
+  [43]="Neon Rider",
+  [46]="Retro Beat",
+  [47]="Sadness",
+  [49]="Slow Asian Beat",
+  [50]="Slow Mood",
+  [51]="Smooth Coords",
+  [52]="Spiral",
+  [53]="Stage Clear",
+  [54]="Summer Breeze",
+  [55]="Techno Beats",
+  [56]="Tension",
+  [57]="Theme of Paprium",
+  [58]="Ending",
+  [59]="Transe",
+  [60]="Urban",
+  [61]="Water",
+  [62]="Waterfront Beat",
+ };
+ return id<64?titles[id]:NULL;
+}
+
+static void draw_music_meter(void)
+{
+ unsigned id=pc_cart_music_track();
+ float levels[PC_METER_BANDS];char fallback[32];
+ if(!id)return;
+ const char *title=music_title(id);
+ if(!title){
+  snprintf(fallback,sizeof(fallback),words("Faixa %02u","Track %02u"),id);
+  title=fallback;
+ }
+ pc_audio_meter_read(levels);
+ /* Use the game's 5x8 glyphs at whole-pixel scales, even on a stretched display. */
+ enum { BARS=15 };
+ int px=(height+270)/540;
+ if(px<1)px=1;
+ int left=x(16),pad=3*px,step=3*px,bar=5*px;
+ int cell=PC_FONT_CELL_W*px,len=(int)strlen(title),split=len;
+ if(len>18){
+  for(int i=1;i<len-1;i++)
+   if(title[i]==' '&&abs(2*i-len)<abs(2*split-len))split=i;
+ }
+ int longest=split>len-split-1?split:len-split-1;
+ int bottom=height-y(pc_net_state()==PC_NET_PLAYING?48:16);
+ int line=(PC_FONT_CELL_H+2)*px;
+ int caption=bottom-2*pad-PC_FONT_CELL_H*px-(split<len?line:0);
+ int top=caption-BARS*step-2*pad;
+ int meter_w=PC_METER_BANDS*(bar+px)-px+2*pad;
+ int title_w=longest*cell+2*pad+2*px;
+ int panel_w=title_w>meter_w?title_w:meter_w;
+ int origin=left+pad+(panel_w-meter_w)/2;
+ SDL_Rect panel={left,top,panel_w,bottom-top};
+ color(0x000000,215);SDL_RenderFillRect(owner,&panel);
+ color(0xfffaff,255);
+ int tx=left+(panel_w-split*cell+px)/2,ty=caption+pad;
+ for(int i=0;i<len;i++){
+  if(i==split){tx=left+(panel_w-(len-split-1)*cell+px)/2;ty+=line;continue;}
+  const uint8_t *glyph=pc_font_glyph((unsigned char)title[i]);
+  for(int row=0;row<PC_FONT_CELL_H;row++)for(int col=0;col<5;col++){
+   if(!(glyph[row]&(16u>>col)))continue;
+   SDL_Rect dot={tx+col*px,ty+row*px,px,px};
+   SDL_RenderFillRect(owner,&dot);
+  }
+  tx+=cell;
+ }
+ for(int k=0;k<PC_METER_BANDS;k++){
+  float lit=levels[k]*BARS;
+  for(int i=0;i<lit;i++){
+   SDL_Rect seg={origin+k*(bar+px),caption-pad-(i+1)*step,bar,step-px};
+   int dim=lit-i<0.7f;
+   color(i>=12?(dim?0x800000:0xff0000):(dim?0x008000:0x00ff00),255);
+   SDL_RenderFillRect(owner,&seg);
+  }
+ }
+}
+
 void pc_frontend_draw(void *renderer,const PcPicture *picture,int w,int h)
 {
  wchar_t file[PATHN];char text[700];SDL_Rect target;
@@ -512,6 +638,7 @@ void pc_frontend_draw(void *renderer,const PcPicture *picture,int w,int h)
  owner=(SDL_Renderer*)renderer;width=w;height=h;nhits=0;
  SDL_SetRenderDrawBlendMode(owner,SDL_BLENDMODE_BLEND);
  if(!active) {
+  if(vu_meter&&started&&!pc_controls_screen_open()&&!pc_menu_page_open())draw_music_meter();
   if(pc_net_state()==PC_NET_PLAYING) {
    snprintf(text,sizeof(text),"%u ms",pc_net_ping());
    Text *ping=text_image(text,16,0);
@@ -652,7 +779,7 @@ void pc_frontend_draw(void *renderer,const PcPicture *picture,int w,int h)
   for(size_t i=0;i<definition_count;i++) {const PcAchievementRecord *r=profile?pc_achievements_find(profile,definitions[i].id):NULL;if(r&&r->unlocked_at)unlocked++;}
   label(675,120,words("Conquistas","Achievements"),58,WHITE,0);
   snprintf(text,sizeof(text),"%u / %u %s",unlocked,(unsigned)definition_count,words("desbloqueadas","unlocked"));label(680,201,text,30,MUTED,0);
-  label(1120,208,words("BETA 9.2 · Conquistas locais e RecompLauncher","BETA 9.2 · Local and RecompLauncher achievements"),22,PINK,680);
+  label(1120,208,words("BETA 9.2.1 · Conquistas locais e RecompLauncher","BETA 9.2.1 · Local and RecompLauncher achievements"),22,PINK,680);
   fill(680,251,1110,4,0x413b46,255);if(definition_count)fill(680,251,(int)(1110*unlocked/definition_count),4,PINK,255);
   for(int slot=0;slot<6;slot++) {
    size_t n=(size_t)ach_page*6+slot;if(n>=definition_count)break;
@@ -713,7 +840,7 @@ void pc_frontend_draw(void *renderer,const PcPicture *picture,int w,int h)
  }
  if(page==ABOUT) {
   label(675,135,words("Sobre este projeto","About this project"),58,WHITE,0);
-  label(680,220,words("BETA 9.2 · Conquistas locais e RecompLauncher","BETA 9.2 · Local and RecompLauncher achievements"),24,PINK,1100);
+  label(680,220,words("BETA 9.2.1 · Conquistas locais e RecompLauncher","BETA 9.2.1 · Local and RecompLauncher achievements"),24,PINK,1100);
   label(680,270,"Made by Marsupial Solutions LLC:",35,WHITE,1000);
   label(680,332,"bJam, Freya, Isa, Spec and Koalakoa.",34,WHITE,1000);
   label(680,438,"Copyright (C) 2026 Marsupial Solutions LLC.",28,MUTED,1050);
@@ -1085,7 +1212,7 @@ int pc_frontend_bootstrap(int *argc,char ***argv)
    return 2;
   }
   FILE *done=_wfopen(marker,L"wb");if(!done)return 2;
-  int written=fputs("PapriumPC-Achievements BETA 9.2\n",done)>=0;
+  int written=fputs("PapriumPC-Achievements BETA 9.2.1\n",done)>=0;
   if(fclose(done)||!written) {DeleteFileW(marker);return 2;}
   int unchanged=recorded&&GetFileAttributesExW(record,GetFileExInfoStandard,&after)&&
    before.nFileSizeHigh==after.nFileSizeHigh&&before.nFileSizeLow==after.nFileSizeLow&&
@@ -1097,7 +1224,8 @@ int pc_frontend_bootstrap(int *argc,char ***argv)
   char test_log[PATHN*3];path(given,data_folder,L"recomp-sdk-test.log");utf8(given,test_log,sizeof(test_log));_putenv_s("RL_ACH_TEST_LOG",test_log);
  }
  lang=PRIMARYLANGID(GetUserDefaultUILanguage())==LANG_PORTUGUESE?0:1;
- FILE *f=_wfopen(ui_file,L"rb");if(f) {char s[256]={0};fread(s,1,255,f);fclose(f);lang=strstr(s,"language=en")!=NULL;side_overlay=strstr(s,"side_overlay=on")!=NULL;wide_background=strstr(s,"widescreen=on")!=NULL;net_nat_enabled=strstr(s,"nat_auto=off")==NULL;}
+ FILE *f=_wfopen(ui_file,L"rb");if(f) {char s[256]={0};fread(s,1,255,f);fclose(f);lang=strstr(s,"language=en")!=NULL;side_overlay=strstr(s,"side_overlay=on")!=NULL;wide_background=strstr(s,"widescreen=on")!=NULL;net_nat_enabled=strstr(s,"nat_auto=off")==NULL;vu_meter=strstr(s,"vu_meter=on")!=NULL;}
+ pc_audio_meter_enable(vu_meter);
  if(language_arg) {lang=!strcmp(language_arg,"en");save_preferences();}
  definitions=pc_achievements_definitions(&definition_count);
  char profile_path[PATHN*3];utf8(achievement_file,profile_path,sizeof(profile_path));
