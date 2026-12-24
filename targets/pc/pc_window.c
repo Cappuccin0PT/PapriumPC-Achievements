@@ -201,6 +201,7 @@ int pc_window_open(const PcWindowOptions *o, char *error, size_t error_size)
     char why[160] = "";
     unsigned k;
     hidden = o->hidden;
+    fullscreen = 0;
     shape = o->shape >= 0 && o->shape < PC_SHAPES ? o->shape : PC_SHAPE_4_3;
     wants_readback = o->want_readback;
     SDL_SetMainReady();
@@ -794,9 +795,12 @@ void pc_window_set_title(const char *text) { if (window) SDL_SetWindowTitle(wind
 
 void pc_window_toggle_fullscreen(void)
 {
-    fullscreen = !fullscreen;
-    if (window)
-        SDL_SetWindowFullscreen(window, fullscreen && !hidden ? SDL_WINDOW_FULLSCREEN_DESKTOP : 0);
+    int next = !fullscreen;
+    if (window && !hidden && SDL_SetWindowFullscreen(window, next ? SDL_WINDOW_FULLSCREEN_DESKTOP : 0) != 0) {
+        fprintf(stderr, "Window mode change failed: %s\n", SDL_GetError());
+        return;
+    }
+    fullscreen = next;
 }
 
 /* The shape key: the Aspect Ratio list's order, Original, Corrected, 4:3, square pixels, and round again; from the default 4:3 the next is square, as it

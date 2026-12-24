@@ -2,6 +2,7 @@
 
 ## BETA 9.2.1 - Windows
 
+- The Windows launcher defaults to borderless mode. F11 toggles between borderless and windowed mode and saves the choice.
 - Added an optional pixel art VU meter with 13 frequency bands and the current track title. The display responds to the game mix, including sound effects.
 - Enable it under Options > Sound. The setting is off by default and persists between sessions.
 - Online play remains experimental. Both players need the same build.

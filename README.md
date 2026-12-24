@@ -3,6 +3,8 @@
 <a href="https://recomplauncher.com/game/papriumpc-achievements"><picture><source media="(prefers-color-scheme: dark)" srcset="https://recomplauncher.com/assets/press/launcher/badge-light.svg"><img alt="Get it on RecompLauncher" src="https://recomplauncher.com/assets/press/launcher/badge-dark.svg" height="48"></picture></a>
 
 **Development source: BETA 9.2.1 Windows preview and a native Linux prototype.**
+The Windows launcher defaults to borderless mode. Press **F11** to switch between borderless and windowed mode. Your choice is saved.
+
 On Windows, enable **Options > Sound > VU meter and track title** for a 13-band pixel art display in the lower left. It is off by default.
 
 **Online multiplayer is experimental.** Use the same Windows build on both PCs.

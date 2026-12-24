@@ -1,6 +1,8 @@
 # PapriumPC-Achievements
 
 **Código em desenvolvimento: prévia Windows BETA 9.2.1 e protótipo Linux nativo.**
+O launcher do Windows abre sem bordas por predefinição. Usa **F11** para alternar entre o modo sem bordas e a janela normal. A escolha fica guardada.
+
 No Windows, ativa **Opções > Som > VU Meter e nome da música** para ver o título e as 13 barras em pixel art no canto inferior esquerdo. A opção vem desligada por predefinição.
 
 **O modo online é experimental.** Usa a mesma versão Windows nos dois computadores.

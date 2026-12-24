@@ -762,7 +762,7 @@ static void menu_refresh(void)
     }
     if (!pc_frontend_enabled())
         pc_menu_add_item(m, "Next filter", key_of(PC_PORT_FILTER), PC_MENU_DO_ACTION, PC_ACTION_FILTER, 0);
-    pc_menu_add_item(m, "Full screen", key_of(PC_PORT_FULLSCREEN), PC_MENU_DO_ACTION, PC_ACTION_FULLSCREEN,
+    pc_menu_add_item(m, pc_frontend_enabled() ? "Borderless" : "Full screen", key_of(PC_PORT_FULLSCREEN), PC_MENU_DO_ACTION, PC_ACTION_FULLSCREEN,
                      PC_MENU_LINE | (pc_window_is_fullscreen() ? PC_MENU_TICK : 0));
     /* Aspect Ratio: the Pocket core's Original and Corrected, then the program's own 4:3, the default, and square pixels (pc_window.h). The shape key
        goes through them in this order, as the filter key goes through the filters. */
@@ -1445,6 +1445,7 @@ static void window_events(void)
     }
     if (actions & PC_ACTION_FULLSCREEN) {
         pc_window_toggle_fullscreen();
+        if (pc_frontend_enabled()) pc_frontend_save_display();
         pc_vsync_watch_again(&vsync_watch);     /* the presents around a change of mode say nothing about the monitor */
         last_pace_point = 0;
     }

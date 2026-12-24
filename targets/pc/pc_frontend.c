@@ -215,6 +215,21 @@ static void save_preferences(void)
  FILE *f=_wfopen(temporary,L"wb");if(!f)return;
  fprintf(f,"language=%s\nside_overlay=%s\nwidescreen=%s\nnat_auto=%s\nvu_meter=%s\n",lang?"en":"pt",side_overlay?"on":"off",wide_background?"on":"off",net_nat_enabled?"on":"off",vu_meter?"on":"off");fclose(f);MoveFileExW(temporary,ui_file,MOVEFILE_REPLACE_EXISTING|MOVEFILE_WRITE_THROUGH);
 }
+/* Keep the old config key so existing windowed preferences still work. */
+static int display_change(const char *old,char *out,size_t size,void *arg)
+{
+ (void)arg;
+ const char *key="fullscreen",*value=pc_window_is_fullscreen()?"on":"off";
+ return pc_config_merge_settings(old,&key,&value,1,out,size);
+}
+void pc_frontend_save_display(void)
+{
+ char file[PATHN*3];
+ if(!enabled)return;
+ utf8(config_file,file,sizeof(file));
+ if(pc_config_rewrite(file,display_change,NULL)!=0)
+  fprintf(stderr,"Could not save the borderless window preference.\n");
+}
 int pc_frontend_vu_meter(void) {return vu_meter;}
 void pc_frontend_toggle_vu_meter(void)
 {
@@ -276,7 +291,7 @@ const char *pc_frontend_translate(const char *s)
   {"Enable side overlay","Ativar overlay lateral"},
   {"VU meter and track title","VU Meter e nome da música"},
   {"16:9 scenery (experimental - may have visual defects)","Cenário 16:9 (experimental - pode ter defeitos visuais)"},
-  {"Pause","Pausa"},{"Soft Reset","Reiniciar jogo"},{"Console Reset","Reiniciar consola"},{"Quit","Sair"},{"Full screen","Ecrã inteiro"},
+  {"Pause","Pausa"},{"Soft Reset","Reiniciar jogo"},{"Console Reset","Reiniciar consola"},{"Quit","Sair"},
   {"Mute","Sem som"},{"Controls screen","Configurar controlos"},{"Menu bar","Menu"},{"Menu bar in a window","Barra de menu na janela"},
   {"Next filter","Filtro seguinte"},{"Next aspect ratio","Proporção seguinte"},{"The cart's sprite limits","Limites originais de sprites"},
   {"Renderer, from the next start","Renderização, no próximo arranque"},{"Vsync, from the next start","Vsync, no próximo arranque"},
@@ -304,7 +319,7 @@ const char *pc_frontend_translate(const char *s)
   {"opens and closes this screen","abre e fecha este ecrã"},{"stops the game until pressed again","pausa até premir novamente"},
   {"turns the sound off and on","desliga e liga o som"},{"the cart's sprite limits, or none","limites originais, ou sem limite"},
   {"the next Aspect Ratio shape","proporção seguinte"},{"the next look: sharp, scanlines, CRT, PVM ...","filtro seguinte: sharp, CRT, PVM ..."},
-  {"full screen, or a window","ecrã inteiro, ou janela"},{"saves and ends the program","guarda e sai do programa"},
+  {"saves and ends the program","guarda e sai do programa"},
   {"opens the menu bar, and closes it","abre e fecha o menu"},{"Aspect Ratio","Proporção"},{"Look","Filtro"},
   {"Off (unfiltered)","Desligado (sem filtro)"},{"Auto (SDL's choice)","Auto (escolha SDL)"},
   {"Sharp pixels","Píxeis nítidos"},{"Scanlines","Linhas de varrimento"},{"Consumer TV","TV doméstica"},{"PVM / BVM monitor","Monitor PVM / BVM"},{"Curved TV","TV curva"},
@@ -316,7 +331,10 @@ const char *pc_frontend_translate(const char *s)
   {"1 Coin 1 Credit","1 moeda 1 crédito"},{"2 Coins 1 Credit","2 moedas 1 crédito"},{"Inf. Credits (0012)","Créditos infinitos (0012)"}
  };
  static char translated[4][160];static unsigned slot;
- if(!enabled||lang||!s)return s;
+ if(!enabled||!s)return s;
+ if(!strcmp(s,"Full screen")||!strcmp(s,"Borderless"))return words("Sem bordas","Borderless");
+ if(!strcmp(s,"full screen, or a window"))return words("alternar entre sem bordas e janela","toggle borderless or windowed mode");
+ if(lang)return s;
  for(size_t i=0;i<definition_count&&i<51;i++)if(!strcmp(s,definitions[i].title))return pt_titles[i];
  for(unsigned i=0;i<sizeof(map)/sizeof(map[0]);i++)if(!strcmp(s,map[i].en))return map[i].pt;
  char *out=translated[slot++%4];
@@ -994,7 +1012,10 @@ int pc_frontend_event(const void *event,int menu_key)
  }
  if(e->type==SDL_KEYDOWN) {
   int k=e->key.keysym.scancode;
-  if(k==SDL_SCANCODE_F11) {pc_window_toggle_fullscreen();return 1;}
+  if(k==SDL_SCANCODE_F11) {
+   if(!e->key.repeat){pc_window_toggle_fullscreen();pc_frontend_save_display();}
+   return 1;
+  }
   if(k==SDL_SCANCODE_ESCAPE) {if(page!=HOME)activate(HIT_BACK);else if(started)pc_frontend_resume();return 1;}
   if((page==HOME||(page==ONLINE&&!net_more&&net_panel==NET_MAIN))&&k==SDL_SCANCODE_V&&(e->key.keysym.mod&KMOD_CTRL)){
    if(!e->key.repeat&&model_ready&&online_available(HIT_NET_JOIN)){
@@ -1230,10 +1251,12 @@ int pc_frontend_bootstrap(int *argc,char ***argv)
  definitions=pc_achievements_definitions(&definition_count);
  char profile_path[PATHN*3];utf8(achievement_file,profile_path,sizeof(profile_path));
  if(!pc_achievements_open(&preview_profile,definitions,definition_count,profile_path,NULL,NULL)) {profile=&preview_profile;pc_achievements_close(&preview_profile);}
- utf8(config_file,paths[2],sizeof(paths[2]));pc_config_defaults(&config);pc_config_load(paths[2],&config,config_why,sizeof(config_why));
+ utf8(config_file,paths[2],sizeof(paths[2]));pc_config_defaults(&config);
+ config.fullscreen=1; /* SDL desktop borderless, without a display mode change. */
+ pc_config_load(paths[2],&config,config_why,sizeof(config_why));
  if(!exists(config_file)) {f=_wfopen(config_file,L"wb");if(f) {fputs("save=paprium.sav\nmenu_bar=off\nfilter=sharp\n",f);fclose(f);}}
  options.hidden=hidden;options.scale=3;options.shape=config.shape;options.vsync=config.vsync;options.fullscreen=config.fullscreen;options.want_readback=1;options.renderer=config.renderer;options.test_w=1280;options.test_h=720;options.menu_bar=0;
- if(getenv("RECOMPLAUNCHER_MODE")&&!strcmp(getenv("RECOMPLAUNCHER_MODE"),"bigpicture"))options.fullscreen=1;
+ SDL_SetHint(SDL_HINT_VIDEO_MINIMIZE_ON_FOCUS_LOSS,"0");
  pc_input_before_sdl();if(pc_window_open(&options,config_why,sizeof(config_why))) {fprintf(stderr,"%s\n",config_why);return 2;}
  pc_window_set_title("PAPRIUM · Cappuccin0PT");active=1;blank.width=320;blank.height=224;
  ready=exists(rom_file)&&exists(dll_file);
